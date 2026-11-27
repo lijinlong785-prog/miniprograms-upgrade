@@ -1,0 +1,3 @@
+.arow { background: #FFFFFF; border: 2rpx solid #F4E2C6; border-radius: 24rpx; padding: 20rpx; margin-bottom: 18rpx; }
+.atop { display: flex; gap: 16rpx; align-items: center; margin-bottom: 14rpx; }
+.aimg { width: 112rpx; height: 112rpx; border-radius: 20rpx; flex-shrink: 0; background: #FFF5E6; }

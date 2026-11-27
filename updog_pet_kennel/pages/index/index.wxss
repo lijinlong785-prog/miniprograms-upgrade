@@ -1,0 +1,46 @@
+.hero {
+  border-radius: 32rpx; overflow: hidden; border: 3rpx solid #FFE2A0;
+  background: linear-gradient(135deg, #FFF6DF, #FFEBF0); margin-bottom: 24rpx;
+}
+.hero-img { width: 100%; height: 340rpx; display: block; }
+.hero-bd { padding: 22rpx 24rpx 26rpx; }
+.nav-grid { display: flex; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10rpx; }
+.nav-cell {
+  width: 220rpx; background: #FFFFFF; border: 2rpx solid #F4E2C6; border-radius: 24rpx;
+  padding: 20rpx 12rpx; text-align: center; margin-bottom: 16rpx;
+}
+.nav-t { font-size: 26rpx; font-weight: 800; color: #5C4033; }
+.nav-s { font-size: 20rpx; color: #9A7865; margin-top: 4rpx; }
+
+.star-card {
+  background: #FFFFFF; border: 2rpx solid #F4E2C6; border-radius: 28rpx;
+  padding: 20rpx; margin-bottom: 20rpx; position: relative;
+}
+.star-top { display: flex; gap: 20rpx; align-items: center; }
+.star-img { width: 180rpx; height: 180rpx; border-radius: 22rpx; flex-shrink: 0; background: #FFF5E6; }
+.bubble {
+  background: #FFE8EE; border: 2rpx solid #FF94A8; color: #D94F6D;
+  font-size: 23rpx; font-weight: 700; padding: 10rpx 18rpx; border-radius: 20rpx;
+  margin-bottom: 14rpx;
+}
+
+.ruler-box {
+  background: linear-gradient(180deg, #FFFDF8, #FFF3DF);
+  border: 2rpx solid #F3DFC0; border-radius: 26rpx; padding: 24rpx 20rpx;
+}
+.ruler-stage {
+  height: 310rpx; border-bottom: 3rpx solid #E8CEA6;
+  display: flex; align-items: flex-end; justify-content: space-around; padding-bottom: 12rpx;
+}
+.r-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.r-lb { font-size: 20rpx; font-weight: 700; color: #7C5C49; margin-top: 8rpx; text-align: center; }
+.bottle {
+  width: 52rpx; height: 176rpx; border-radius: 16rpx; background: #CBEBFF;
+  border: 3rpx solid #6BB7E8; font-size: 18rpx; color: #266A96; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.laptop {
+  width: 172rpx; height: 118rpx; border-radius: 12rpx; background: #E3E7ED;
+  border: 3rpx solid #9FA6B2; font-size: 20rpx; color: #58606E; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}

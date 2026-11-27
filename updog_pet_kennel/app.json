@@ -1,0 +1,23 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/dogs/dogs",
+    "pages/detail/detail",
+    "pages/visit/visit",
+    "pages/shop/shop",
+    "pages/faq/faq",
+    "pages/about/about",
+    "pages/privacy/privacy",
+    "pages/care/care",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFE48F",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "UP唐犬舍",
+    "backgroundColor": "#FFFDF7",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

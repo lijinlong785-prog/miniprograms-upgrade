@@ -1,0 +1,2 @@
+.ab-img { width: 100%; height: 340rpx; border-radius: 26rpx; display: block; margin-bottom: 20rpx; }
+.lrow { display: flex; justify-content: space-between; padding: 24rpx 0; border-bottom: 2rpx solid #F4E2C6; font-size: 27rpx; font-weight: 700; }

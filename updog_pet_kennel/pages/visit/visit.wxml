@@ -1,0 +1,42 @@
+<view class="wrap">
+  <view class="card">
+    <view style="font-size:32rpx;font-weight:900;margin-bottom:14rpx;">1 对 1 微信视频选狗排期表</view>
+
+    <view style="font-size:23rpx;color:#9A7865;font-weight:700;margin-bottom:10rpx;">1. 选择想看的在售宝宝</view>
+    <view class="chip-row" style="margin-bottom:18rpx;">
+      <view class="chip {{selectedDog === item.code ? 'on' : ''}}" wx:for="{{availDogs}}" wx:key="id" data-c="{{item.code}}" bindtap="pickDog">{{item.breed}}·{{item.nickname}}</view>
+    </view>
+
+    <view style="font-size:23rpx;color:#9A7865;font-weight:700;margin-bottom:10rpx;">2. 选择视频排期时段</view>
+    <view class="chip-row" style="margin-bottom:18rpx;">
+      <view class="chip {{slot === item ? 'on' : ''}}" wx:for="{{slots}}" wx:key="*this" data-s="{{item}}" bindtap="pickSlot">{{item}}</view>
+    </view>
+
+    <view style="font-size:23rpx;color:#9A7865;font-weight:700;margin-bottom:10rpx;">3. 勾选视频里想重点看的环节（可多选）</view>
+    <view class="chip-row" style="margin-bottom:20rpx;">
+      <view class="chip {{item.on ? 'pink-on' : ''}}" wx:for="{{watches}}" wx:key="t" data-i="{{index}}" bindtap="toggleWatch">{{item.t}}</view>
+    </view>
+
+    <input class="inp" style="margin-bottom:12rpx;" placeholder="你的称呼（如：林小姐）" value="{{form.name}}" bindinput="onName" />
+    <input class="inp" style="margin-bottom:18rpx;" placeholder="你的微信号（用来加你发视频）" value="{{form.wechat}}" bindinput="onWx" />
+    <view class="btn-pink" hover-class="jelly-hover" bindtap="submit">生成 VIP 视频选狗预约券</view>
+  </view>
+
+  <view class="ticket" wx:if="{{ticketCode}}">
+    <view style="display:flex;justify-content:space-between;align-items:center;">
+      <text class="tag pink">VIP 1对1 视频预约券</text>
+      <text style="font-weight:800;color:#D94F6D;">{{ticketCode}}</text>
+    </view>
+    <view style="font-size:25rpx;margin-top:12rpx;line-height:1.8;">
+      <view>宝宝编号：{{selectedDog}}</view>
+      <view>排期时段：{{slot}}</view>
+      <view>重点查看：{{watchSummary}}</view>
+    </view>
+  </view>
+
+  <view style="display:flex;gap:12rpx;">
+    <view class="btn-cream" style="flex:1;" bindtap="nav">导航来舍</view>
+    <view class="btn-cream" style="flex:1;" bindtap="copyWx">复制微信</view>
+    <view class="btn-butter" style="flex:1;" bindtap="call">打电话</view>
+  </view>
+</view>

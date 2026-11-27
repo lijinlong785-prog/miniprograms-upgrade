@@ -1,0 +1,4 @@
+.ticket {
+  background: linear-gradient(135deg, #FFF8E4, #FFEBF0); border: 3rpx solid #FFB4C2;
+  border-radius: 26rpx; padding: 26rpx; margin-bottom: 22rpx;
+}

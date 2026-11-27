@@ -1,0 +1,56 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/products/products",
+    "pages/visit/visit",
+    "pages/about/about",
+    "pages/detail/detail",
+    "pages/cases/cases",
+    "pages/faq/faq",
+    "pages/privacy/privacy",
+    "pages/studio/studio",
+    "pages/plan/plan",
+    "pages/admin/admin"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#FFFFFF",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "林峰家私",
+    "backgroundColor": "#F7F6F3",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8A857E",
+    "selectedColor": "#B88A52",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "展厅",
+        "iconPath": "images/tab/home.png",
+        "selectedIconPath": "images/tab/home_on.png"
+      },
+      {
+        "pagePath": "pages/products/products",
+        "text": "选品",
+        "iconPath": "images/tab/grid.png",
+        "selectedIconPath": "images/tab/grid_on.png"
+      },
+      {
+        "pagePath": "pages/visit/visit",
+        "text": "预约",
+        "iconPath": "images/tab/cal.png",
+        "selectedIconPath": "images/tab/cal_on.png"
+      },
+      {
+        "pagePath": "pages/about/about",
+        "text": "关于",
+        "iconPath": "images/tab/info.png",
+        "selectedIconPath": "images/tab/info_on.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

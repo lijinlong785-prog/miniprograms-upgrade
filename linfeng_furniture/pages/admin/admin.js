@@ -1,0 +1,73 @@
+const remote = require('../../utils/remote.js')
+
+Page({
+  data: { remoteUrl: '', store: {}, products: [] },
+  onShow() {
+    this.setData({
+      remoteUrl: remote.getRemoteUrl(),
+      store: remote.getStore(),
+      products: remote.getProducts()
+    })
+  },
+  onRemoteInput(e) { this.setData({ remoteUrl: e.detail.value }) },
+  onStoreInput(e) {
+    const f = e.currentTarget.dataset.f
+    this.setData({ ['store.' + f]: e.detail.value })
+  },
+  onProdInput(e) {
+    const i = e.currentTarget.dataset.i, f = e.currentTarget.dataset.f
+    const upd = {}
+    upd['products[' + i + '].' + f] = e.detail.value
+    if (f === 'img') upd['products[' + i + '].big'] = e.detail.value
+    this.setData(upd)
+  },
+  pickLocalPhoto(e) {
+    const i = e.currentTarget.dataset.i
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      success: (res) => {
+        const p = res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath
+        if (!p) return
+        const upd = {}
+        upd['products[' + i + '].img'] = p
+        upd['products[' + i + '].big'] = p
+        this.setData(upd)
+        wx.showToast({ title: '已换图，记得点保存', icon: 'none' })
+      }
+    })
+  },
+  saveLocal() {
+    remote.setRemoteUrl(this.data.remoteUrl)
+    remote.saveOverride({ updatedAt: new Date().toISOString(), store: this.data.store, products: this.data.products })
+    wx.showToast({ title: '已保存到本机并实时生效', icon: 'none' })
+  },
+  pullRemote() {
+    remote.setRemoteUrl(this.data.remoteUrl)
+    wx.showLoading({ title: '拉取远程 JSON...' })
+    remote.syncRemote(this.data.remoteUrl).then(r => {
+      wx.hideLoading()
+      if (r.synced) {
+        this.setData({ store: remote.getStore(), products: remote.getProducts() })
+        wx.showToast({ title: '同步成功 (' + r.count + '款)', icon: 'none' })
+      } else {
+        wx.showToast({ title: '请先填写远程 data.json 地址', icon: 'none' })
+      }
+    }).catch(() => {
+      wx.hideLoading()
+      wx.showToast({ title: '拉取失败，请检查 HTTPS 域名配置', icon: 'none' })
+    })
+  },
+  resetDefault() {
+    remote.clearOverride()
+    this.setData({ store: remote.getStore(), products: remote.getProducts() })
+    wx.showToast({ title: '已恢复出厂本地数据', icon: 'none' })
+  },
+  copyExportJson() {
+    this.saveLocal()
+    const payload = JSON.stringify({ updatedAt: new Date().toISOString(), store: this.data.store, products: this.data.products }, null, 2)
+    wx.setClipboardData({
+      data: payload,
+      success: () => wx.showToast({ title: 'data.json 已复制到剪贴板', icon: 'none' })
+    })
+  }
+})

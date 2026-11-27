@@ -1,0 +1,4 @@
+.vip-card {
+  background: #FAF6EF; border: 2rpx solid #D8C2A2; border-radius: 24rpx;
+  padding: 28rpx; margin-top: 24rpx;
+}

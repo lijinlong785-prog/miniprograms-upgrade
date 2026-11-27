@@ -1,0 +1,3 @@
+.adm-row { border: 1rpx solid #EAE6DF; border-radius: 20rpx; padding: 20rpx; margin-bottom: 18rpx; background: #FFFFFF; }
+.adm-top { display: flex; gap: 16rpx; align-items: center; margin-bottom: 14rpx; }
+.adm-img { width: 120rpx; height: 92rpx; border-radius: 12rpx; flex-shrink: 0; background: #F5F4F0; }

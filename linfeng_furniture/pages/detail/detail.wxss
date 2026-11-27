@@ -1,0 +1,12 @@
+.hero-wrap { position: relative; width: 100%; height: 520rpx; background: #F5F4F0; overflow: hidden; }
+.hero-img { width: 100%; height: 100%; display: block; transition: filter 0.3s; }
+.l-day { filter: brightness(1.03); }
+.l-warm { filter: sepia(0.24) saturate(1.18) brightness(0.97); }
+.l-studio { filter: contrast(1.12) brightness(1.06) saturate(0.92); }
+.l-bar { position: absolute; left: 24rpx; bottom: 24rpx; display: flex; gap: 10rpx; }
+.l-btn { padding: 8rpx 18rpx; border-radius: 999rpx; font-size: 22rpx; background: rgba(255,255,255,0.9); color: #181715; }
+.l-btn.on { background: #181715; color: #FFFFFF; }
+.bar-foot {
+  position: fixed; left: 0; right: 0; bottom: 0; background: #FFFFFF;
+  border-top: 1rpx solid #EAE6DF; padding: 18rpx 30rpx 28rpx; display: flex; gap: 16rpx;
+}

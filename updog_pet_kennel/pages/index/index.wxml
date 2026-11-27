@@ -1,0 +1,81 @@
+<view class="wrap">
+  <view class="hero">
+    <image class="hero-img" src="/images/hero.jpg" mode="aspectFill" />
+    <view class="hero-bd">
+      <view style="display:flex;gap:10rpx;margin-bottom:10rpx;">
+        <text class="tag">一犬一码溯源</text>
+        <text class="tag pink">7天犬瘟细小质保</text>
+      </view>
+      <view style="font-size:36rpx;font-weight:900;">{{store.name}} · 乐山五通桥实体舍</view>
+      <view style="font-size:24rpx;color:#8D6C5A;margin-top:6rpx;">主打泰迪熊犬 / 博美犬 / 比熊犬，可看狗爸妈与疫苗本，随时上门或微信视频挑娃。</view>
+      <view style="display:flex;gap:14rpx;margin-top:18rpx;">
+        <view class="btn-butter" hover-class="jelly-hover" style="flex:1;" bindtap="goDogs">挑选在售宝宝</view>
+        <view class="btn-cream" hover-class="jelly-hover" style="flex:1;" bindtap="goCare">10秒测梦中情犬</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="nav-grid">
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goDogs"><view class="nav-t">在售宝宝</view><view class="nav-s">多只横评对比</view></view>
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goCare"><view class="nav-t">喂养计算器</view><view class="nav-s">接狗7天指南</view></view>
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goShop"><view class="nav-t">零食洗护袋</view><view class="nav-s">家长9折·满200包邮</view></view>
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goVisit"><view class="nav-t">1对1视频选狗</view><view class="nav-s">排期预约券</view></view>
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goFaq"><view class="nav-t">常见问答</view><view class="nav-s">避坑与质保</view></view>
+    <view class="nav-cell" hover-class="jelly-hover" bindtap="goAbout"><view class="nav-t">关于犬舍</view><view class="nav-s">路线·主理人后台</view></view>
+  </view>
+
+  <!-- 3 Star Breeds Interactive Cards -->
+  <view class="sec-hd">
+    <view class="sec-t">三大明星犬种 · 摸摸头互动</view>
+    <text class="tag pink">已撸 {{petCount}} 次</text>
+  </view>
+  <view class="star-card" wx:for="{{stars}}" wx:key="key">
+    <view class="bubble" wx:if="{{item.bubbleText}}">♥ {{item.bubbleText}}</view>
+    <view class="star-top">
+      <image class="star-img" src="{{item.img}}" mode="aspectFill" />
+      <view style="flex:1;">
+        <view style="display:flex;justify-content:space-between;align-items:center;">
+          <text style="font-size:32rpx;font-weight:900;">{{item.name}}</text>
+          <text class="tag">{{item.badge}}</text>
+        </view>
+        <view style="font-size:23rpx;color:#8D6C5A;margin:8rpx 0 14rpx;">{{item.traits}}</view>
+        <view style="display:flex;gap:12rpx;">
+          <view class="btn-pink" hover-class="jelly-hover" style="flex:1;height:66rpx;line-height:66rpx;font-size:24rpx;" data-i="{{index}}" bindtap="petHead">摸摸头 ♡</view>
+          <view class="btn-cream" hover-class="jelly-hover" style="width:150rpx;height:66rpx;line-height:62rpx;font-size:23rpx;" data-b="{{item.breed}}" bindtap="goBreed">看宝宝</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 2-12 Month Adult Size Comparison Ruler -->
+  <view class="sec-hd">
+    <view class="sec-t">2–12 个月体型比例对比尺</view>
+    <text class="sec-s">对比矿泉水瓶与14寸电脑</text>
+  </view>
+  <view class="ruler-box">
+    <view class="chip-row" style="margin-bottom:18rpx;">
+      <view class="chip {{rulerKey === 'teddy' ? 'on' : ''}}" data-k="teddy" bindtap="setRulerBreed">泰迪熊犬</view>
+      <view class="chip {{rulerKey === 'pom' ? 'on' : ''}}" data-k="pom" bindtap="setRulerBreed">纯白博美</view>
+      <view class="chip {{rulerKey === 'bichon' ? 'on' : ''}}" data-k="bichon" bindtap="setRulerBreed">棉花糖比熊</view>
+    </view>
+    <view class="ruler-stage">
+      <view class="r-col">
+        <image src="{{rulerImg}}" mode="aspectFill" style="width:{{rulerRpx}}rpx;height:{{rulerRpx}}rpx;border-radius:24rpx;border:4rpx solid #FFFFFF;" />
+        <view class="r-lb">{{rulerAge}}个月 · {{rulerCm}}cm</view>
+      </view>
+      <view class="r-col">
+        <view class="bottle">550ml</view>
+        <view class="r-lb">水瓶 22cm</view>
+      </view>
+      <view class="r-col">
+        <view class="laptop">14" 电脑</view>
+        <view class="r-lb">宽 31cm</view>
+      </view>
+    </view>
+    <view style="display:flex;justify-content:space-between;font-size:24rpx;font-weight:800;margin-top:16rpx;">
+      <text>{{rulerAge >= 12 ? '12个月成年定型' : rulerAge + '个月幼犬'}}</text>
+      <text style="color:#FF6B8A;">肩高约 {{rulerCm}}cm ｜ 体重约 {{rulerKg}}kg</text>
+    </view>
+    <slider min="2" max="12" step="1" value="{{rulerAge}}" activeColor="#FF7E98" bindchanging="onRulerSlide" bindchange="onRulerSlide" />
+  </view>
+</view>

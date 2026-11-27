@@ -1,0 +1,147 @@
+<view class="page">
+  <!-- 5600K Daylight vs 2800K Evening Spotlight Split Curtain -->
+  <view class="hero-box" bindtouchstart="onSplitTouch" bindtouchmove="onSplitTouch">
+    <image class="hero-img" src="/images/showroom.jpg" mode="aspectFill" />
+    <view class="hero-night-mask" style="width:{{100 - splitPct}}%;left:{{splitPct}}%;">
+      <image class="hero-night-img" src="/images/showroom_night.jpg" mode="aspectFill" style="margin-left:-{{splitPct * 7.5}}rpx;" />
+    </view>
+    <view class="ktag day">5600K 日光</view>
+    <view class="ktag night">2800K 射灯</view>
+    <view class="split-bar" style="left:{{splitPct}}%;">
+      <view class="split-dot">⇄</view>
+    </view>
+  </view>
+
+  <view class="hero-meta">
+    <view class="eyebrow">LINFENG GALLERY · LESHAN</view>
+    <view style="font-size:40rpx;font-weight:600;">{{store.name}} · 现货旗舰展厅</view>
+    <view class="sec-sub">左右滑动上方展厅实景，对比自然光与晚间射灯质感</view>
+    <view class="chip-row" style="margin-top:18rpx;">
+      <view class="chip {{splitPct >= 80 ? 'on' : ''}}" data-p="88" bindtap="snapSplit">5600K 日光</view>
+      <view class="chip {{splitPct > 25 && splitPct < 80 ? 'on' : ''}}" data-p="50" bindtap="snapSplit">50/50 对比</view>
+      <view class="chip {{splitPct <= 25 ? 'on' : ''}}" data-p="12" bindtap="snapSplit">2800K 射灯</view>
+    </view>
+    <view class="stat-row">
+      <view class="stat-cell"><view class="stat-v">11 年</view><view class="stat-l">乐山本地实体店</view></view>
+      <view class="stat-cell"><view class="stat-v">现货直发</view><view class="stat-l">今天定明天送</view></view>
+      <view class="stat-cell"><view class="stat-v">0 元量尺</view><view class="stat-l">市中区免费上门</view></view>
+    </view>
+  </view>
+
+  <!-- Flagship Interactive Modules -->
+  <view class="sec">
+    <view class="eyebrow">INTERACTIVE STUDIO</view>
+    <view class="sec-hd">
+      <view class="sec-title">沉浸式展厅交互工具</view>
+    </view>
+    <view class="studio-grid">
+      <view class="studio-card dark" data-mode="3d" bindtap="goStudio">
+        <view class="sc-k">360° 3D CABIN</view>
+        <view class="sc-t">3D 沙发定制舱</view>
+        <view class="sc-d">拖转·换面料/墙面/太阳光影</view>
+      </view>
+      <view class="studio-card" data-mode="cad" bindtap="goStudio">
+        <view class="sc-k">CAD LASER</view>
+        <view class="sc-t">客厅平面沙盘</view>
+        <view class="sc-d">拖拽测过道·AI黄金排版</view>
+      </view>
+      <view class="studio-card" bindtap="goPlan">
+        <view class="sc-k">QUOTE POSTER</view>
+        <view class="sc-t">全屋方案与海报</view>
+        <view class="sc-d">满减自动抵·PNG报价图导出</view>
+      </view>
+      <view class="studio-card" bindtap="goCases">
+        <view class="sc-k">LOCAL CASES</view>
+        <view class="sc-t">乐山案例与实话</view>
+        <view class="sc-d">真实交付单·材质避坑FAQ</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 4-Layer Transparent Material Anatomy -->
+  <view class="sec">
+    <view class="eyebrow">HONEST ANATOMY</view>
+    <view class="sec-hd">
+      <view class="sec-title">沙发四层用料透明解剖</view>
+      <text style="font-size:22rpx;color:#B88A52;" bindtap="goFaq">更多实话 →</text>
+    </view>
+    <view class="layer-item {{activeLayer === index ? 'on' : ''}}" wx:for="{{layers}}" wx:key="num" data-i="{{index}}" bindtap="pickLayer">
+      <view class="layer-hd">
+        <text>{{item.title}}</text>
+        <text class="tag-gold">{{item.num}}</text>
+      </view>
+      <view class="layer-bd">{{item.desc}}</view>
+      <view class="layer-honest">{{item.honest}}</view>
+    </view>
+  </view>
+
+  <!-- Featured In-Stock Products -->
+  <view class="sec">
+    <view class="eyebrow">CURATED IN-STOCK</view>
+    <view class="sec-hd">
+      <view class="sec-title">展厅人气现货</view>
+      <text style="font-size:24rpx;color:#B88A52;" bindtap="goProducts">全部选品 →</text>
+    </view>
+    <view class="grid2">
+      <view class="pcard" wx:for="{{featured}}" wx:key="id">
+        <view class="pimg-wrap" data-id="{{item.id}}" bindtap="goDetail">
+          <image class="pimg" src="{{item.img}}" mode="aspectFill" />
+          <view class="pbadge {{item.isOrder ? 'order' : ''}}">{{item.stock}}</view>
+        </view>
+        <view class="pbody">
+          <view class="pname" data-id="{{item.id}}" bindtap="goDetail">{{item.name}}</view>
+          <view class="pmat">{{item.material}}</view>
+          <view class="pfoot">
+            <text class="pprice">¥{{item.price}}</text>
+            <view class="padd" data-id="{{item.id}}" bindtap="addCart">+</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Floating Buttons -->
+  <view class="float-dock">
+    <view class="fbtn" bindtap="openCoupon">到店礼券</view>
+    <view class="fbtn dark" bindtap="openAdvisor">展厅顾问</view>
+  </view>
+
+  <!-- Coupon Drawer -->
+  <view class="mask" wx:if="{{showCoupon}}" bindtap="closePopups">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-hd">
+        <text class="sheet-t">乐山实体展厅 · 到店满减礼券</text>
+        <text style="color:#7C7770;" bindtap="closePopups">关闭</text>
+      </view>
+      <view class="cp-row" wx:for="{{coupons}}" wx:key="id">
+        <view>
+          <view class="cp-v">¥{{item.off}} <text style="font-size:24rpx;color:#181715;">{{item.title}}</text></view>
+          <view style="font-size:22rpx;color:#7C7770;margin-top:4rpx;">{{item.sub}}</view>
+        </view>
+        <view class="chip {{item.claimed ? 'on' : ''}}" data-id="{{item.id}}" bindtap="claimCp">{{item.claimed ? '已领取' : '领取'}}</view>
+      </view>
+      <view class="btn-gold" bindtap="goPlan">去方案页查看自动抵扣</view>
+    </view>
+  </view>
+
+  <!-- Advisor Drawer -->
+  <view class="mask" wx:if="{{showAdvisor}}" bindtap="closePopups">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-hd">
+        <text class="sheet-t">展厅顾问 · 林峰老板直连</text>
+        <text style="color:#7C7770;" bindtap="closePopups">关闭</text>
+      </view>
+      <view class="{{item.role === 'u' ? 'chat-u' : 'chat-b'}}" wx:for="{{chats}}" wx:key="id">{{item.text}}</view>
+      <view class="chip-row" style="margin:18rpx 0;">
+        <view class="chip" data-q="科技布耐猫抓吗？" bindtap="quickAsk">科技布耐猫抓？</view>
+        <view class="chip" data-q="岩板餐桌会裂吗？" bindtap="quickAsk">岩板会裂吗？</view>
+        <view class="chip" data-q="乐山送货安装怎么收费？" bindtap="quickAsk">乐山送装收费？</view>
+        <view class="chip" data-q="能改尺寸代订吗？" bindtap="quickAsk">能改尺寸吗？</view>
+      </view>
+      <view style="display:flex;gap:14rpx;">
+        <view class="btn-ghost" style="flex:1;" bindtap="copyWx">复制老板微信</view>
+        <view class="btn-dark" style="flex:1;" bindtap="callBoss">致电展厅</view>
+      </view>
+    </view>
+  </view>
+</view>

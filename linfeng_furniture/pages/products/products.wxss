@@ -1,0 +1,16 @@
+.top-tools { padding: 24rpx 30rpx 0; }
+.cmp-tag {
+  position: absolute; top: 14rpx; right: 14rpx; padding: 4rpx 12rpx;
+  border-radius: 999rpx; font-size: 20rpx; background: rgba(255,255,255,0.92); color: #6B665F;
+}
+.cmp-tag.on { background: #B88A52; color: #FFFFFF; }
+.cmp-bar {
+  position: fixed; left: 30rpx; right: 30rpx; bottom: 24rpx; z-index: 40;
+  background: #181715; color: #FFFFFF; border-radius: 999rpx; padding: 18rpx 28rpx;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.mask { position: fixed; inset: 0; z-index: 99; background: rgba(24,23,21,0.45); display: flex; align-items: flex-end; }
+.sheet { width: 100%; max-height: 82vh; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; padding: 30rpx; overflow-y: auto; }
+.cmp-row { display: flex; border-top: 1rpx solid #EFECE6; padding: 14rpx 0; font-size: 23rpx; }
+.cmp-k { width: 120rpx; color: #7C7770; flex-shrink: 0; }
+.cmp-v { flex: 1; padding: 0 8rpx; }

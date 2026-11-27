@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="sec">
+    <view class="eyebrow">VIP APPOINTMENT</view>
+    <view class="sec-title">预约到店看样 / 免费上门量尺</view>
+    <view class="sec-sub">{{store.note}}</view>
+
+    <view class="card" style="padding:26rpx;margin-top:22rpx;">
+      <view style="font-size:24rpx;color:#7C7770;margin-bottom:10rpx;">服务类型</view>
+      <view class="chip-row" style="margin-bottom:20rpx;">
+        <view class="chip {{type === '到店看样' ? 'on' : ''}}" data-t="到店看样" bindtap="setType">到店看样</view>
+        <view class="chip {{type === '上门量尺寸' ? 'on' : ''}}" data-t="上门量尺寸" bindtap="setType">上门量尺寸</view>
+        <view class="chip {{type === '家具城代订' ? 'on' : ''}}" data-t="家具城代订" bindtap="setType">家具城代订</view>
+      </view>
+
+      <view style="font-size:24rpx;color:#7C7770;margin-bottom:10rpx;">选择时段</view>
+      <view class="chip-row" style="margin-bottom:20rpx;">
+        <view class="chip {{slot === item ? 'on' : ''}}" wx:for="{{slots}}" wx:key="*this" data-s="{{item}}" bindtap="setSlot">{{item}}</view>
+      </view>
+
+      <input class="inp" style="margin-bottom:14rpx;" placeholder="怎么称呼您（如：陈先生）" value="{{form.name}}" bindinput="onName" />
+      <input class="inp" style="margin-bottom:14rpx;" placeholder="联系电话（11位手机号）" value="{{form.tel}}" bindinput="onTel" />
+      <input class="inp" style="margin-bottom:14rpx;" placeholder="小区名称（量尺寸必填）" value="{{form.addr}}" bindinput="onAddr" />
+      <textarea class="ta" style="margin-bottom:20rpx;" placeholder="想看的家具或方案清单" value="{{form.want}}" bindinput="onWant" />
+      <view class="btn-gold" bindtap="submit">生成 VIP 预约凭证并复制</view>
+    </view>
+
+    <view class="vip-card" wx:if="{{vipCode}}">
+      <view class="eyebrow">VIP SHOWROOM PASS · {{vipCode}}</view>
+      <view style="font-size:32rpx;font-weight:600;margin-top:6rpx;">{{type}} · {{form.name}}</view>
+      <view style="font-size:24rpx;color:#54504A;margin-top:10rpx;">时段：{{slot}}</view>
+      <view style="font-size:24rpx;color:#54504A;margin-top:4rpx;">展厅：{{store.addr}}</view>
+    </view>
+
+    <view style="display:flex;gap:14rpx;margin-top:24rpx;">
+      <view class="btn-ghost" style="flex:1;" bindtap="nav">一键导航</view>
+      <view class="btn-ghost" style="flex:1;" bindtap="copyWx">复制微信</view>
+      <view class="btn-dark" style="flex:1;" bindtap="call">致电店主</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="sec">
+    <view class="eyebrow">WHOLE-HOUSE PACKAGES</view>
+    <view class="sec-title" style="margin-bottom:18rpx;">3 套全屋高性价比现货套餐</view>
+    <view class="pkg" wx:for="{{packages}}" wx:key="id">
+      <view style="display:flex;justify-content:space-between;align-items:center;">
+        <text class="tag-gold">{{item.tag}}</text>
+        <text style="font-size:32rpx;font-weight:700;color:#B88A52;">¥{{item.sum}}</text>
+      </view>
+      <view style="font-size:28rpx;font-weight:600;margin-top:10rpx;">{{item.title}}</view>
+      <view style="font-size:23rpx;color:#7C7770;margin-top:6rpx;">{{item.desc}}</view>
+      <view style="margin-top:16rpx;display:flex;justify-content:flex-end;">
+        <view class="chip on" data-id="{{item.id}}" bindtap="loadPkg">一键载入清单</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="stone-box">
+      <view style="display:flex;justify-content:space-between;font-size:23rpx;">
+        <text style="font-weight:600;">{{shipTip}}</text>
+        <text style="color:#B88A52;font-weight:600;">{{shipPct}}%</text>
+      </view>
+      <view class="prog-bg"><view class="prog-in" style="width:{{shipPct}}%;"></view></view>
+    </view>
+
+    <view style="margin-top:22rpx;">
+      <view class="cart-row" wx:for="{{lines}}" wx:key="id">
+        <image class="cart-img" src="{{item.img}}" mode="aspectFill" />
+        <view style="flex:1;">
+          <view style="font-size:26rpx;font-weight:600;">{{item.name}}</view>
+          <view style="font-size:22rpx;color:#7C7770;">¥{{item.priceNum}} × {{item.qty}}</view>
+        </view>
+        <view style="display:flex;align-items:center;gap:12rpx;">
+          <view class="qbtn" data-id="{{item.id}}" data-d="-1" bindtap="chgQty">−</view>
+          <text>{{item.qty}}</text>
+          <view class="qbtn" data-id="{{item.id}}" data-d="1" bindtap="chgQty">+</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" style="padding:26rpx;margin-top:16rpx;">
+      <view style="display:flex;justify-content:space-between;font-size:26rpx;margin-bottom:10rpx;">
+        <text style="color:#7C7770;">清单原价</text><text>¥{{original}}</text>
+      </view>
+      <view style="display:flex;justify-content:space-between;font-size:26rpx;margin-bottom:14rpx;">
+        <text style="color:#7C7770;">到店礼券自动抵扣</text><text style="color:#B88A52;">− ¥{{discount}}</text>
+      </view>
+      <view class="hr"></view>
+      <view style="display:flex;justify-content:space-between;align-items:baseline;margin:18rpx 0;">
+        <text style="font-weight:600;">预估到手总价</text>
+        <text style="font-size:44rpx;font-weight:700;color:#B88A52;">¥{{finalPrice}}</text>
+      </view>
+      <view style="display:flex;gap:14rpx;">
+        <view class="btn-gold" style="flex:1;" bindtap="exportPoster">导出高清 PNG 海报</view>
+        <view class="btn-dark" style="flex:1;" bindtap="goVisit">带清单预约</view>
+      </view>
+    </view>
+  </view>
+
+  <canvas type="2d" id="posterCanvas" class="poster-cv"></canvas>
+</view>

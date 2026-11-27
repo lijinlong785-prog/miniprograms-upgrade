@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="top-tools">
+    <input class="inp" placeholder="搜索名称、材质、系列（如：岩板 / 科技布）" value="{{kw}}" bindinput="onSearch" />
+    <view class="chip-row" style="margin-top:16rpx;">
+      <view class="chip {{cat === item ? 'on' : ''}}" wx:for="{{cats}}" wx:key="*this" data-c="{{item}}" bindtap="setCat">{{item}}</view>
+    </view>
+    <view class="chip-row" style="margin-top:12rpx;">
+      <view class="chip {{sort === 'default' ? 'on' : ''}}" data-s="default" bindtap="setSort">展厅推荐</view>
+      <view class="chip {{sort === 'asc' ? 'on' : ''}}" data-s="asc" bindtap="setSort">价格低→高</view>
+      <view class="chip {{sort === 'stock' ? 'on' : ''}}" data-s="stock" bindtap="setSort">现货优先</view>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="grid2">
+      <view class="pcard" wx:for="{{list}}" wx:key="id">
+        <view class="pimg-wrap" data-id="{{item.id}}" bindtap="goDetail">
+          <image class="pimg" src="{{item.img}}" mode="aspectFill" />
+          <view class="pbadge {{item.isOrder ? 'order' : ''}}">{{item.stock}}</view>
+          <view class="cmp-tag {{item.isCmp ? 'on' : ''}}" data-id="{{item.id}}" catchtap="toggleCmp">{{item.isCmp ? '已选对比' : '+对比'}}</view>
+        </view>
+        <view class="pbody">
+          <view class="pname" data-id="{{item.id}}" bindtap="goDetail">{{item.name}}</view>
+          <view class="pmat">{{item.material}}</view>
+          <view class="pfoot">
+            <text class="pprice">¥{{item.price}}</text>
+            <view class="padd" data-id="{{item.id}}" bindtap="addCart">+</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="cmp-bar" wx:if="{{cmpIds.length > 0}}" bindtap="openCmp">
+    <text>已勾选 {{cmpIds.length}} / 2 款参数对照</text>
+    <text style="color:#E7C89A;font-weight:600;">查看透明对比 →</text>
+  </view>
+
+  <view class="mask" wx:if="{{showCmp}}" bindtap="closeCmp">
+    <view class="sheet" catchtap="noop">
+      <view style="display:flex;justify-content:space-between;margin-bottom:18rpx;">
+        <text style="font-size:32rpx;font-weight:600;">双款参数透明对照</text>
+        <text style="color:#7C7770;" bindtap="closeCmp">关闭</text>
+      </view>
+      <view class="cmp-row"><text class="cmp-k">品名</text><text class="cmp-v">{{cmpA.name}}</text><text class="cmp-v">{{cmpB.name}}</text></view>
+      <view class="cmp-row"><text class="cmp-k">价格</text><text class="cmp-v" style="color:#B88A52;font-weight:700;">¥{{cmpA.price}}</text><text class="cmp-v" style="color:#B88A52;font-weight:700;">¥{{cmpB.price}}</text></view>
+      <view class="cmp-row"><text class="cmp-k">库存</text><text class="cmp-v">{{cmpA.stock}}</text><text class="cmp-v">{{cmpB.stock}}</text></view>
+      <view class="cmp-row"><text class="cmp-k">规格</text><text class="cmp-v">{{cmpA.size}}</text><text class="cmp-v">{{cmpB.size}}</text></view>
+      <view class="cmp-row"><text class="cmp-k">材质</text><text class="cmp-v">{{cmpA.material}}</text><text class="cmp-v">{{cmpB.material}}</text></view>
+      <view class="cmp-row"><text class="cmp-k">实话</text><text class="cmp-v">{{cmpA.honest}}</text><text class="cmp-v">{{cmpB.honest}}</text></view>
+    </view>
+  </view>
+</view>

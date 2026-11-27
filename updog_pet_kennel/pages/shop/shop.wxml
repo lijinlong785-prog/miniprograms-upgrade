@@ -1,0 +1,40 @@
+<view class="wrap">
+  <view class="card" style="background:#FFF8EA;">
+    <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx;">
+      <view>
+        <view style="font-size:28rpx;font-weight:800;">犬舍家长终身 9 折特权</view>
+        <view style="font-size:21rpx;color:#9A7865;">在本犬舍接过宝宝的家长打开即享 9 折</view>
+      </view>
+      <switch checked="{{isMember}}" color="#FF7E98" bindchange="toggleMember" />
+    </view>
+    <view style="display:flex;justify-content:space-between;font-size:22rpx;font-weight:700;">
+      <text>{{shipTip}}</text>
+      <text style="color:#FF6B8A;">{{shipPct}}%</text>
+    </view>
+    <view class="prog-bg"><view class="prog-in" style="width:{{shipPct}}%;"></view></view>
+  </view>
+
+  <view class="grow" wx:for="{{items}}" wx:key="id">
+    <image class="gimg" src="/images/food.jpg" mode="aspectFill" />
+    <view style="flex:1;">
+      <view style="font-size:27rpx;font-weight:800;">{{item.name}} <text style="font-size:21rpx;color:#9A7865;">{{item.spec}}</text></view>
+      <view style="margin-top:4rpx;"><text class="tag">{{item.tag}}</text></view>
+      <view style="font-size:29rpx;font-weight:900;color:#FF6B8A;margin-top:6rpx;">¥{{isMember ? item.discPrice : item.numPrice}}</view>
+    </view>
+    <view style="display:flex;align-items:center;gap:10rpx;">
+      <view class="qbtn" wx:if="{{item.qty > 0}}" data-id="{{item.id}}" data-d="-1" bindtap="chg">−</view>
+      <text wx:if="{{item.qty > 0}}" style="font-weight:800;">{{item.qty}}</text>
+      <view class="qbtn add" data-id="{{item.id}}" data-d="1" bindtap="chg">+</view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view style="display:flex;justify-content:space-between;font-size:26rpx;margin-bottom:8rpx;"><text>商品原价</text><text>¥{{sub}}</text></view>
+    <view style="display:flex;justify-content:space-between;font-size:26rpx;color:#FF6B8A;margin-bottom:14rpx;"><text>犬舍家长 9 折立省</text><text>− ¥{{saved}}</text></view>
+    <view style="display:flex;justify-content:space-between;align-items:baseline;padding-top:12rpx;border-top:2rpx dashed #F2DFC4;">
+      <text style="font-weight:800;">折后合计</text>
+      <text style="font-size:40rpx;font-weight:900;color:#FF6B8A;">¥{{total}}</text>
+    </view>
+    <view class="btn-butter" style="margin-top:18rpx;" bindtap="copyOrder">复制购物袋清单发微信</view>
+  </view>
+</view>

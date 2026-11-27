@@ -1,0 +1,33 @@
+<view class="wrap">
+  <view class="tip">换真狗实拍图、改价、一键标已售后立即生效；复制导出的 dogs.json 上传远程存储即可全员免提审更新！</view>
+
+  <view class="card">
+    <view style="font-size:26rpx;font-weight:800;margin-bottom:10rpx;">远程 dogs.json 接口地址</view>
+    <input class="inp" placeholder="https://你的域名/updog/dogs.json" value="{{remoteUrl}}" bindinput="onRemote" />
+    <view style="display:flex;gap:12rpx;margin-top:14rpx;">
+      <view class="btn-butter" style="flex:1;height:72rpx;line-height:72rpx;font-size:24rpx;" bindtap="pullRemote">立即远程同步</view>
+      <view class="btn-cream" style="flex:1;height:72rpx;line-height:68rpx;font-size:24rpx;" bindtap="resetDef">恢复默认</view>
+    </view>
+  </view>
+
+  <view class="arow" wx:for="{{dogs}}" wx:key="id">
+    <view class="atop">
+      <image class="aimg" src="{{item.cover}}" mode="aspectFill" data-i="{{index}}" bindtap="pickPhoto" />
+      <view style="flex:1;">
+        <view style="font-size:28rpx;font-weight:900;">{{item.breed}} · {{item.code}}</view>
+        <view style="font-size:21rpx;color:#FF6B8A;margin-top:4rpx;" data-i="{{index}}" bindtap="pickPhoto">点左侧照片可本地换真狗实拍图</view>
+      </view>
+      <view class="chip {{item.status === '已售' ? 'pink-on' : 'on'}}" data-i="{{index}}" bindtap="toggleSold">{{item.status}}</view>
+    </view>
+    <view style="display:flex;gap:10rpx;margin-bottom:10rpx;">
+      <input class="inp" style="flex:1;height:68rpx;" placeholder="价格" value="{{item.price}}" data-i="{{index}}" data-f="price" bindinput="onDogInp" />
+      <input class="inp" style="flex:1;height:68rpx;" placeholder="体重" value="{{item.weight}}" data-i="{{index}}" data-f="weight" bindinput="onDogInp" />
+    </view>
+    <input class="inp" style="height:68rpx;font-size:22rpx;" placeholder="真狗实拍图 HTTPS 链接或 /images/... 路径" value="{{item.cover}}" data-i="{{index}}" data-f="cover" bindinput="onDogInp" />
+  </view>
+
+  <view style="display:flex;gap:14rpx;">
+    <view class="btn-butter" style="flex:1;" bindtap="saveLocal">保存并生效</view>
+    <view class="btn-pink" style="flex:1;" bindtap="copyJson">复制 dogs.json</view>
+  </view>
+</view>

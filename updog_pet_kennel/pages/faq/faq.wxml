@@ -1,0 +1,16 @@
+<view class="wrap">
+  <view class="ptitle"><image src="/images/t_faq.png" mode="aspectFit" /></view>
+
+  <view class="faq" wx:for="{{list}}" wx:key="q">
+    <view class="q" data-i="{{index}}" bindtap="toggle">
+      <text style="flex:1;padding-right:18rpx;">{{item.q}}</text>
+      <text style="color:#8A8478;">{{open===index?'−':'+'}}</text>
+    </view>
+    <view class="a" wx:if="{{open===index}}">{{item.a}}</view>
+  </view>
+
+  <view class="tip">上面没有你要问的？直接发微信，我一条条答，不绕。</view>
+  <view class="btn-o" bindtap="copyWx">复制微信号</view>
+  <view class="btn" bindtap="call">直接打电话</view>
+  <view style="height:32rpx;"></view>
+</view>

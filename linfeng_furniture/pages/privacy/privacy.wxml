@@ -1,0 +1,44 @@
+<view class="page">
+
+  <view class="head">
+    <view class="brand serif">隐私说明</view>
+    <view class="meta">
+      <text>说清我们拿了你什么、没拿什么</text>
+      <text class="serif">林峰家私</text>
+    </view>
+  </view>
+  <view class="hr"></view>
+
+  <view style="padding:34rpx 40rpx 0">
+    <view class="note">
+      <text class="lb">一句话</text>
+      这个小程序没有服务器。你的信息不会传到任何地方，除非你自己复制粘贴发给店主。
+    </view>
+  </view>
+
+  <view style="padding:20rpx 40rpx 0">
+    <view class="qa" wx:for="{{list}}" wx:key="t">
+      <view class="q">
+        <text class="no">{{index + 1}}</text>
+        <text class="txt">{{item.t}}</text>
+      </view>
+      <view class="a" style="padding-left:60rpx">{{item.d}}</view>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view class="note">
+      <text class="lb">有问题直接问</text>
+      微信 {{store.wechat}}，或者到店里说。隐私这件事不用绕弯子。
+    </view>
+  </view>
+
+  <view class="btn-wrap">
+    <view class="btn ghost" bindtap="copyWx">复制店主微信号</view>
+  </view>
+
+  <view class="sec" style="padding-top:40rpx;padding-bottom:40rpx">
+    <view class="tip">本说明随小程序版本更新。若以后加了在线下单、会员这类功能，需要收集更多信息时，会先在这里写明再上线。</view>
+  </view>
+
+</view>

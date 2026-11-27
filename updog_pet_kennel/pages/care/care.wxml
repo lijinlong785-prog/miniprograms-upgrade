@@ -1,0 +1,53 @@
+<view class="wrap">
+  <!-- 10-Second Dream Puppy Quiz -->
+  <view class="card" style="background:linear-gradient(135deg,#FFF8E6,#FFECF1);">
+    <text class="tag pink">10 秒趣味测试</text>
+    <view style="font-size:32rpx;font-weight:900;margin:10rpx 0 14rpx;">{{quizDone ? '你的梦中情犬：' + quizResult : curQ.q}}</view>
+    <view wx:if="{{!quizDone}}">
+      <view class="btn-cream" hover-class="jelly-hover" style="margin-bottom:12rpx;font-size:24rpx;" wx:for="{{curQ.opts}}" wx:key="t" data-i="{{index}}" bindtap="pickQuiz">{{item.t}}</view>
+    </view>
+    <view wx:if="{{quizDone}}">
+      <view style="font-size:24rpx;color:#7C5C49;margin-bottom:16rpx;">{{quizWhy}}</view>
+      <view style="display:flex;gap:12rpx;">
+        <view class="btn-pink" style="flex:1;" bindtap="goMatchBreed">看推荐在售宝宝</view>
+        <view class="btn-cream" style="width:180rpx;" bindtap="resetQuiz">重测</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Scientific Feeding Calculator -->
+  <view class="sec-hd"><view class="sec-t">幼犬科学喂食计算器</view></view>
+  <view class="card">
+    <view class="chip-row" style="margin-bottom:14rpx;">
+      <view class="chip {{breed === '泰迪' ? 'on' : ''}}" data-b="泰迪" bindtap="setBreed">泰迪</view>
+      <view class="chip {{breed === '博美' ? 'on' : ''}}" data-b="博美" bindtap="setBreed">博美</view>
+      <view class="chip {{breed === '比熊' ? 'on' : ''}}" data-b="比熊" bindtap="setBreed">比熊</view>
+    </view>
+    <view style="display:flex;gap:12rpx;">
+      <view style="flex:1;">
+        <view style="font-size:22rpx;color:#9A7865;margin-bottom:6rpx;">月龄 (2–12个月)</view>
+        <input class="inp" type="number" value="{{age}}" bindinput="onAge" />
+      </view>
+      <view style="flex:1;">
+        <view style="font-size:22rpx;color:#9A7865;margin-bottom:6rpx;">体重 (kg)</view>
+        <input class="inp" type="digit" value="{{weight}}" bindinput="onWeight" />
+      </view>
+    </view>
+    <view class="calc-grid">
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">每日总粮量</view><view class="c-v">{{dailyG}} g</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">建议分餐</view><view class="c-v" style="color:#5C4033;">{{meals}} 餐</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">每餐克数</view><view class="c-v" style="color:#267A4B;">{{perMeal}} g</view></view>
+    </view>
+    <view class="tip" style="margin-top:16rpx;margin-bottom:0;">{{feedNote}}</view>
+  </view>
+
+  <!-- 7-Day New Puppy Guide -->
+  <view class="sec-hd"><view class="sec-t">接狗回家 7 天观察期指南</view></view>
+  <view class="d-step" wx:for="{{guide}}" wx:key="d">
+    <view class="d-tag">{{item.d}}</view>
+    <view style="flex:1;">
+      <view style="font-size:26rpx;font-weight:800;">{{item.t}}</view>
+      <view style="font-size:23rpx;color:#8D6C5A;margin-top:4rpx;">{{item.c}}</view>
+    </view>
+  </view>
+</view>

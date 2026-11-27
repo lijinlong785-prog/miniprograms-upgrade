@@ -1,0 +1,19 @@
+{
+  "description": "林峰家私",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.5",
+  "appid": "wxff5c1bd119da18be",
+  "projectname": "林峰家私",
+  "miniprogramRoot": "./"
+}

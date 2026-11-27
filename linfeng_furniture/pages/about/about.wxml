@@ -1,0 +1,26 @@
+<view class="page">
+  <image class="ab-hero" src="/images/showroom.jpg" mode="aspectFill" />
+  <view class="sec">
+    <view class="eyebrow">OUR PHILOSOPHY</view>
+    <view class="sec-title">{{store.name}}</view>
+    <view style="font-size:25rpx;color:#54504A;margin-top:14rpx;line-height:1.8;">{{store.claim}}</view>
+
+    <view class="stone-box" style="margin-top:22rpx;">
+      <view style="font-size:24rpx;font-weight:600;margin-bottom:8rpx;">门店信息</view>
+      <view style="font-size:24rpx;color:#54504A;line-height:1.8;">
+        <view>地址：{{store.addr}}</view>
+        <view>营业：{{store.hours}}</view>
+        <view>微信：{{store.wechat}}</view>
+      </view>
+    </view>
+
+    <view style="margin-top:20rpx;">
+      <view class="nav-row" bindtap="goPlan"><text>全屋方案与高清 PNG 报价海报</text><text style="color:#B88A52;">→</text></view>
+      <view class="nav-row" bindtap="goStudio"><text>360° 3D 沙发定制舱 &amp; CAD 沙盘</text><text style="color:#B88A52;">→</text></view>
+      <view class="nav-row" bindtap="goCases"><text>乐山本地真实交付记录</text><text style="color:#B88A52;">→</text></view>
+      <view class="nav-row" bindtap="goFaq"><text>材质实话与避坑 FAQ</text><text style="color:#B88A52;">→</text></view>
+      <view class="nav-row" bindtap="goPrivacy"><text>隐私保护说明</text><text style="color:#B88A52;">→</text></view>
+      <view class="nav-row" bindtap="goAdmin"><text style="color:#B88A52;font-weight:600;">店主可视化换图与改价后台（data.json）</text><text style="color:#B88A52;">进入 →</text></view>
+    </view>
+  </view>
+</view>

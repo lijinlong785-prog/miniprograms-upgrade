@@ -1,0 +1,18 @@
+<view class="wrap">
+  <image class="ab-img" src="/images/hero.jpg" mode="aspectFill" />
+  <view class="card">
+    <view class="ttl">{{store.name}}</view>
+    <view class="sub" style="margin-top:8rpx;">{{store.slogan}}</view>
+    <view style="font-size:24rpx;color:#664B3C;margin-top:14rpx;line-height:1.9;">
+      <view>地址：{{store.addr}}</view>
+      <view>营业：{{store.hours}}</view>
+      <view>微信：{{store.wechat}}</view>
+    </view>
+  </view>
+  <view class="card">
+    <view class="lrow" bindtap="goCare"><text>科学喂养计算器 &amp; 10秒测梦中情犬</text><text style="color:#FF6B8A;">→</text></view>
+    <view class="lrow" bindtap="goFaq"><text>常见问答与 7 天质保说明</text><text style="color:#FF6B8A;">→</text></view>
+    <view class="lrow" bindtap="goPrivacy"><text>隐私说明</text><text style="color:#FF6B8A;">→</text></view>
+    <view class="lrow" style="border-bottom:none;" bindtap="goAdmin"><text style="color:#FF6B8A;">犬舍主理人换真狗图 / 改价 / 标已售后台</text><text style="color:#FF6B8A;">进入 →</text></view>
+  </view>
+</view>

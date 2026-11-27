@@ -1,0 +1,19 @@
+{
+  "description": "UP唐犬舍",
+  "packOptions": {
+    "ignore": []
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.5.5",
+  "appid": "wx55a0ea84785f5191",
+  "projectname": "UP唐犬舍",
+  "miniprogramRoot": "./"
+}

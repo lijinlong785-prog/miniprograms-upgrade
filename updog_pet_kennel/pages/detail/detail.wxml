@@ -1,0 +1,36 @@
+<view class="wrap">
+  <image class="hero-p" src="{{d.cover || '/images/hero.jpg'}}" mode="aspectFill" />
+  <view class="card">
+    <view style="display:flex;justify-content:space-between;align-items:baseline;">
+      <text style="font-size:40rpx;font-weight:900;color:#FF6B8A;">{{d.status === '已售' ? '已售留档' : '¥' + d.price}}</text>
+      <text class="tag mint">{{d.doseText}}</text>
+    </view>
+    <view style="font-size:34rpx;font-weight:900;margin-top:8rpx;">{{d.breed}} · {{d.nickname}}（{{d.code}}）</view>
+    <view style="font-size:24rpx;color:#8D6C5A;margin-top:8rpx;line-height:1.8;">{{d.why}}</view>
+  </view>
+
+  <view class="card" style="background:#FFFBF0;">
+    <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx;">
+      <text style="font-size:28rpx;font-weight:900;">电子疫苗驱虫溯源档案卡</text>
+      <text class="tag pink">{{d.code}}</text>
+    </view>
+    <view style="font-size:24rpx;line-height:1.9;color:#664B3C;">
+      <view>出生与体态：{{d.born}} · {{d.age}} · {{d.sex}} · {{d.weight}} · {{d.color}}</view>
+      <view>疫苗记录：{{d.vaccine}}</view>
+      <view>驱虫记录：{{d.deworm}}</view>
+      <view>父母档案：{{d.parents}}</view>
+    </view>
+    <view style="display:flex;gap:10rpx;margin-top:14rpx;flex-wrap:wrap;">
+      <text class="tag mint">7天犬瘟细小退换</text>
+      <text class="tag">出栏检疫合格</text>
+      <text class="tag pink">主粮终身9折</text>
+    </view>
+  </view>
+
+  <view style="display:flex;gap:14rpx;">
+    <view class="btn-butter" hover-class="jelly-hover" style="flex:1;" bindtap="exportCert">导出 PNG 档案卡</view>
+    <view class="btn-pink" hover-class="jelly-hover" style="flex:1;" bindtap="bookVideo">约视频看这只</view>
+  </view>
+
+  <canvas type="2d" id="certCanvas" class="cert-cv"></canvas>
+</view>

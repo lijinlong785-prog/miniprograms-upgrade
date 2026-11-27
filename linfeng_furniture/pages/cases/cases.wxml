@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="sec">
+    <view class="eyebrow">LESHAN LOCAL DELIVERIES</view>
+    <view class="sec-title">乐山本地真实交付记录</view>
+    <view class="sec-sub">保护客户隐私，只还原真实户型、件数与工期</view>
+    <view class="card" style="padding:24rpx;margin-top:20rpx;" wx:for="{{list}}" wx:key="id">
+      <view style="display:flex;justify-content:space-between;align-items:center;">
+        <text style="font-size:30rpx;font-weight:600;">{{item.rooms}}</text>
+        <text class="tag-gold">{{item.month}}</text>
+      </view>
+      <view style="font-size:25rpx;color:#54504A;margin-top:12rpx;line-height:1.7;">配置：{{item.items}}</view>
+      <view class="honest-box" style="margin-top:14rpx;">交付备注：{{item.note}}</view>
+    </view>
+  </view>
+</view>

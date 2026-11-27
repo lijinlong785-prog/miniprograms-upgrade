@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="sec">
+    <view class="eyebrow">OWNER VISUAL CMS · ZERO-RELEASE UPDATE</view>
+    <view class="sec-title">换实拍图 / 改价格 / 远程同步</view>
+    <view class="sec-sub">修改后即时生效；复制导出的 data.json 上传到对象存储即可全员免提审更新</view>
+
+    <view class="stone-box" style="margin-top:20rpx;">
+      <view style="font-size:24rpx;font-weight:600;margin-bottom:10rpx;">远程 data.json 接口地址</view>
+      <input class="inp" placeholder="https://你的域名/linfeng/data.json" value="{{remoteUrl}}" bindinput="onRemoteInput" />
+      <view style="display:flex;gap:12rpx;margin-top:14rpx;">
+        <view class="btn-dark" style="flex:1;height:72rpx;line-height:72rpx;font-size:24rpx;" bindtap="pullRemote">立即远程拉取</view>
+        <view class="btn-ghost" style="flex:1;height:72rpx;line-height:70rpx;font-size:24rpx;" bindtap="resetDefault">恢复默认数据</view>
+      </view>
+    </view>
+
+    <view class="stone-box" style="margin-top:18rpx;">
+      <view style="font-size:24rpx;font-weight:600;margin-bottom:10rpx;">门店基础信息</view>
+      <input class="inp" style="margin-bottom:10rpx;" placeholder="联系电话" value="{{store.tel}}" data-f="tel" bindinput="onStoreInput" />
+      <input class="inp" style="margin-bottom:10rpx;" placeholder="店主微信号" value="{{store.wechat}}" data-f="wechat" bindinput="onStoreInput" />
+      <input class="inp" placeholder="乐山门店详细地址" value="{{store.addr}}" data-f="addr" bindinput="onStoreInput" />
+    </view>
+
+    <view style="margin-top:22rpx;">
+      <view class="adm-row" wx:for="{{products}}" wx:key="id">
+        <view class="adm-top">
+          <image class="adm-img" src="{{item.img}}" mode="aspectFill" data-i="{{index}}" bindtap="pickLocalPhoto" />
+          <view style="flex:1;">
+            <view style="font-size:26rpx;font-weight:600;">{{item.name}}</view>
+            <view style="font-size:21rpx;color:#B88A52;margin-top:4rpx;" data-i="{{index}}" bindtap="pickLocalPhoto">点左侧缩略图可本地选实拍图预览</view>
+          </view>
+        </view>
+        <view style="display:flex;gap:10rpx;margin-bottom:10rpx;">
+          <input class="inp" style="flex:1;height:68rpx;" placeholder="价格" value="{{item.price}}" data-i="{{index}}" data-f="price" bindinput="onProdInput" />
+          <input class="inp" style="flex:1;height:68rpx;" placeholder="库存(如 现货 3 套)" value="{{item.stock}}" data-i="{{index}}" data-f="stock" bindinput="onProdInput" />
+        </view>
+        <input class="inp" style="height:68rpx;font-size:22rpx;" placeholder="实拍图 HTTPS 链接或 /images/... 路径" value="{{item.img}}" data-i="{{index}}" data-f="img" bindinput="onProdInput" />
+      </view>
+    </view>
+
+    <view style="display:flex;gap:14rpx;margin-top:20rpx;">
+      <view class="btn-dark" style="flex:1;" bindtap="saveLocal">保存并立即生效</view>
+      <view class="btn-gold" style="flex:1;" bindtap="copyExportJson">复制 data.json</view>
+    </view>
+  </view>
+</view>

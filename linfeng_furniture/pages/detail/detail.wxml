@@ -1,0 +1,47 @@
+<view class="page" style="padding-bottom:160rpx;">
+  <view class="hero-wrap">
+    <image class="hero-img {{lightCls}}" src="{{p.big || p.img}}" mode="aspectFill" />
+    <view class="l-bar">
+      <view class="l-btn {{lightCls === 'l-day' ? 'on' : ''}}" data-c="l-day" bindtap="setLight">5600K 日光</view>
+      <view class="l-btn {{lightCls === 'l-warm' ? 'on' : ''}}" data-c="l-warm" bindtap="setLight">3000K 暖阳</view>
+      <view class="l-btn {{lightCls === 'l-studio' ? 'on' : ''}}" data-c="l-studio" bindtap="setLight">展厅影棚</view>
+    </view>
+  </view>
+
+  <view class="sec">
+    <view style="display:flex;justify-content:space-between;align-items:baseline;">
+      <text style="font-size:44rpx;font-weight:700;color:#B88A52;">¥{{p.price}}</text>
+      <text class="tag-gold">{{p.stock}} · {{p.lead}}</text>
+    </view>
+    <view style="font-size:36rpx;font-weight:600;margin-top:10rpx;">{{p.name}}</view>
+    <view style="font-size:26rpx;color:#54504A;margin-top:12rpx;line-height:1.7;">{{p.desc}}</view>
+
+    <view class="stone-box" style="margin-top:24rpx;">
+      <view style="font-size:24rpx;font-weight:600;margin-bottom:10rpx;">规格与代订参数</view>
+      <view style="font-size:24rpx;color:#54504A;line-height:1.8;">
+        <view>尺寸：{{p.size}}</view>
+        <view>材质：{{p.material}}</view>
+        <view>代订：{{p.custom}}</view>
+      </view>
+    </view>
+
+    <view class="honest-box" style="margin-top:18rpx;">
+      <text style="font-weight:700;">店主实话：</text>{{p.honest}}
+    </view>
+
+    <view class="card" style="padding:22rpx;margin-top:18rpx;">
+      <view style="font-size:26rpx;font-weight:600;">电梯入户保障卡</view>
+      <view style="font-size:24rpx;color:#6B665F;margin-top:6rpx;">{{p.elevator}}</view>
+    </view>
+
+    <view class="stone-box" style="margin-top:18rpx;">
+      <view style="font-size:23rpx;color:#B88A52;font-weight:600;">乐山本地买家真实口碑</view>
+      <view style="font-size:24rpx;color:#3D3A35;margin-top:6rpx;">{{p.review}}</view>
+    </view>
+  </view>
+
+  <view class="bar-foot">
+    <view class="btn-ghost" style="flex:1;" bindtap="addPlan">加入方案清单</view>
+    <view class="btn-gold" style="flex:1;" bindtap="bookItem">预约到店试坐</view>
+  </view>
+</view>

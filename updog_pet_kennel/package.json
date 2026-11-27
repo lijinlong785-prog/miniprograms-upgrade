@@ -1,0 +1,9 @@
+{
+  "name": "updog-miniprogram",
+  "version": "1.0.0",
+  "private": true,
+  "description": "UP唐犬舍 小程序",
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "dev"
+  }
+}

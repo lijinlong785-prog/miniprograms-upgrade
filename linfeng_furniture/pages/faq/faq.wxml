@@ -1,0 +1,13 @@
+<view class="page">
+  <view class="sec">
+    <view class="eyebrow">HONEST MATERIAL FAQ</view>
+    <view class="sec-title">材质实话与避坑问答</view>
+    <view class="card" style="padding:24rpx;margin-top:18rpx;" wx:for="{{list}}" wx:key="q" data-i="{{index}}" bindtap="toggle">
+      <view style="display:flex;justify-content:space-between;align-items:center;font-size:28rpx;font-weight:600;">
+        <text>{{index + 1}}. {{item.q}}</text>
+        <text style="color:#B88A52;">{{openIdx === index ? '−' : '+'}}</text>
+      </view>
+      <view wx:if="{{openIdx === index}}" style="font-size:25rpx;color:#54504A;margin-top:14rpx;padding-top:14rpx;border-top:1rpx solid #EFECE6;line-height:1.8;">{{item.a}}</view>
+    </view>
+  </view>
+</view>
