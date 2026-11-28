@@ -65,6 +65,13 @@
       <view class="sec-title">沙发四层用料透明解剖</view>
       <text style="font-size:22rpx;color:#B88A52;" bindtap="goFaq">更多实话 →</text>
     </view>
+    <view class="xray-box" bindtouchstart="onXrayTouch" bindtouchmove="onXrayTouch">
+      <image class="xray-img" src="/images/v4/sofa_cream.jpg" mode="aspectFill" />
+      <view class="xray-mask" style="width:{{xrayPct}}%;">
+        <image class="xray-over" src="/images/v4/sofa_xray.jpg" mode="aspectFill" />
+      </view>
+      <view class="xray-pill">左右滑动 X 光扫描内部结构 · {{xrayPct}}%</view>
+    </view>
     <view class="layer-item {{activeLayer === index ? 'on' : ''}}" wx:for="{{layers}}" wx:key="num" data-i="{{index}}" bindtap="pickLayer">
       <view class="layer-hd">
         <text>{{item.title}}</text>

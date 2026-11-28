@@ -724,7 +724,8 @@
               <div class="sec-desc">在沙发画面上滑动手指或鼠标，实时切换 X 光内部透视与 2.2× 光学微距</div>
             </div>
             <div class="mode-pill">
-              <button class="mode-btn active" id="btnXrayMode" onclick="setLoupeMode('xray')">X光透视</button>
+              <button class="mode-btn active" id="btnXrayMode" onclick="setLoupeMode('xray')">X光透视镜</button>
+              <button class="mode-btn" id="btnFullXrayMode" onclick="setLoupeMode('full')">整机X光</button>
               <button class="mode-btn" id="btnMacroMode" onclick="setLoupeMode('macro')">2.2×微距</button>
             </div>
           </div>
@@ -2169,143 +2170,452 @@ function render3DLoop() {
     gl.drawElements(gl.TRIANGLES, glBuffers.count, gl.UNSIGNED_SHORT, 0);
   }
   requestAnimationFrame(render3DLoop);
+  requestAnimationFrame(tickXrayLoop);
 }
 
-// ==================== X-RAY / 2.2x MACRO MAGNIFIER ====================
+// ==================== 1:1 SPATIALLY-LOCKED INDUSTRIAL CT X-RAY & 2.2x OPTICAL MACRO ENGINE ====================
 let xCanvas, xCtx, xW, xH, xImg = new Image();
+let xrayBuf = null, xrayBufW = 0, xrayBufH = 0;
 let loupeMode = 'xray';
-let loupePos = { x: 0.52, y: 0.55 };
+let loupePos = { x: 0.42, y: 0.72 };
+let loupeTarget = { x: 0.42, y: 0.72 };
+let xrayScanPhase = 0;
 
 function setLoupeMode(m) {
   loupeMode = m;
   document.getElementById('btnXrayMode').classList.toggle('active', m === 'xray');
+  const bf = document.getElementById('btnFullXrayMode');
+  if (bf) bf.classList.toggle('active', m === 'full');
   document.getElementById('btnMacroMode').classList.toggle('active', m === 'macro');
-  drawXray();
 }
+
 function focusAnatomy(idx, el) {
   document.querySelectorAll('.layer-card').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
-  const targets = [{x:0.35,y:0.58},{x:0.52,y:0.56},{x:0.58,y:0.68},{x:0.74,y:0.62}];
-  loupePos = targets[idx] || {x:0.5,y:0.55};
-  drawXray();
+  // Exact 1:1 mapped target coordinates on AI sofa_cream photograph
+  const targets = [
+    { x: 0.21, y: 0.67, mode: 'macro' }, // Layer 01: Armrest tech-fabric weave (2.2x macro!)
+    { x: 0.63, y: 0.61, mode: 'xray'  }, // Layer 02: Backrest/seat 45D foam + down chambers
+    { x: 0.37, y: 0.74, mode: 'xray'  }, // Layer 03: Left seat bay 3.8mm S-springs + webbing
+    { x: 0.50, y: 0.81, mode: 'xray'  }  // Layer 04: Kiln-dried larch timber rail + steel bracket
+  ];
+  const t = targets[idx] || targets[2];
+  loupeTarget.x = t.x; loupeTarget.y = t.y;
+  if (loupeMode === 'full' && idx === 0) setLoupeMode('macro');
+  else if (loupeMode === 'macro' && idx > 0) setLoupeMode('xray');
 }
+
+// Compute cover-fit rect for xImg inside (W, H)
+function getXImgRect(W, H) {
+  const ir = xImg.width / Math.max(1, xImg.height), cr = W / Math.max(1, H);
+  let dw = W, dh = H, dx = 0, dy = 0;
+  if (ir > cr) { dw = H * ir; dx = (W - dw) / 2; }
+  else { dh = W / ir; dy = (H - dh) / 2; }
+  return { dx, dy, dw, dh };
+}
+
+// Build real pixel-aligned Industrial CT Radiograph + Structural Cutaway offscreen canvas
+function buildXrayLayer(W, H) {
+  if (!xImg.complete || !xImg.width) return;
+  xrayBuf = document.createElement('canvas');
+  xrayBufW = xrayBuf.width = W;
+  xrayBufH = xrayBuf.height = H;
+  const ctx = xrayBuf.getContext('2d');
+  const { dx, dy, dw, dh } = getXImgRect(W, H);
+
+  // Step 1: Compute genuine fluoroscopy/radiograph image from actual sofa photo pixels
+  const tmp = document.createElement('canvas');
+  const sw = Math.min(480, W), sh = Math.round(sw * (H / W));
+  tmp.width = sw; tmp.height = sh;
+  const tctx = tmp.getContext('2d');
+  const scaleX = sw / W, scaleY = sh / H;
+  tctx.drawImage(xImg, dx * scaleX, dy * scaleY, dw * scaleX, dh * scaleY);
+  const id = tctx.getImageData(0, 0, sw, sh);
+  const px = id.data;
+  const lum = new Float32Array(sw * sh);
+  for (let i = 0; i < sw * sh; i++) {
+    lum[i] = (px[i*4]*0.299 + px[i*4+1]*0.587 + px[i*4+2]*0.114) / 255;
+  }
+  for (let y = 1; y < sh - 1; y++) {
+    for (let x = 1; x < sw - 1; x++) {
+      const idx = y * sw + x;
+      // Sobel edge detector for crisp translucent X-ray contour glow
+      const gx = -lum[idx - sw - 1] + lum[idx - sw + 1] - 2*lum[idx - 1] + 2*lum[idx + 1] - lum[idx + sw - 1] + lum[idx + sw + 1];
+      const gy = -lum[idx - sw - 1] - 2*lum[idx - sw] - lum[idx - sw + 1] + lum[idx + sw - 1] + 2*lum[idx + sw] + lum[idx + sw + 1];
+      const edge = Math.min(1, Math.hypot(gx, gy) * 1.9);
+      // Soft inverted radiograph density (room goes deep cobalt-obsidian, sofa silhouette glows icy cyan)
+      const inv = Math.pow(1 - lum[idx], 0.85) * 0.42 + lum[idx] * 0.24;
+      const v = Math.min(1, inv * 0.65 + edge * 0.72);
+      const p4 = idx * 4;
+      px[p4]   = Math.round(6  + v * 92  + edge * 98);
+      px[p4+1] = Math.round(16 + v * 170 + edge * 82);
+      px[p4+2] = Math.round(28 + v * 210 + edge * 45);
+      px[p4+3] = 255;
+    }
+  }
+  tctx.putImageData(id, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(tmp, 0, 0, W, H);
+
+  // Subtle architectural blueprint millimeter grid
+  ctx.strokeStyle = 'rgba(110, 224, 248, 0.07)';
+  ctx.lineWidth = 1;
+  const gStep = Math.max(18, Math.round(W / 28));
+  for (let x = 0; x < W; x += gStep) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += gStep) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+  // Coordinate helper locked 1:1 to xImg normalized (u, v)
+  const ux = (u) => dx + u * dw;
+  const uy = (v) => dy + v * dh;
+  const sc = dw / 840;
+
+  // Step 2: Backrest Partitioned White Duck-Down Chambers (Layer 02 — exact alignment to backrests y=0.535..0.675!)
+  ctx.save();
+  const drawBackrestCutaway = (u0, u1) => {
+    const x0 = ux(u0), x1 = ux(u1), y0 = uy(0.545), y1 = uy(0.672);
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, 'rgba(205, 245, 255, 0.20)');
+    g.addColorStop(1, 'rgba(92, 200, 232, 0.08)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.roundRect(x0, y0, x1 - x0, y1 - y0, 18 * sc); ctx.fill();
+    ctx.strokeStyle = 'rgba(182, 242, 255, 0.55)'; ctx.lineWidth = 1.4 * sc; ctx.stroke();
+
+    // Vertical stitched down-baffle walls preventing clumping
+    ctx.setLineDash([4 * sc, 3 * sc]);
+    ctx.strokeStyle = 'rgba(220, 250, 255, 0.45)'; ctx.lineWidth = 1.1 * sc;
+    for (let k = 1; k <= 3; k++) {
+      const bx = x0 + (x1 - x0) * (k / 4);
+      ctx.beginPath(); ctx.moveTo(bx, y0 + 6*sc); ctx.lineTo(bx, y1 - 6*sc); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // Delicate down-cluster X-ray texture dots
+    ctx.fillStyle = 'rgba(235, 252, 255, 0.34)';
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 8; c++) {
+        const fx = x0 + (x1 - x0) * ((c + 0.5) / 8);
+        const fy = y0 + (y1 - y0) * ((r + 0.5) / 3);
+        ctx.beginPath(); ctx.arc(fx, fy, 2.2 * sc, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  };
+  drawBackrestCutaway(0.248, 0.490);
+  drawBackrestCutaway(0.506, 0.745);
+
+  // Step 3: Curved E0 Multilayer Bent-Wood Armrest Shells (exact alignment to left 0.155..0.265 & right 0.728..0.836!)
+  const drawArmShell = (uCenter, isLeft) => {
+    const cx = ux(uCenter), topY = uy(0.598), botY = uy(0.836);
+    const rx = (0.048 * dw);
+    ctx.strokeStyle = 'rgba(238, 192, 126, 0.78)';
+    ctx.lineWidth = 3.2 * sc;
+    ctx.beginPath();
+    ctx.moveTo(cx - rx, botY);
+    ctx.lineTo(cx - rx, topY + rx);
+    ctx.quadraticCurveTo(cx - rx, topY, cx, topY);
+    ctx.quadraticCurveTo(cx + rx, topY, cx + rx, topY + rx);
+    ctx.lineTo(cx + rx, botY);
+    ctx.stroke();
+    // Internal bent-plywood structural ribs
+    ctx.strokeStyle = 'rgba(238, 192, 126, 0.40)';
+    ctx.lineWidth = 1.6 * sc;
+    for (let k = 0; k < 4; k++) {
+      const ry = topY + rx * 0.7 + k * ((botY - topY - rx) / 3.6);
+      ctx.beginPath(); ctx.moveTo(cx - rx + 3*sc, ry); ctx.lineTo(cx + rx - 3*sc, ry); ctx.stroke();
+    }
+    // Corner diagonal timber brace
+    ctx.strokeStyle = 'rgba(255, 214, 152, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(cx - rx + 4*sc, botY - 4*sc);
+    ctx.lineTo(cx + rx - 4*sc, botY - 42*sc);
+    ctx.stroke();
+  };
+  drawArmShell(0.208, true);
+  drawArmShell(0.782, false);
+
+  // Step 4: Dual Seat Cushion Cutaway — Upper 45D Foam Cellular Matrix + Lower 3.8mm High-Manganese S-Springs & Webbing!
+  const drawSeatBay = (u0, u1) => {
+    const x0 = ux(u0), x1 = ux(u1);
+    const foamTop = uy(0.674), foamBot = uy(0.742);
+    const sprTop = uy(0.744), sprBot = uy(0.806);
+
+    // 45D High-Resilience Foam Honeycomb Block
+    const fg = ctx.createLinearGradient(0, foamTop, 0, foamBot);
+    fg.addColorStop(0, 'rgba(186, 246, 255, 0.24)');
+    fg.addColorStop(1, 'rgba(84, 196, 232, 0.14)');
+    ctx.fillStyle = fg;
+    ctx.beginPath(); ctx.roundRect(x0, foamTop, x1 - x0, foamBot - foamTop, 8 * sc); ctx.fill();
+    ctx.strokeStyle = 'rgba(164, 238, 255, 0.52)'; ctx.lineWidth = 1.3 * sc; ctx.stroke();
+    // Cellular foam micro-pores
+    ctx.strokeStyle = 'rgba(210, 248, 255, 0.24)'; ctx.lineWidth = 0.9 * sc;
+    const cols = 10, rows = 3;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const px = x0 + (x1 - x0) * ((c + (r%2?0.7:0.35)) / cols);
+        const py = foamTop + (foamBot - foamTop) * ((r + 0.5) / rows);
+        ctx.beginPath(); ctx.arc(px, py, 3.8 * sc, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // Woven High-Elastic Green/Teal Support Webbing behind S-springs
+    ctx.fillStyle = 'rgba(54, 214, 170, 0.18)';
+    for (let w = 0; w < 3; w++) {
+      const wy = sprTop + (sprBot - sprTop) * (0.16 + w * 0.30);
+      ctx.fillRect(x0 + 4*sc, wy, (x1 - x0) - 8*sc, 7 * sc);
+    }
+
+    // 6 Metallic Shaded 3.8mm Sinuous S-Springs per seat bay!
+    for (let s = 0; s < 6; s++) {
+      const sx = x0 + (x1 - x0) * ((s + 0.5) / 6);
+      // Outer metallic glow
+      ctx.strokeStyle = 'rgba(72, 224, 255, 0.42)';
+      ctx.lineWidth = 4.6 * sc;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let t = 0; t <= 20; t++) {
+        const u = t / 20;
+        const px = sx + Math.sin(u * Math.PI * 5) * 9.5 * sc;
+        const py = sprTop + u * (sprBot - sprTop);
+        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      // Crisp bright steel core highlight
+      ctx.strokeStyle = '#D8FAFF';
+      ctx.lineWidth = 1.7 * sc;
+      ctx.stroke();
+
+      // Steel clip anchors on top & bottom rails
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(sx - 4*sc, sprTop - 2*sc, 8*sc, 4*sc);
+      ctx.fillRect(sx - 4*sc, sprBot - 2*sc, 8*sc, 4*sc);
+    }
+
+    // Horizontal steel balance tie-wire connecting all 6 springs
+    const midY = (sprTop + sprBot) * 0.5;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.3 * sc;
+    ctx.beginPath(); ctx.moveTo(x0 + 6*sc, midY); ctx.lineTo(x1 - 6*sc, midY); ctx.stroke();
+  };
+  drawSeatBay(0.232, 0.488);
+  drawSeatBay(0.508, 0.762);
+
+  // Step 5: Kiln-Dried Larch Solid Timber Main Frame + Steel Corner Gussets & Hex Bolts (Layer 04)
+  const railX0 = ux(0.182), railX1 = ux(0.812), railY = uy(0.808), railH = 17 * sc;
+  const tg = ctx.createLinearGradient(0, railY, 0, railY + railH);
+  tg.addColorStop(0, 'rgba(246, 200, 132, 0.72)');
+  tg.addColorStop(1, 'rgba(194, 136, 68, 0.42)');
+  ctx.fillStyle = tg;
+  ctx.fillRect(railX0, railY, railX1 - railX0, railH);
+  ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.6 * sc;
+  ctx.strokeRect(railX0, railY, railX1 - railX0, railH);
+
+  // Center structural timber divider pillar (x = 0.498)
+  const midX = ux(0.498);
+  ctx.fillStyle = 'rgba(240, 190, 120, 0.58)';
+  ctx.fillRect(midX - 6*sc, uy(0.555), 12*sc, uy(0.825) - uy(0.555));
+  ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.4 * sc;
+  ctx.strokeRect(midX - 6*sc, uy(0.555), 12*sc, uy(0.825) - uy(0.555));
+
+  // Heavy-duty stainless steel L-brackets & bright X-ray bolts at key load joints
+  for (const bx of [ux(0.235), midX, ux(0.760)]) {
+    ctx.fillStyle = 'rgba(216, 248, 255, 0.85)';
+    ctx.fillRect(bx - 10*sc, railY - 5*sc, 20*sc, 10*sc);
+    ctx.fillStyle = '#0A1C28';
+    ctx.beginPath(); ctx.arc(bx - 5*sc, railY, 2*sc, 0, Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.arc(bx + 5*sc, railY, 2*sc, 0, Math.PI*2); ctx.fill();
+  }
+
+  // Step 6: Precision Architectural Callout Leaders locked to actual parts
+  const drawCallout = (u, v, ox, oy, title, sub, color) => {
+    const px = ux(u), py = uy(v), tx = px + ox * sc, ty = py + oy * sc;
+    const right = ox >= 0;
+    const boxW = 148 * sc, boxH = 32 * sc;
+    const bx = right ? tx : tx - boxW;
+    const by = ty - boxH * 0.5;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.4 * sc;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(px, py, 3.6 * sc, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(5, 16, 26, 0.84)';
+    ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 7 * sc); ctx.fill();
+    ctx.strokeStyle = color; ctx.lineWidth = 1.0 * sc; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `600 ${10.5 * sc}px -apple-system, sans-serif`;
+    ctx.fillText(title, bx + 8*sc, by + 13.5*sc);
+    ctx.fillStyle = color;
+    ctx.font = `600 ${8.5 * sc}px monospace`;
+    ctx.fillText(sub, bx + 8*sc, by + 25.5*sc);
+  };
+  drawCallout(0.205, 0.64, -22, -52, 'E0 曲木扶手壳', 'PLYWOOD RIB SHELL', '#FFDAA0');
+  drawCallout(0.635, 0.59,  24, -56, '30% 白鸭绒防跑绒仓', 'BAFFLED DOWN CHAMBERS', '#A6F4FF');
+  drawCallout(0.365, 0.70, -28, -44, '45D 高回弹海绵', '220mm DUAL-DENSITY', '#D8FAFF');
+  drawCallout(0.375, 0.77, -18,  46, '3.8mm 蛇形精钢弹簧', '6×2 MANGANESE COILS', '#6CE8FF');
+  drawCallout(0.625, 0.818, 22,  36, '烘干落叶松实木框', '45mm SOLID LARCH + STEEL', '#FFDAA0');
+  ctx.restore();
+}
+
 function resizeXray() {
   xCanvas = document.getElementById('xrayCanvas');
   if (!xCanvas) return;
   const r = xCanvas.parentElement.getBoundingClientRect();
-  xW = xCanvas.width = Math.max(300, r.width * devicePixelRatio);
-  xH = xCanvas.height = Math.max(225, r.height * devicePixelRatio);
+  xW = xCanvas.width = Math.max(320, Math.round(r.width * devicePixelRatio));
+  xH = xCanvas.height = Math.max(240, Math.round(r.height * devicePixelRatio));
   xCtx = xCanvas.getContext('2d');
+  buildXrayLayer(xW, xH);
   drawXray();
 }
+
+function getZoneTelemetry(u, v) {
+  if (v >= 0.79 && u >= 0.16 && u <= 0.84) return { layer: 3, badge: '承重底框 · 45mm 烘干落叶松实木 + 精钢角码' };
+  if (v >= 0.735 && v < 0.79 && u >= 0.22 && u <= 0.77) return { layer: 2, badge: '核心承托 · 3.8mm 蛇形精钢弹簧 + 高弹绿绷带' };
+  if (v >= 0.53 && v < 0.735 && u >= 0.23 && u <= 0.76) return { layer: 1, badge: '软弹填充 · 45D 高回弹海绵 + 30% 白鸭绒分区' };
+  return { layer: 0, badge: '外覆表层 · 45,000 转三防猫抓科技布 + 曲木扶手' };
+}
+
+let lastAutoLayer = -1;
 function drawXray() {
-  if (!xCtx || !xImg.complete) return;
+  if (!xCtx || !xImg.complete || !xImg.width) return;
+  if (!xrayBuf || xrayBufW !== xW || xrayBufH !== xH) buildXrayLayer(xW, xH);
+
+  // Smooth spring glide toward target
+  loupePos.x += (loupeTarget.x - loupePos.x) * 0.22;
+  loupePos.y += (loupeTarget.y - loupePos.y) * 0.22;
+  xrayScanPhase = (xrayScanPhase + 0.014) % 1;
+
   const ctx = xCtx, W = xW, H = xH;
+  const { dx, dy, dw, dh } = getXImgRect(W, H);
   ctx.clearRect(0, 0, W, H);
-  // Draw cover-fitted sofa photo
-  const ir = xImg.width / xImg.height, cr = W / H;
-  let dw = W, dh = H, dx = 0, dy = 0;
-  if (ir > cr) { dw = H * ir; dx = (W - dw) / 2; }
-  else { dh = W / ir; dy = (H - dh) / 2; }
+
+  if (loupeMode === 'full') {
+    // Full-Sofa Industrial CT Blueprint View
+    ctx.drawImage(xrayBuf, 0, 0, W, H);
+    // Animated subtle CT scan beam sweeping horizontally across sofa
+    const scanX = W * xrayScanPhase;
+    const sg = ctx.createLinearGradient(scanX - 40*devicePixelRatio, 0, scanX + 4*devicePixelRatio, 0);
+    sg.addColorStop(0, 'rgba(108, 232, 255, 0)');
+    sg.addColorStop(0.85, 'rgba(108, 232, 255, 0.22)');
+    sg.addColorStop(1, 'rgba(220, 252, 255, 0.85)');
+    ctx.fillStyle = sg;
+    ctx.fillRect(scanX - 40*devicePixelRatio, 0, 44*devicePixelRatio, H);
+    // Top-left industrial HUD pill
+    ctx.fillStyle = 'rgba(8, 20, 30, 0.78)';
+    ctx.beginPath(); ctx.roundRect(12*devicePixelRatio, 12*devicePixelRatio, 230*devicePixelRatio, 26*devicePixelRatio, 13*devicePixelRatio); ctx.fill();
+    ctx.fillStyle = '#8CF0FF';
+    ctx.font = `600 ${10.5 * devicePixelRatio}px -apple-system, sans-serif`;
+    ctx.fillText('整机 CT 内部结构透视 · 1:1 实景对齐', 22*devicePixelRatio, 28.5*devicePixelRatio);
+    return;
+  }
+
+  // Base high-def AI sofa photograph
   ctx.drawImage(xImg, dx, dy, dw, dh);
 
-  // Subtle hint caption
   const lx = loupePos.x * W, ly = loupePos.y * H;
-  const rad = Math.min(W, H) * 0.25;
+  const rad = Math.min(W, H) * 0.265;
+  const u = (lx - dx) / Math.max(1, dw), v = (ly - dy) / Math.max(1, dh);
+  const tel = getZoneTelemetry(u, v);
 
+  // Sync active anatomy card automatically while scanning in X-Ray mode
+  if (loupeMode === 'xray' && tel.layer !== lastAutoLayer) {
+    lastAutoLayer = tel.layer;
+    const cards = document.querySelectorAll('#anatomyCards .layer-card');
+    cards.forEach((c, i) => c.classList.toggle('active', i === tel.layer));
+  }
+
+  // Realistic glass loupe drop shadow cast onto sofa
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(lx, ly, rad, 0, Math.PI * 2);
-  ctx.clip();
+  ctx.shadowColor = 'rgba(18, 16, 14, 0.34)';
+  ctx.shadowBlur = 22 * devicePixelRatio;
+  ctx.shadowOffsetY = 8 * devicePixelRatio;
+  ctx.fillStyle = '#08131C';
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+
+  // Clipped Circular Optical Lens Interior
+  ctx.save();
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.clip();
 
   if (loupeMode === 'xray') {
-    // High-tech architectural X-ray blueprint cutaway inside lens
-    ctx.fillStyle = '#0F1820';
-    ctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
-    // Blueprint grid
-    ctx.strokeStyle = 'rgba(104, 212, 232, 0.14)';
-    ctx.lineWidth = 1 * devicePixelRatio;
-    const step = 14 * devicePixelRatio;
-    for (let gx = lx - rad; gx < lx + rad; gx += step) {
-      ctx.beginPath(); ctx.moveTo(gx, ly - rad); ctx.lineTo(gx, ly + rad); ctx.stroke();
-    }
-    for (let gy = ly - rad; gy < ly + rad; gy += step) {
-      ctx.beginPath(); ctx.moveTo(lx - rad, gy); ctx.lineTo(lx + rad, gy); ctx.stroke();
-    }
-    // Draw Pine Timber Frame (bottom beam)
-    ctx.strokeStyle = '#E5B97C';
-    ctx.lineWidth = 3 * devicePixelRatio;
-    ctx.strokeRect(lx - rad*0.75, ly + rad*0.32, rad*1.5, rad*0.26);
-    // Draw Sinuous Steel S-Springs
-    ctx.strokeStyle = '#6CE5F5';
-    ctx.lineWidth = 2.2 * devicePixelRatio;
-    for (let s = -2; s <= 2; s++) {
-      ctx.beginPath();
-      const sx0 = lx + s * rad * 0.28;
-      for (let t = 0; t <= 16; t++) {
-        const px = sx0 + Math.sin(t * 1.35) * rad * 0.08;
-        const py = ly + rad*0.04 + (t / 16) * rad * 0.32;
-        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-    // Draw 45D High-Resilience Foam Honeycomb Layer
-    ctx.strokeStyle = 'rgba(255,255,255,0.68)';
-    ctx.lineWidth = 1.2 * devicePixelRatio;
-    ctx.strokeRect(lx - rad*0.78, ly - rad*0.42, rad*1.56, rad*0.42);
-    for (let fx = -3; fx <= 3; fx++) {
-      ctx.beginPath();
-      ctx.arc(lx + fx * rad * 0.21, ly - rad * 0.21, rad * 0.06, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Callout Labels
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `600 ${10 * devicePixelRatio}px -apple-system, sans-serif`;
-    ctx.fillText('45D 高回弹海绵 + 羽绒', lx - rad * 0.62, ly - rad * 0.48);
-    ctx.fillStyle = '#6CE5F5';
-    ctx.fillText('3.8mm 蛇形精钢弹簧', lx - rad * 0.56, ly + rad * 0.22);
-    ctx.fillStyle = '#E5B97C';
-    ctx.fillText('烘干落叶松实木框架', lx - rad * 0.54, ly + rad * 0.72);
+    // 1.08x subtle glass refraction zoom into the 1:1 world-space Radiograph + Structural Cutaway!
+    const z = 1.08;
+    ctx.drawImage(xrayBuf, lx - lx * z, ly - ly * z, W * z, H * z);
+    // Subtle moving horizontal CT scan line inside lens
+    const sy = ly - rad + xrayScanPhase * rad * 2;
+    const lg = ctx.createLinearGradient(0, sy - 18*devicePixelRatio, 0, sy + 2*devicePixelRatio);
+    lg.addColorStop(0, 'rgba(108,232,255,0)');
+    lg.addColorStop(1, 'rgba(180,248,255,0.45)');
+    ctx.fillStyle = lg;
+    ctx.fillRect(lx - rad, sy - 18*devicePixelRatio, rad * 2, 20*devicePixelRatio);
+    // Subtle spherical glass edge vignette
+    const vg = ctx.createRadialGradient(lx, ly, rad * 0.58, lx, ly, rad);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(4, 14, 22, 0.42)');
+    ctx.fillStyle = vg; ctx.fillRect(lx - rad, ly - rad, rad * 2, rad * 2);
   } else {
-    // 2.2x Optical Macro Zoom of real photo + fine weave micrometer grid
+    // True 2.2x Optical Macro Zoom of real AI fabric texture + micrometer scale
     const zoom = 2.2;
     ctx.drawImage(xImg, dx + lx - lx * zoom, dy + ly - ly * zoom, dw * zoom, dh * zoom);
-    ctx.strokeStyle = 'rgba(184,138,82,0.55)';
+    ctx.strokeStyle = 'rgba(184, 138, 82, 0.65)';
     ctx.lineWidth = 1 * devicePixelRatio;
     ctx.beginPath();
-    ctx.moveTo(lx - rad, ly); ctx.lineTo(lx + rad, ly);
-    ctx.moveTo(lx, ly - rad); ctx.lineTo(lx, ly + rad);
+    ctx.moveTo(lx - rad * 0.7, ly); ctx.lineTo(lx + rad * 0.7, ly);
+    ctx.moveTo(lx, ly - rad * 0.7); ctx.lineTo(lx, ly + rad * 0.7);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(24,23,21,0.75)';
-    ctx.fillRect(lx - 42*devicePixelRatio, ly + rad - 26*devicePixelRatio, 84*devicePixelRatio, 18*devicePixelRatio);
+    // Micrometer ruler ticks
+    for (let t = -3; t <= 3; t++) {
+      const tx = lx + t * 14 * devicePixelRatio;
+      ctx.beginPath(); ctx.moveTo(tx, ly - 4*devicePixelRatio); ctx.lineTo(tx, ly + 4*devicePixelRatio); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(24, 23, 21, 0.78)';
+    ctx.beginPath(); ctx.roundRect(lx - 66*devicePixelRatio, ly + rad - 30*devicePixelRatio, 132*devicePixelRatio, 20*devicePixelRatio, 10*devicePixelRatio); ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `600 ${9.5 * devicePixelRatio}px monospace`;
     ctx.textAlign = 'center';
-    ctx.fillText('2.2× MACRO', lx, ly + rad - 14*devicePixelRatio);
+    ctx.fillText('2.2× MACRO · 420g/m²', lx, ly + rad - 16.5*devicePixelRatio);
     ctx.textAlign = 'left';
   }
+
+  // Curved Optical Glass Specular Crescent Reflection
+  const glg = ctx.createLinearGradient(lx - rad*0.7, ly - rad*0.8, lx + rad*0.2, ly + rad*0.2);
+  glg.addColorStop(0, 'rgba(255,255,255,0.28)');
+  glg.addColorStop(0.45, 'rgba(255,255,255,0.04)');
+  glg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glg;
+  ctx.beginPath(); ctx.ellipse(lx - rad*0.18, ly - rad*0.32, rad*0.68, rad*0.34, -0.35, 0, Math.PI*2); ctx.fill();
   ctx.restore();
 
-  // Outer Champagne Lens Ring
-  ctx.strokeStyle = '#B88A52';
-  ctx.lineWidth = 2.5 * devicePixelRatio;
-  ctx.beginPath();
-  ctx.arc(lx, ly, rad, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+  // Brushed Champagne-Gold Metallic Outer Bezel Ring
+  const ringG = ctx.createLinearGradient(lx - rad, ly - rad, lx + rad, ly + rad);
+  ringG.addColorStop(0, '#E8C99A');
+  ringG.addColorStop(0.45, '#B88A52');
+  ringG.addColorStop(1, '#7D5B30');
+  ctx.strokeStyle = ringG;
+  ctx.lineWidth = 4.2 * devicePixelRatio;
+  ctx.beginPath(); ctx.arc(lx, ly, rad, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.88)';
   ctx.lineWidth = 1.2 * devicePixelRatio;
-  ctx.beginPath();
-  ctx.arc(lx, ly, rad - 3 * devicePixelRatio, 0, Math.PI * 2);
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(lx, ly, rad - 3.2 * devicePixelRatio, 0, Math.PI * 2); ctx.stroke();
+
+  // Dynamic Real-Time Zone Readout Pill at Bottom of Stage
+  const pillTxt = loupeMode === 'xray' ? tel.badge : '2.2× 光学微距 · 滑动检验三防猫抓科技布超细纤维织纹';
+  ctx.font = `600 ${10.5 * devicePixelRatio}px -apple-system, sans-serif`;
+  const tw = ctx.measureText(pillTxt).width + 26 * devicePixelRatio;
+  const px0 = 12 * devicePixelRatio, py0 = 12 * devicePixelRatio;
+  ctx.fillStyle = 'rgba(12, 20, 28, 0.84)';
+  ctx.beginPath(); ctx.roundRect(px0, py0, tw, 24 * devicePixelRatio, 12 * devicePixelRatio); ctx.fill();
+  ctx.fillStyle = loupeMode === 'xray' ? '#8CF0FF' : '#F3D6A8';
+  ctx.fillText(pillTxt, px0 + 13 * devicePixelRatio, py0 + 15.5 * devicePixelRatio);
 }
+
+function tickXrayLoop() {
+  if (currentTab === 'home' && xCtx && xImg.complete) drawXray();
+  requestAnimationFrame(tickXrayLoop);
+}
+
 (function initXrayInput(){
   const st = document.getElementById('xrayStage');
   let down = false;
   const upd = (e) => {
     const r = st.getBoundingClientRect();
-    loupePos.x = Math.max(0.14, Math.min(0.86, (e.clientX - r.left) / r.width));
-    loupePos.y = Math.max(0.16, Math.min(0.84, (e.clientY - r.top) / r.height));
-    drawXray();
+    loupeTarget.x = Math.max(0.14, Math.min(0.86, (e.clientX - r.left) / r.width));
+    loupeTarget.y = Math.max(0.18, Math.min(0.84, (e.clientY - r.top) / r.height));
   };
   st.addEventListener('pointerdown', e => { down = true; upd(e); });
   st.addEventListener('pointermove', e => { if (down || e.pointerType === 'mouse') upd(e); });

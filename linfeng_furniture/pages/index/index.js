@@ -5,6 +5,7 @@ Page({
   data: {
     store: {},
     splitPct: 50,
+    xrayPct: 52,
     activeLayer: 0,
     layers: [
       { num: 'LAYER 01', title: '表层 · 三防猫抓科技布', desc: '45,000转耐磨测试，防猫抓、湿布擦净。', honest: '实话：超细纤维非真皮，夏天贴皮略闷但省一半钱' },
@@ -42,6 +43,12 @@ Page({
     this.setData({ splitPct: pct })
   },
   snapSplit(e) { this.setData({ splitPct: Number(e.currentTarget.dataset.p) }) },
+  onXrayTouch(e) {
+    const t = e.touches && e.touches[0]
+    if (!t) return
+    const w = wx.getSystemInfoSync().windowWidth
+    this.setData({ xrayPct: Math.max(8, Math.min(95, Math.round((t.clientX / w) * 100))) })
+  },
   pickLayer(e) { this.setData({ activeLayer: Number(e.currentTarget.dataset.i) }) },
   goStudio(e) { wx.navigateTo({ url: '/pages/studio/studio?mode=' + (e.currentTarget.dataset.mode || '3d') }) },
   goPlan() { this.closePopups(); wx.navigateTo({ url: '/pages/plan/plan' }) },
