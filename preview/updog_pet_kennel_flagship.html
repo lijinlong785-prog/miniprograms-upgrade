@@ -383,6 +383,34 @@
     min-width: 48px; text-align: center; padding: 4px 6px; border-radius: 10px;
     background: #FFF0CC; color: #8A5A2B; font-size: 11px; font-weight: 800; flex-shrink: 0;
   }
+
+  .star-card { overflow: hidden; transform-style: preserve-3d; will-change: transform; }
+  .star-card .star-glare {
+    position: absolute; inset: 0; pointer-events: none; z-index: 6; border-radius: 24px;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.52), transparent 62%);
+    opacity: 0; transition: opacity .25s ease; mix-blend-mode: overlay;
+  }
+  .star-card:hover .star-glare { opacity: 1; }
+  .star-photo-wrap { transform: translateZ(20px); box-shadow: 0 12px 24px rgba(130,85,55,0.16); }
+  .star-badge-3d { transform: translateZ(42px); box-shadow: 0 6px 14px rgba(92,64,51,0.14); }
+  .ruler-3d-wrap {
+    position: relative; width: 100%; height: 280px; border-radius: 18px; overflow: hidden;
+    background: linear-gradient(180deg, #FFFDF8 0%, #FFF2DC 100%);
+    border: 1.5px solid #F2DEC0; cursor: grab; touch-action: none;
+  }
+  .ruler-3d-wrap:active { cursor: grabbing; }
+  #ruler3dCanvas { width: 100%; height: 100%; display: block; }
+  .ruler-hud {
+    position: absolute; top: 8px; left: 10px; right: 10px; display: flex; justify-content: space-between;
+    align-items: center; pointer-events: none; z-index: 3;
+  }
+  .ruler-pup-pip {
+    position: absolute; left: 10px; bottom: 10px; z-index: 4;
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.92); border: 1.5px solid #FFE2A8;
+    border-radius: 14px; padding: 5px 10px 5px 5px; box-shadow: 0 6px 16px rgba(140,95,60,0.12);
+  }
+
 </style>
 </head>
 <body>
@@ -486,24 +514,18 @@
               <button class="chip" onclick="setRulerBreed('bichon',this)">棉花糖比熊</button>
             </div>
 
-            <div class="ruler-floor" id="rulerFloor">
-              <div class="ruler-gridline" style="bottom:50px;">10 cm</div>
-              <div class="ruler-gridline" style="bottom:100px;">20 cm</div>
-              <div class="ruler-gridline" style="bottom:150px;">30 cm</div>
-
-              <div class="puppy-scale-box" id="puppyScaleBox">
-                <img class="puppy-scale-img" id="rulerPupImg" style="width:74px;height:74px;" />
-                <div class="ref-label" id="rulerPupLabel">3个月 · 16cm</div>
+            <div class="ruler-3d-wrap" id="ruler3dWrap">
+              <canvas id="ruler3dCanvas"></canvas>
+              <div class="ruler-hud">
+                <span class="tag-pill" style="background:rgba(255,255,255,0.9);">3D 立体实景比例尺 · 可手指拖转</span>
+                <span class="tag-pill tag-pink" id="rulerHudDim">肩高 16cm vs 水瓶 22cm</span>
               </div>
-
-              <div class="ref-item">
-                <div class="bottle-vis">550ml</div>
-                <div class="ref-label">矿泉水瓶<br/>高 22cm</div>
-              </div>
-
-              <div class="ref-item">
-                <div class="laptop-vis">14" 电脑</div>
-                <div class="ref-label">14寸笔记本<br/>宽 31cm</div>
+              <div class="ruler-pup-pip">
+                <img id="rulerPupImg" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" />
+                <div>
+                  <div style="font-size:11.5px;font-weight:900;color:#5C4033;" id="rulerPupLabel">泰迪熊犬 · 16cm</div>
+                  <div style="font-size:10px;color:#9A7865;">对照：550ml水瓶(22cm) · 14寸电脑(31cm)</div>
+                </div>
               </div>
             </div>
 
@@ -945,7 +967,7 @@ setTimeout(closeCuteOpening, 1700);
 function setViewMode(m) {
   document.getElementById('stageWrap').classList.toggle('panorama', m === 'panorama');
   document.getElementById('btnPhone').classList.toggle('active', m === 'phone');
-  document.getElementById('btnPano').classList.toggle('active', m === 'panorama');
+  document.getElementById('btnPano').classList.toggle('active', m === 'panorama'); setTimeout(initPet3D, 80);
 }
 function switchTab(t) {
   document.querySelectorAll('.tab-page').forEach(p => p.classList.toggle('active', p.id === 'tab-' + t));
@@ -1004,10 +1026,10 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function renderStarBreeds() {
   document.getElementById('starBreedGrid').innerHTML = STAR_BREEDS.map((b, idx) => `
     <div class="star-card" id="starCard_${idx}" onmousemove="tiltCard(event,this)" onmouseleave="resetTilt(this)">
-      <div class="coquette-bubble" id="bubble_${idx}"></div>
+      <div class="star-glare"></div><div class="coquette-bubble" id="bubble_${idx}"></div>
       <div class="star-photo-wrap">
         <img src="${b.img}" alt="${b.name}" />
-        <span class="tag-pill" style="position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,0.92);">${b.badge}</span>
+        <span class="tag-pill star-badge-3d" style="position:absolute;bottom:8px;left:8px;background:rgba(255,255,255,0.95);">${b.badge}</span>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:baseline;">
         <span style="font-size:16px;font-weight:900;">${b.name}</span>
@@ -1023,9 +1045,13 @@ function renderStarBreeds() {
 
 function tiltCard(e, el) {
   const r = el.getBoundingClientRect();
-  const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
-  const ry = ((e.clientX - r.left) / r.width - 0.5) * 14;
-  el.style.transform = `perspective(700px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.02)`;
+  const px = (e.clientX - r.left) / r.width;
+  const py = (e.clientY - r.top) / r.height;
+  const rx = (py - 0.5) * -16;
+  const ry = (px - 0.5) * 16;
+  el.style.transform = `perspective(820px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.025)`;
+  const g = el.querySelector('.star-glare');
+  if (g) g.style.background = `radial-gradient(circle at ${(px*100).toFixed(0)}% ${(py*100).toFixed(0)}%, rgba(255,255,255,0.62), transparent 58%)`;
 }
 function resetTilt(el) { el.style.transform = 'perspective(700px) rotateX(0) rotateY(0) scale(1)'; }
 
@@ -1081,15 +1107,264 @@ function updateRuler(ageVal) {
   const t = Math.pow((rulerAge - 2) / 10, 0.72);
   const cm = Math.round(d.h2 + (d.h12 - d.h2) * t);
   const kg = (d.w2 + (d.w12 - d.w2) * t).toFixed(1);
-  const px = Math.round(cm * 5); // 5px per cm (matches 22cm bottle = 110px)
+  p3d.cm = cm;
+  p3d.breed = rulerBreed;
   const img = document.getElementById('rulerPupImg');
-  img.src = d.img();
-  img.style.width = px + 'px';
-  img.style.height = px + 'px';
-  document.getElementById('rulerPupLabel').textContent = `${d.name} · 高 ${cm}cm`;
+  if (img) img.src = d.img();
+  document.getElementById('rulerPupLabel').textContent = `${d.name} · 肩高 ${cm}cm`;
+  const hud = document.getElementById('rulerHudDim');
+  if (hud) hud.textContent = `肩高 ${cm}cm vs 水瓶 22cm`;
   document.getElementById('ageReadout').textContent = rulerAge >= 12 ? '12 个月成年定型' : `${rulerAge} 个月幼犬`;
   document.getElementById('metricReadout').textContent = `肩高约 ${cm} cm ｜ 体重约 ${kg} kg`;
 }
+
+// ==================== WEBGL 3D GROWTH SCALE TURNTABLE STAGE ====================
+let pgl = null, pProg = null, pLoc = {}, pBuf = null, pMeshKey = '';
+const p3d = { yaw: 0.36, targetYaw: 0.36, pitch: 0.28, targetPitch: 0.28, cm: 16, breed: 'teddy' };
+
+const P_VS = `
+attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute vec2 aMat;
+uniform mat4 uMVP;
+varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying vec2 vMat;
+void main(){ vPos=aPos; vNorm=aNorm; vCol=aCol; vMat=aMat; gl_Position=uMVP*vec4(aPos,1.0); }`;
+
+const P_FS = `
+precision highp float;
+varying vec3 vPos; varying vec3 vNorm; varying vec3 vCol; varying vec2 vMat;
+uniform vec3 uCam;
+void main(){
+  vec3 N = normalize(vNorm);
+  vec3 V = normalize(uCam - vPos);
+  vec3 L = normalize(vec3(0.55, 0.85, 0.65));
+  float ndl = max(dot(N, L), 0.0);
+  vec3 H = normalize(L + V);
+  float rough = vMat.x;
+  float spec = pow(max(dot(N, H), 0.0), mix(96.0, 12.0, rough)) * mix(0.85, 0.14, rough);
+  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.5) * vMat.y;
+  float hemi = 0.5 + 0.5 * N.y;
+  vec3 amb = mix(vec3(0.95, 0.86, 0.76), vec3(1.0, 0.99, 0.96), hemi) * 0.54;
+  vec3 col = vCol * (amb + vec3(1.0, 0.97, 0.92) * ndl * 0.66) + vec3(1.0) * (spec + rim * 0.32);
+  // Soft ground shadow under objects on studio turntable floor
+  if (vPos.y < 0.004) {
+    float d1 = length(vPos.xz - vec2(-0.56, 0.0)) - 0.18;
+    float d2 = length(vPos.xz - vec2(0.05, 0.0)) - 0.08;
+    float d3 = length((vPos.xz - vec2(0.62, 0.0)) * vec2(0.7, 1.0)) - 0.24;
+    float sh = min(smoothstep(0.0, 0.22, max(d1, 0.0)), min(smoothstep(0.0, 0.14, max(d2, 0.0)), smoothstep(0.0, 0.22, max(d3, 0.0))));
+    col *= mix(0.68, 1.0, sh);
+  }
+  gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+}`;
+
+function pMat4Persp(f, a, n, fa){ const t=1/Math.tan(f/2), nf=1/(n-fa); return new Float32Array([t/a,0,0,0, 0,t,0,0, 0,0,(fa+n)*nf,-1, 0,0,2*fa*n*nf,0]); }
+function pMat4Look(e, c, u){
+  let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2], zl=Math.hypot(zx,zy,zz)||1; zx/=zl;zy/=zl;zz/=zl;
+  let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx, xl=Math.hypot(xx,xy,xz)||1; xx/=xl;xy/=xl;xz/=xl;
+  let yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;
+  return new Float32Array([xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0, -(xx*e[0]+xy*e[1]+xz*e[2]), -(yx*e[0]+yy*e[1]+yz*e[2]), -(zx*e[0]+zy*e[1]+zz*e[2]), 1]);
+}
+function pMat4Mul(a,b){ const o=new Float32Array(16); for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]; return o; }
+
+function initPet3D() {
+  const cv = document.getElementById('ruler3dCanvas');
+  if (!cv) return;
+  const r = cv.parentElement.getBoundingClientRect();
+  cv.width = Math.max(300, Math.round(r.width * devicePixelRatio));
+  cv.height = Math.max(220, Math.round(r.height * devicePixelRatio));
+  if (!pgl) {
+    pgl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+    if (!pgl) return;
+    const mk = (t, s) => { const sh = pgl.createShader(t); pgl.shaderSource(sh, s); pgl.compileShader(sh); return sh; };
+    pProg = pgl.createProgram();
+    pgl.attachShader(pProg, mk(pgl.VERTEX_SHADER, P_VS));
+    pgl.attachShader(pProg, mk(pgl.FRAGMENT_SHADER, P_FS));
+    pgl.linkProgram(pProg);
+    ['aPos','aNorm','aCol','aMat'].forEach(k => pLoc[k] = pgl.getAttribLocation(pProg, k));
+    pLoc.uMVP = pgl.getUniformLocation(pProg, 'uMVP');
+    pLoc.uCam = pgl.getUniformLocation(pProg, 'uCam');
+    pgl.enable(pgl.DEPTH_TEST);
+    pBuf = { pos: pgl.createBuffer(), norm: pgl.createBuffer(), col: pgl.createBuffer(), mat: pgl.createBuffer(), idx: pgl.createBuffer(), count: 0 };
+  }
+  pgl.viewport(0, 0, cv.width, cv.height);
+}
+
+function pAddSphere(m, cx, cy, cz, rx, ry, rz, segU, segV, col, rough, rim) {
+  const b0 = m.vCount;
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = -Math.PI/2 + (iv/segV)*Math.PI, cv = Math.cos(v), sv = Math.sin(v);
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = (iu/segU)*Math.PI*2, cu = Math.cos(u), su = Math.sin(u);
+      const x = cx + rx*cv*cu, y = cy + ry*sv, z = cz + rz*cv*su;
+      const nx = cv*cu/rx, ny = sv/ry, nz = cv*su/rz, nl = Math.hypot(nx,ny,nz)||1;
+      m.pos.push(x,y,z); m.norm.push(nx/nl,ny/nl,nz/nl); m.col.push(col[0]/255,col[1]/255,col[2]/255); m.mat.push(rough, rim); m.vCount++;
+    }
+  }
+  const st = segU + 1;
+  for (let iv = 0; iv < segV; iv++) for (let iu = 0; iu < segU; iu++) {
+    const a = b0 + iv*st + iu; m.idx.push(a, a+1, a+st+1, a, a+st+1, a+st);
+  }
+}
+
+function pAddLathe(m, cx, cy, cz, prof, seg, col, rough, rim) {
+  const b0 = m.vCount;
+  for (let ir = 0; ir < prof.length; ir++) {
+    const [rad, yo] = prof[ir];
+    const p0 = prof[Math.max(0, ir-1)], p1 = prof[Math.min(prof.length-1, ir+1)];
+    const dr = p1[0]-p0[0], dy = p1[1]-p0[1];
+    for (let is = 0; is <= seg; is++) {
+      const a = (is/seg)*Math.PI*2;
+      const nx = Math.cos(a)*dy, ny = -dr, nz = Math.sin(a)*dy, nl = Math.hypot(nx,ny,nz)||1;
+      m.pos.push(cx+Math.cos(a)*rad, cy+yo, cz+Math.sin(a)*rad);
+      m.norm.push(nx/nl, ny/nl, nz/nl); m.col.push(col[0]/255,col[1]/255,col[2]/255); m.mat.push(rough, rim); m.vCount++;
+    }
+  }
+  const st = seg + 1;
+  for (let ir = 0; ir < prof.length-1; ir++) for (let is = 0; is < seg; is++) {
+    const a = b0 + ir*st + is; m.idx.push(a, a+st+1, a+1, a, a+st, a+st+1);
+  }
+  const last = prof[prof.length-1];
+  if (last[0] > 0.002) {
+    const tc = m.vCount; m.pos.push(cx, cy+last[1], cz); m.norm.push(0,1,0); m.col.push(col[0]/255,col[1]/255,col[2]/255); m.mat.push(rough, rim); m.vCount++;
+    const rs = m.vCount;
+    for (let is = 0; is <= seg; is++) {
+      const a = (is/seg)*Math.PI*2;
+      m.pos.push(cx+Math.cos(a)*last[0], cy+last[1], cz+Math.sin(a)*last[0]);
+      m.norm.push(0,1,0); m.col.push(col[0]/255,col[1]/255,col[2]/255); m.mat.push(rough, rim); m.vCount++;
+    }
+    for (let is = 0; is < seg; is++) m.idx.push(tc, rs+is+1, rs+is);
+  }
+}
+
+function pAddBox(m, cx, cy, cz, w, h, d, rotX, col, rough, rim) {
+  const hw=w/2, hh=h/2, hd=d/2, cr=Math.cos(rotX), sr=Math.sin(rotX);
+  const tr = (x,y,z) => [cx+x, cy+(y*cr - z*sr), cz+(y*sr + z*cr)];
+  const trN = (x,y,z) => [x, y*cr - z*sr, y*sr + z*cr];
+  const faces = [
+    [[[-hw,hh,-hd],[hw,hh,-hd],[hw,hh,hd],[-hw,hh,hd]],[0,1,0]],
+    [[[-hw,-hh,hd],[hw,-hh,hd],[hw,hh,hd],[-hw,hh,hd]],[0,0,1]],
+    [[[hw,-hh,-hd],[-hw,-hh,-hd],[-hw,hh,-hd],[hw,hh,-hd]],[0,0,-1]],
+    [[[-hw,-hh,-hd],[-hw,-hh,hd],[-hw,hh,hd],[-hw,hh,-hd]],[-1,0,0]],
+    [[[hw,-hh,hd],[hw,-hh,-hd],[hw,hh,-hd],[hw,hh,hd]],[1,0,0]]
+  ];
+  for (const [vs, n] of faces) {
+    const b0 = m.vCount, nn = trN(n[0],n[1],n[2]);
+    for (const v of vs) {
+      const p = tr(v[0],v[1],v[2]);
+      m.pos.push(p[0],p[1],p[2]); m.norm.push(nn[0],nn[1],nn[2]); m.col.push(col[0]/255,col[1]/255,col[2]/255); m.mat.push(rough, rim); m.vCount++;
+    }
+    m.idx.push(b0, b0+1, b0+2, b0, b0+2, b0+3);
+  }
+}
+
+function rebuildPet3D() {
+  if (!pgl) return;
+  const m = { pos:[], norm:[], col:[], mat:[], idx:[], vCount:0 };
+  // Scale: 1 world unit = 40 cm (so 22cm bottle = 0.55 units, 31cm laptop width = 0.775 units!)
+  const sc = 1 / 40;
+  // 1. Creamy Studio Turntable Disc
+  pAddLathe(m, 0, -0.04, 0, [[1.35, 0], [1.35, 0.04]], 42, [255, 247, 232], 0.85, 0.05);
+
+  // 2. Sculpted Plush 3D Puppy Figurine (accurately scaled to shoulder height p3d.cm!)
+  const px = -0.52;
+  const H = p3d.cm * sc; // exact shoulder height in world units
+  const coat = p3d.breed === 'teddy' ? [222, 166, 118] : (p3d.breed === 'pom' ? [252, 248, 240] : [255, 253, 250]);
+  const earCol = p3d.breed === 'teddy' ? [196, 134, 86] : [245, 238, 228];
+  const noseCol = [48, 36, 32];
+  // 4 fluffy paws/legs
+  const legH = H * 0.48, legR = H * 0.14;
+  for (const [lx, lz] of [[-H*0.20, H*0.22], [H*0.20, H*0.22], [-H*0.20, -H*0.24], [H*0.20, -H*0.24]]) {
+    pAddSphere(m, px + lx, legH * 0.5, lz, legR, legH * 0.56, legR, 14, 10, coat, 0.92, 0.75);
+  }
+  // Fluffy torso
+  pAddSphere(m, px, H * 0.66, -0.01, H * 0.34, H * 0.32, H * 0.44, 22, 14, coat, 0.92, 0.82);
+  // Fluffy round head (Bichon extra-round cotton-candy halo, Teddy round bear head, Pom foxy ruff!)
+  const headR = p3d.breed === 'bichon' ? H * 0.36 : H * 0.31;
+  const headY = H * 1.04, headZ = H * 0.32;
+  pAddSphere(m, px, headY, headZ, headR, headR * 0.94, headR * 0.92, 24, 16, coat, 0.90, 0.92);
+  // Cute muzzle & shiny black button nose + glossy dark eyes
+  pAddSphere(m, px, headY - headR*0.18, headZ + headR*0.78, headR*0.36, headR*0.28, headR*0.26, 14, 10, coat, 0.88, 0.4);
+  pAddSphere(m, px, headY - headR*0.10, headZ + headR*1.02, headR*0.12, headR*0.10, headR*0.10, 10, 8, noseCol, 0.15, 0.2);
+  pAddSphere(m, px - headR*0.36, headY + headR*0.12, headZ + headR*0.82, headR*0.11, headR*0.11, headR*0.09, 10, 8, noseCol, 0.08, 0.3);
+  pAddSphere(m, px + headR*0.36, headY + headR*0.12, headZ + headR*0.82, headR*0.11, headR*0.11, headR*0.09, 10, 8, noseCol, 0.08, 0.3);
+  // Ears (Pom upright pointed ears vs Teddy/Bichon floppy fluffy ears!)
+  if (p3d.breed === 'pom') {
+    pAddLathe(m, px - headR*0.58, headY + headR*0.58, headZ, [[headR*0.28, 0], [headR*0.04, headR*0.56]], 12, earCol, 0.88, 0.6);
+    pAddLathe(m, px + headR*0.58, headY + headR*0.58, headZ, [[headR*0.28, 0], [headR*0.04, headR*0.56]], 12, earCol, 0.88, 0.6);
+  } else {
+    pAddSphere(m, px - headR*0.92, headY - headR*0.08, headZ - headR*0.04, headR*0.28, headR*0.52, headR*0.28, 14, 10, earCol, 0.92, 0.7);
+    pAddSphere(m, px + headR*0.92, headY - headR*0.08, headZ - headR*0.04, headR*0.28, headR*0.52, headR*0.28, 14, 10, earCol, 0.92, 0.7);
+  }
+  // Fluffy curled tail
+  pAddSphere(m, px, H * 0.92, -H * 0.44, H * 0.18, H * 0.22, H * 0.18, 14, 10, coat, 0.90, 0.9);
+  // Cute strawberry ribbon collar
+  pAddLathe(m, px, H * 0.78, headZ * 0.42, [[H*0.27, 0], [H*0.28, 0.03]], 18, [255, 134, 160], 0.55, 0.3);
+
+  // 3. Glossy Sculpted 3D 550ml Mineral Water Bottle (EXACT 22cm = 0.55 units tall!)
+  const bx = 0.05;
+  pAddLathe(m, bx, 0, 0, [
+    [0.082, 0.0], [0.085, 0.06], [0.082, 0.16], [0.085, 0.24], [0.085, 0.36],
+    [0.072, 0.43], [0.042, 0.49], [0.036, 0.51]
+  ], 26, [196, 232, 255], 0.12, 0.85);
+  // Blue label band + screw cap (total height = 0.55 = 22cm)
+  pAddLathe(m, bx, 0.18, 0, [[0.087, 0], [0.087, 0.14]], 26, [98, 178, 232], 0.35, 0.2);
+  pAddLathe(m, bx, 0.51, 0, [[0.038, 0], [0.038, 0.042]], 20, [74, 156, 218], 0.28, 0.2);
+
+  // 4. Sleek Aluminum 3D 14-Inch Laptop (EXACT 31cm = 0.775 units wide, 21cm screen height!)
+  const lx = 0.58;
+  pAddBox(m, lx, 0.016, 0.06, 0.775, 0.026, 0.52, 0, [216, 220, 228], 0.22, 0.3); // aluminum base
+  pAddBox(m, lx, 0.031, 0.03, 0.66, 0.008, 0.28, 0, [64, 68, 76], 0.65, 0.1);    // keyboard deck
+  pAddBox(m, lx, 0.26, -0.22, 0.775, 0.48, 0.018, -0.18, [208, 212, 222], 0.20, 0.35); // aluminum lid
+  pAddBox(m, lx, 0.26, -0.208, 0.72, 0.42, 0.008, -0.18, [255, 240, 214], 0.14, 0.2);  // warm glowing screen
+
+  // Upload to GPU
+  pgl.bindBuffer(pgl.ARRAY_BUFFER, pBuf.pos); pgl.bufferData(pgl.ARRAY_BUFFER, new Float32Array(m.pos), pgl.DYNAMIC_DRAW);
+  pgl.bindBuffer(pgl.ARRAY_BUFFER, pBuf.norm); pgl.bufferData(pgl.ARRAY_BUFFER, new Float32Array(m.norm), pgl.DYNAMIC_DRAW);
+  pgl.bindBuffer(pgl.ARRAY_BUFFER, pBuf.col); pgl.bufferData(pgl.ARRAY_BUFFER, new Float32Array(m.col), pgl.DYNAMIC_DRAW);
+  pgl.bindBuffer(pgl.ARRAY_BUFFER, pBuf.mat); pgl.bufferData(pgl.ARRAY_BUFFER, new Float32Array(m.mat), pgl.DYNAMIC_DRAW);
+  pgl.bindBuffer(pgl.ELEMENT_ARRAY_BUFFER, pBuf.idx); pgl.bufferData(pgl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), pgl.DYNAMIC_DRAW);
+  pBuf.count = m.idx.length;
+}
+
+function renderPet3DLoop() {
+  if (pgl) {
+    p3d.yaw += (p3d.targetYaw - p3d.yaw) * 0.14;
+    p3d.pitch += (p3d.targetPitch - p3d.pitch) * 0.14;
+    const key = `${p3d.breed}|${p3d.cm}`;
+    if (key !== pMeshKey) { rebuildPet3D(); pMeshKey = key; }
+
+    const cw = Math.max(300, Math.round(pgl.canvas.clientWidth * devicePixelRatio)), ch = Math.max(220, Math.round(pgl.canvas.clientHeight * devicePixelRatio));
+    if (pgl.canvas.width !== cw || pgl.canvas.height !== ch) { pgl.canvas.width = cw; pgl.canvas.height = ch; pgl.viewport(0, 0, cw, ch); }
+    pgl.clearColor(1.0, 0.976, 0.941, 1.0);
+    pgl.clear(pgl.COLOR_BUFFER_BIT | pgl.DEPTH_BUFFER_BIT);
+    const dist = 2.95;
+    const eye = [Math.sin(p3d.yaw)*Math.cos(p3d.pitch)*dist, 0.34 + Math.sin(p3d.pitch)*dist, Math.cos(p3d.yaw)*Math.cos(p3d.pitch)*dist];
+    const proj = pMat4Persp(0.56, pgl.canvas.width / Math.max(1, pgl.canvas.height), 0.1, 20.0);
+    const mvp = pMat4Mul(proj, pMat4Look(eye, [0.05, 0.28, 0], [0, 1, 0]));
+
+    pgl.useProgram(pProg);
+    pgl.uniformMatrix4fv(pLoc.uMVP, false, mvp);
+    pgl.uniform3fv(pLoc.uCam, eye);
+    const ba = (b, l, s) => { pgl.bindBuffer(pgl.ARRAY_BUFFER, b); pgl.enableVertexAttribArray(l); pgl.vertexAttribPointer(l, s, pgl.FLOAT, false, 0, 0); };
+    ba(pBuf.pos, pLoc.aPos, 3); ba(pBuf.norm, pLoc.aNorm, 3); ba(pBuf.col, pLoc.aCol, 3); ba(pBuf.mat, pLoc.aMat, 2);
+    pgl.bindBuffer(pgl.ELEMENT_ARRAY_BUFFER, pBuf.idx);
+    pgl.drawElements(pgl.TRIANGLES, pBuf.count, pgl.UNSIGNED_SHORT, 0);
+  }
+  requestAnimationFrame(renderPet3DLoop);
+}
+
+(function initPet3DDrag(){
+  const w = document.getElementById('ruler3dWrap');
+  if (!w) return;
+  let dn = false, lx = 0, ly = 0;
+  w.addEventListener('pointerdown', e => { dn = true; lx = e.clientX; ly = e.clientY; w.setPointerCapture(e.pointerId); });
+  w.addEventListener('pointermove', e => {
+    if (!dn) return;
+    p3d.targetYaw -= (e.clientX - lx) * 0.01;
+    p3d.targetPitch = Math.max(0.12, Math.min(0.85, p3d.targetPitch + (e.clientY - ly) * 0.007));
+    lx = e.clientX; ly = e.clientY;
+  });
+  w.addEventListener('pointerup', () => dn = false);
+})();
+
 
 // ==================== 10-SECOND QUIZ ====================
 function openQuizModal() {
@@ -1606,7 +1881,10 @@ window.addEventListener('DOMContentLoaded', () => {
   renderSevenDays();
   renderShop();
   renderVisitDogs();
+  initPet3D();
+  requestAnimationFrame(renderPet3DLoop);
 });
+window.addEventListener('resize', initPet3D);
 </script>
 </body>
 </html>

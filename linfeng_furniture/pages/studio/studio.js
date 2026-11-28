@@ -1,15 +1,18 @@
 const FABRICS = {
-  cream:   { base: [238, 233, 223], hi: [252, 249, 243], sh: [186, 178, 166] },
-  oat:     { base: [222, 209, 192], hi: [244, 236, 225], sh: [165, 150, 132] },
-  mist:    { base: [196, 199, 196], hi: [225, 228, 225], sh: [138, 142, 139] },
-  caramel: { base: [182, 130, 88],  hi: [218, 172, 130], sh: [122, 80, 48] },
-  moss:    { base: [124, 136, 118], hi: [164, 178, 158], sh: [76, 88, 72] }
+  cream:   { base: [238, 233, 223], hi: [252, 249, 243] },
+  oat:     { base: [222, 209, 192], hi: [246, 239, 228] },
+  mist:    { base: [196, 199, 196], hi: [228, 230, 228] },
+  caramel: { base: [182, 130, 88],  hi: [226, 180, 138] },
+  moss:    { base: [124, 136, 118], hi: [172, 186, 166] }
 }
 const DIMS = {
   straight: '2400 × 960 × 840 mm · ¥2,480 起',
   lshape:   '2800 × 1750 × 880 mm · ¥3,280 起',
   island:   '3400 × 1850 × 860 mm · ¥4,580 起'
 }
+
+function spow(v, e) { return (v >= 0 ? 1 : -1) * Math.pow(Math.abs(v), e) }
+function clamp255(v) { return v < 0 ? 0 : (v > 255 ? 255 : Math.round(v)) }
 
 Page({
   data: {
@@ -20,7 +23,7 @@ Page({
   },
 
   onLoad(q) {
-    this.yaw = -0.45; this.pitch = 0.34; this.zoom = 1.0
+    this.yaw = 0.36; this.pitch = 0.34
     this.roomW = 5200; this.roomH = 3800
     this.cadItems = [
       { id: 'sofa', label: 'L型沙发', x: 1150, y: 240, w: 2800, h: 1000, fill: '#EFEAE0' },
@@ -59,10 +62,10 @@ Page({
 
   setCam(e) {
     const c = e.currentTarget.dataset.c
-    if (c === 'front') { this.yaw = 0; this.pitch = 0.28 }
-    if (c === 'angle') { this.yaw = -0.52; this.pitch = 0.35 }
-    if (c === 'chaise') { this.yaw = 0.68; this.pitch = 0.28 }
-    if (c === 'top') { this.yaw = 0.02; this.pitch = 1.08 }
+    if (c === 'front') { this.yaw = 0.0; this.pitch = 0.28 }
+    if (c === 'angle') { this.yaw = 0.48; this.pitch = 0.35 }
+    if (c === 'chaise') { this.yaw = -0.62; this.pitch = 0.28 }
+    if (c === 'top') { this.yaw = 0.02; this.pitch = 1.06 }
     this.setData({ cam: c })
     this.draw3d()
   },
@@ -87,20 +90,84 @@ Page({
   on3dMove(e) {
     const t = e.touches && e.touches[0]
     if (!t) return
-    this.yaw += (t.clientX - this.lx) * 0.012
+    this.yaw -= (t.clientX - this.lx) * 0.012
     this.pitch = Math.max(0.14, Math.min(1.15, this.pitch + (t.clientY - this.ly) * 0.009))
     this.lx = t.clientX; this.ly = t.clientY
     this.draw3d()
   },
 
+  // Right-handed projection where +Z faces viewer (coffee table in front, backrest in rear)
   proj(x, y, z) {
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw)
-    const x1 = x * cy - z * sy, z1 = x * sy + z * cy
+    const x1 = x * cy - z * sy
+    const z1 = x * sy + z * cy
     const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch)
-    const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp + 5.6
+    const y2 = y * cp - z1 * sp
+    const zCam = 5.4 - (y * sp + z1 * cp)
     const fov = Math.min(this.w3d, this.h3d) * 1.15
-    const sc = fov / Math.max(1.2, z2)
-    return { sx: this.w3d * 0.5 + x1 * sc, sy: this.h3d * 0.58 - y2 * sc, depth: z2 }
+    const sc = fov / Math.max(1.2, zCam)
+    return { sx: this.w3d * 0.5 + x1 * sc, sy: this.h3d * 0.60 - y2 * sc, depth: zCam, sc: sc }
+  },
+
+  shadeFacet(wx, wy, wz, nx, ny, nz, base, hi, lightDir, viewDir, isNight, lampPos) {
+    const nl = Math.hypot(nx, ny, nz) || 1
+    nx /= nl; ny /= nl; nz /= nl
+    const ndl = Math.max(0, nx * lightDir[0] + ny * lightDir[1] + nz * lightDir[2])
+    const ndv = Math.max(0, nx * viewDir[0] + ny * viewDir[1] + nz * viewDir[2])
+    const fresnel = Math.pow(1 - ndv, 2.3) * (isNight ? 0.14 : 0.26)
+    const hemi = 0.44 + 0.14 * ny
+    let r = base[0] * (hemi + ndl * (isNight ? 0.16 : 0.66))
+    let g = base[1] * (hemi + ndl * (isNight ? 0.16 : 0.66))
+    let b = base[2] * (hemi + ndl * (isNight ? 0.16 : 0.66))
+    r += (hi[0] - r) * fresnel; g += (hi[1] - g) * fresnel; b += (hi[2] - b) * fresnel
+    if (isNight) {
+      const dx = lampPos[0] - wx, dy = lampPos[1] - wy, dz = lampPos[2] - wz
+      const d = Math.hypot(dx, dy, dz) || 0.5
+      const lp = Math.max(0, (nx * dx + ny * dy + nz * dz) / d) * 0.75 + 0.25
+      const att = 2.0 / (1 + 0.34 * d * d)
+      r += base[0] * lp * att * 0.88 + 26 * lp * att
+      g += base[1] * lp * att * 0.64 + 12 * lp * att
+      b += base[2] * lp * att * 0.30
+    }
+    return 'rgb(' + clamp255(r) + ',' + clamp255(g) + ',' + clamp255(b) + ')'
+  },
+
+  addCushion(faces, cx, cy, cz, rx, ry, rz, e1, e2, base, hi, lightDir, viewDir, isNight, lampPos, rotX) {
+    const segU = 12, segV = 7
+    const cr = Math.cos(rotX || 0), sr = Math.sin(rotX || 0)
+    const grid = []
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = -Math.PI / 2 + (iv / segV) * Math.PI
+      const cv = Math.cos(v), sv = Math.sin(v)
+      const row = []
+      for (let iu = 0; iu <= segU; iu++) {
+        const u = (iu / segU) * Math.PI * 2
+        const cu = Math.cos(u), su = Math.sin(u)
+        const lx = rx * spow(cv, e1) * spow(cu, e2)
+        const ly0 = ry * spow(sv, e1)
+        const lz0 = rz * spow(cv, e1) * spow(su, e2)
+        const ly = ly0 * cr - lz0 * sr, lz = ly0 * sr + lz0 * cr
+        const nx = spow(cv, 2 - e1) * spow(cu, 2 - e2) / (rx + 0.001)
+        const ny0 = spow(sv, 2 - e1) / (ry + 0.001)
+        const nz0 = spow(cv, 2 - e1) * spow(su, 2 - e2) / (rz + 0.001)
+        const ny = ny0 * cr - nz0 * sr, nz = ny0 * sr + nz0 * cr
+        row.push({ wx: cx + lx, wy: cy + ly, wz: cz + lz, nx: nx, ny: ny, nz: nz, pr: this.proj(cx + lx, cy + ly, cz + lz) })
+      }
+      grid.push(row)
+    }
+    for (let iv = 0; iv < segV; iv++) {
+      for (let iu = 0; iu < segU; iu++) {
+        const a = grid[iv][iu], b = grid[iv][iu + 1], c = grid[iv + 1][iu + 1], d = grid[iv + 1][iu]
+        const area = (b.pr.sx - a.pr.sx) * (c.pr.sy - a.pr.sy) - (b.pr.sy - a.pr.sy) * (c.pr.sx - a.pr.sx)
+        if (area >= 0) continue
+        const fill = this.shadeFacet(
+          (a.wx + b.wx + c.wx + d.wx) * 0.25, (a.wy + b.wy + c.wy + d.wy) * 0.25, (a.wz + b.wz + c.wz + d.wz) * 0.25,
+          a.nx + b.nx + c.nx + d.nx, a.ny + b.ny + c.ny + d.ny, a.nz + b.nz + c.nz + d.nz,
+          base, hi, lightDir, viewDir, isNight, lampPos
+        )
+        faces.push({ pts: [a.pr, b.pr, c.pr, d.pr], depth: (a.pr.depth + b.pr.depth + c.pr.depth + d.pr.depth) * 0.25, fill: fill })
+      }
+    }
   },
 
   draw3d() {
@@ -108,59 +175,72 @@ Page({
     if (!ctx) return
     const W = this.w3d, H = this.h3d
     const isNight = this.data.sunHour >= 18
+    const sunAz = -1.0 + ((this.data.sunHour - 7) / 11) * 2.0
+    const lightDir = [Math.sin(sunAz) * 0.75, 0.78, 0.55]
+    const viewDir = [Math.sin(this.yaw) * Math.cos(this.pitch), Math.sin(this.pitch), Math.cos(this.yaw) * Math.cos(this.pitch)]
+    const lampPos = [-1.15, 1.42, -0.15]
     ctx.clearRect(0, 0, W, H)
 
     // Wall
-    ctx.fillStyle = isNight ? '#221E1A' : (this.data.wall === 'cream' ? '#FAF4EA' : (this.data.wall === 'oak' ? '#F3EAE0' : '#FFFFFF'))
+    ctx.fillStyle = isNight ? '#211C18' : (this.data.wall === 'cream' ? '#FAF4EA' : (this.data.wall === 'oak' ? '#F3EAE0' : '#FFFFFF'))
     ctx.fillRect(0, 0, W, H)
     if (this.data.wall === 'oak') {
-      ctx.fillStyle = isNight ? 'rgba(184,138,82,0.1)' : 'rgba(176,142,102,0.16)'
-      for (let i = 0; i < 28; i++) ctx.fillRect(i * (W / 28), 0, W / 56, H * 0.62)
+      ctx.fillStyle = isNight ? 'rgba(184,138,82,0.12)' : 'rgba(170,132,90,0.18)'
+      for (let i = 0; i < 30; i++) ctx.fillRect(i * (W / 30), 0, W / 60, H * 0.62)
     }
 
-    // Floor
-    const fp = [this.proj(-4, 0, -2.6), this.proj(4, 0, -2.6), this.proj(4, 0, 3.4), this.proj(-4, 0, 3.4)]
+    // Floor + Designer Rug
+    const fp = [this.proj(-4.2, 0, -2.4), this.proj(4.2, 0, -2.4), this.proj(4.2, 0, 3.6), this.proj(-4.2, 0, 3.6)]
     ctx.beginPath()
     fp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy))
     ctx.closePath()
-    ctx.fillStyle = isNight ? '#2E251D' : (this.data.floor === 'tile' ? '#E5E4E0' : '#E7D8C2')
+    ctx.fillStyle = isNight ? '#30251C' : (this.data.floor === 'tile' ? '#E6E5E1' : '#E7D8C2')
     ctx.fill()
 
-    // Sofa Boxes
-    const fab = FABRICS[this.data.fabric] || FABRICS.cream
-    const faces = []
-    const addBox = (cx, cy, cz, w, h, d, col) => {
-      const hw = w / 2, hh = h / 2, hd = d / 2
-      const pts = [
-        [cx-hw,cy-hh,cz-hd],[cx+hw,cy-hh,cz-hd],[cx+hw,cy+hh,cz-hd],[cx-hw,cy+hh,cz-hd],
-        [cx-hw,cy-hh,cz+hd],[cx+hw,cy-hh,cz+hd],[cx+hw,cy+hh,cz+hd],[cx-hw,cy+hh,cz+hd]
-      ].map(p => this.proj(p[0], p[1], p[2]))
-      const qs = [[3,2,6,7,1],[4,5,6,7,0.86],[1,0,3,2,0.72],[0,4,7,3,0.78],[5,1,2,6,0.82]]
-      qs.forEach(q => {
-        const p0 = pts[q[0]], p1 = pts[q[1]], p2 = pts[q[2]], p3 = pts[q[3]]
-        if ((p1.sx - p0.sx) * (p2.sy - p0.sy) - (p1.sy - p0.sy) * (p2.sx - p0.sx) > 0) return
-        const k = q[4] * (isNight ? 0.72 : 1)
-        const r = Math.min(255, Math.round(col.base[0] * k + (isNight ? 24 : 0)))
-        const g = Math.min(255, Math.round(col.base[1] * k + (isNight ? 10 : 0)))
-        const b = Math.min(255, Math.round(col.base[2] * k))
-        faces.push({ pts: [p0, p1, p2, p3], depth: (p0.depth + p1.depth + p2.depth + p3.depth) / 4, fill: `rgb(${r},${g},${b})` })
-      })
-    }
+    const rp = [this.proj(-2.35, 0.01, -1.05), this.proj(2.35, 0.01, -1.05), this.proj(2.35, 0.01, 1.95), this.proj(-2.35, 0.01, 1.95)]
+    ctx.beginPath()
+    rp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy))
+    ctx.closePath()
+    ctx.fillStyle = isNight ? '#3E352C' : '#F6F3EC'
+    ctx.fill()
 
-    const totalW = this.data.form === 'straight' ? 2.4 : (this.data.form === 'island' ? 3.3 : 2.8)
-    addBox(0, 0.22, -0.3, totalW, 0.18, 0.9, fab)
-    addBox(0, 0.44, -0.26, totalW - 0.36, 0.24, 0.84, fab)
-    addBox(0, 0.75, -0.62, totalW - 0.36, 0.44, 0.22, fab)
-    addBox(-totalW / 2 + 0.12, 0.48, -0.3, 0.24, 0.5, 0.92, fab)
-    addBox(totalW / 2 - 0.12, 0.48, -0.3, 0.24, 0.5, 0.92, fab)
+    // Soft ground shadow
+    const sh = this.proj(0, 0.015, 0.05)
+    const sg = ctx.createRadialGradient(sh.sx, sh.sy, 10, sh.sx, sh.sy, sh.sc * 1.9)
+    sg.addColorStop(0, isNight ? 'rgba(0,0,0,0.45)' : 'rgba(40,32,24,0.20)')
+    sg.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = sg
+    ctx.beginPath(); ctx.ellipse(sh.sx, sh.sy, sh.sc * 1.9, sh.sc * 0.85, 0, 0, Math.PI * 2); ctx.fill()
+
+    // Sculpted Smooth Superellipsoid Cushions
+    const fab = FABRICS[this.data.fabric] || FABRICS.cream
+    const pil = [Math.min(255, Math.round(fab.base[0] * 0.72 + 72)), Math.min(255, Math.round(fab.base[1] * 0.72 + 70)), Math.min(255, Math.round(fab.base[2] * 0.72 + 65))]
+    const faces = []
+    const totalW = this.data.form === 'straight' ? 2.4 : (this.data.form === 'island' ? 3.2 : 2.8)
+    const hw = totalW * 0.5, baseZ = -0.35
+
+    this.addCushion(faces, 0, 0.21, baseZ, hw, 0.095, 0.46, 0.36, 0.36, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
+    const cnt = this.data.form === 'island' ? 4 : 3
+    const cW = (totalW - 0.46) / cnt
+    for (let i = 0; i < cnt; i++) {
+      const cx = -(totalW - 0.46) * 0.5 + cW * (i + 0.5)
+      this.addCushion(faces, cx, 0.38, baseZ + 0.06, cW * 0.49, 0.135, 0.43, 0.45, 0.42, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
+      this.addCushion(faces, cx, 0.71, baseZ - 0.31, cW * 0.48, 0.25, 0.16, 0.52, 0.44, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, -0.18)
+      this.addCushion(faces, cx, 0.62, baseZ - 0.12, cW * 0.29, 0.16, 0.08, 0.68, 0.60, pil, [255, 253, 249], lightDir, viewDir, isNight, lampPos, -0.26)
+    }
+    this.addCushion(faces, -hw + 0.17, 0.45, baseZ + 0.02, 0.18, 0.27, 0.48, 0.55, 0.46, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
+    this.addCushion(faces,  hw - 0.17, 0.45, baseZ + 0.02, 0.18, 0.27, 0.48, 0.55, 0.46, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
     if (this.data.form !== 'straight') {
-      addBox(totalW / 2 - 0.5, 0.32, 0.55, 0.92, 0.38, 0.82, fab)
+      this.addCushion(faces, hw - 0.48, 0.34, baseZ + 0.84, 0.45, 0.16, 0.44, 0.44, 0.42, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
     }
     if (this.data.form === 'island') {
-      addBox(-totalW / 2 + 0.5, 0.32, 0.52, 0.88, 0.36, 0.72, fab)
+      this.addCushion(faces, -hw + 0.48, 0.32, baseZ + 0.84, 0.42, 0.17, 0.38, 0.50, 0.46, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
     }
-    const stone = { base: this.data.table === 'round' ? [246, 244, 240] : [226, 215, 198] }
-    addBox(-0.2, 0.32, 0.96, this.data.table === 'round' ? 0.85 : 1.08, 0.08, 0.76, stone)
+
+    // Round / Organic Stone Coffee Table (in FRONT at +Z = +1.05!)
+    const stone = this.data.table === 'round' ? [246, 244, 240] : [228, 218, 202]
+    this.addCushion(faces, -0.20, 0.16, 1.05, 0.18, 0.16, 0.18, 0.7, 0.9, [48, 46, 44], [120, 114, 108], lightDir, viewDir, isNight, lampPos, 0)
+    this.addCushion(faces, -0.20, 0.34, 1.05, this.data.table === 'round' ? 0.47 : 0.56, 0.045, this.data.table === 'round' ? 0.47 : 0.38, 0.26, 0.92, stone, [255, 255, 255], lightDir, viewDir, isNight, lampPos, 0)
 
     faces.sort((a, b) => b.depth - a.depth)
     faces.forEach(f => {
@@ -168,22 +248,24 @@ Page({
       f.pts.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy))
       ctx.closePath()
       ctx.fillStyle = f.fill; ctx.fill()
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1; ctx.stroke()
+      ctx.strokeStyle = f.fill; ctx.lineWidth = 0.6; ctx.stroke()
     })
 
-    // Floor Lamp (auto ON >= 18:00)
-    const lb = this.proj(-2.1, 0.02, -0.5), lh = this.proj(-1.5, 1.45, -0.25)
-    ctx.strokeStyle = isNight ? '#D4A56A' : '#2C2A27'; ctx.lineWidth = 2.5
-    ctx.beginPath(); ctx.moveTo(lb.sx, lb.sy); ctx.lineTo(lb.sx - 6, lh.sy - 6); ctx.lineTo(lh.sx, lh.sy); ctx.stroke()
+    // Sculptural Arc Floor Lamp (auto ON >= 18:00)
+    const lb = this.proj(-hw - 0.45, 0.02, -0.72), lh = this.proj(-hw + 0.34, 1.38, -0.15)
+    ctx.strokeStyle = isNight ? '#D4A56A' : '#262422'; ctx.lineWidth = 2.4
+    ctx.beginPath(); ctx.moveTo(lb.sx, lb.sy); ctx.quadraticCurveTo(lb.sx - 8, lh.sy - 24, lh.sx, lh.sy); ctx.stroke()
     if (isNight) {
-      const g = ctx.createRadialGradient(lh.sx, lh.sy + 18, 4, lh.sx, lh.sy + 50, 95)
-      g.addColorStop(0, 'rgba(255,222,155,0.65)')
+      const g = ctx.createRadialGradient(lh.sx, lh.sy + 14, 4, lh.sx, lh.sy + 52, 96)
+      g.addColorStop(0, 'rgba(255,228,165,0.68)')
       g.addColorStop(1, 'rgba(255,190,105,0)')
       ctx.fillStyle = g
-      ctx.beginPath(); ctx.arc(lh.sx, lh.sy + 40, 95, 0, Math.PI * 2); ctx.fill()
+      ctx.beginPath(); ctx.arc(lh.sx, lh.sy + 42, 96, 0, Math.PI * 2); ctx.fill()
     }
-    ctx.fillStyle = isNight ? '#FFE6B3' : '#22201E'
-    ctx.beginPath(); ctx.arc(lh.sx, lh.sy + 4, 12, Math.PI, 0); ctx.fill()
+    ctx.fillStyle = isNight ? '#3A3229' : '#242220'
+    ctx.beginPath(); ctx.ellipse(lh.sx, lh.sy + 3, 18, 6, 0, Math.PI, 0); ctx.fill()
+    ctx.fillStyle = isNight ? '#FFF4D2' : '#E8E3DA'
+    ctx.beginPath(); ctx.ellipse(lh.sx, lh.sy + 3, 16, 4, 0, 0, Math.PI * 2); ctx.fill()
   },
 
   // CAD Sandbox
