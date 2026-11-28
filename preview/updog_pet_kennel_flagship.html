@@ -1120,7 +1120,7 @@ function updateRuler(ageVal) {
 
 // ==================== WEBGL 3D GROWTH SCALE TURNTABLE STAGE ====================
 let pgl = null, pProg = null, pLoc = {}, pBuf = null, pMeshKey = '';
-const p3d = { yaw: 0.36, targetYaw: 0.36, pitch: 0.28, targetPitch: 0.28, cm: 16, breed: 'teddy' };
+const p3d = { yaw: 0.36, targetYaw: 0.36, pitch: 0.28, targetPitch: 0.28, cm: 16, breed: 'teddy', dirty: true };
 
 const P_VS = `
 attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute vec2 aMat;
@@ -1184,7 +1184,7 @@ function initPet3D() {
     pgl.enable(pgl.DEPTH_TEST);
     pBuf = { pos: pgl.createBuffer(), norm: pgl.createBuffer(), col: pgl.createBuffer(), mat: pgl.createBuffer(), idx: pgl.createBuffer(), count: 0 };
   }
-  pgl.viewport(0, 0, cv.width, cv.height);
+  pgl.viewport(0, 0, cv.width, cv.height); p3d.dirty = true;
 }
 
 function pAddSphere(m, cx, cy, cz, rx, ry, rz, segU, segV, col, rough, rim) {
@@ -1326,6 +1326,10 @@ function rebuildPet3D() {
 
 function renderPet3DLoop() {
   if (pgl) {
+    const moving = Math.abs(p3d.targetYaw - p3d.yaw) > 0.0008 || Math.abs(p3d.targetPitch - p3d.pitch) > 0.0008;
+    const key0 = `${p3d.breed}|${p3d.cm}`;
+    if (!moving && !p3d.dirty && key0 === pMeshKey) { requestAnimationFrame(renderPet3DLoop); return; }
+    p3d.dirty = false;
     p3d.yaw += (p3d.targetYaw - p3d.yaw) * 0.14;
     p3d.pitch += (p3d.targetPitch - p3d.pitch) * 0.14;
     const key = `${p3d.breed}|${p3d.cm}`;
@@ -1358,7 +1362,7 @@ function renderPet3DLoop() {
   w.addEventListener('pointerdown', e => { dn = true; lx = e.clientX; ly = e.clientY; w.setPointerCapture(e.pointerId); });
   w.addEventListener('pointermove', e => {
     if (!dn) return;
-    p3d.targetYaw -= (e.clientX - lx) * 0.01;
+    p3d.targetYaw -= (e.clientX - lx) * 0.01; p3d.dirty = true;
     p3d.targetPitch = Math.max(0.12, Math.min(0.85, p3d.targetPitch + (e.clientY - ly) * 0.007));
     lx = e.clientX; ly = e.clientY;
   });
