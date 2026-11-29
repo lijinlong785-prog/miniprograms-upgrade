@@ -1,47 +1,63 @@
 <view class="page">
   <view class="mode-tabs">
-    <view class="mtab {{mode === '3d' ? 'on' : ''}}" data-m="3d" bindtap="setMode">360° 3D 沙发定制舱</view>
-    <view class="mtab {{mode === 'cad' ? 'on' : ''}}" data-m="cad" bindtap="setMode">CAD 客厅激光测距沙盘</view>
+    <view class="mtab {{mode === '3d' ? 'on' : ''}}" data-m="3d" bindtap="setMode">全屋 3D 定制舱</view>
+    <view class="mtab {{mode === 'cad' ? 'on' : ''}}" data-m="cad" bindtap="setMode">全屋 CAD 平面沙盘</view>
   </view>
 
-  <!-- 360° 3D Sofa Customizer -->
+  <!-- Whole-House 360° 3D Customizer -->
   <view wx:if="{{mode === '3d'}}">
+    <view class="ctrl-sec" style="padding-bottom:10rpx;">
+      <view class="chip-row">
+        <view class="chip {{scene === 'sofa' ? 'on' : ''}}" data-s="sofa" bindtap="setScene">客厅沙发</view>
+        <view class="chip {{scene === 'bed' ? 'on' : ''}}" data-s="bed" bindtap="setScene">大床+床头柜</view>
+        <view class="chip {{scene === 'wardrobe' ? 'on' : ''}}" data-s="wardrobe" bindtap="setScene">到顶衣柜</view>
+        <view class="chip {{scene === 'dining' ? 'on' : ''}}" data-s="dining" bindtap="setScene">岩板餐桌</view>
+      </view>
+    </view>
+
     <view class="cv-box">
       <canvas type="2d" id="sofa3d" class="cv" bindtouchstart="on3dStart" bindtouchmove="on3dMove"></canvas>
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>机位视角 &amp; 缩放</text><text style="color:#B88A52;">手指可在画布 360° 拖转</text></view>
+      <view class="ctrl-lb"><text>机位视角</text><text style="color:#B88A52;">手指可在画布 360° 拖转</text></view>
       <view class="chip-row">
         <view class="chip {{cam === 'front' ? 'on' : ''}}" data-c="front" bindtap="setCam">正面全景</view>
         <view class="chip {{cam === 'angle' ? 'on' : ''}}" data-c="angle" bindtap="setCam">45°斜侧</view>
-        <view class="chip {{cam === 'chaise' ? 'on' : ''}}" data-c="chaise" bindtap="setCam">贵妃特写</view>
+        <view class="chip {{cam === 'chaise' ? 'on' : ''}}" data-c="chaise" bindtap="setCam">细节特写</view>
         <view class="chip {{cam === 'top' ? 'on' : ''}}" data-c="top" bindtap="setCam">俯视格局</view>
       </view>
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>3D 形态变形</text><text style="color:#B88A52;">{{dimText}}</text></view>
+      <view class="ctrl-lb"><text>3D 形态与尺寸</text><text style="color:#B88A52;">{{dimText}}</text></view>
       <view class="chip-row">
-        <view class="chip {{form === 'straight' ? 'on' : ''}}" data-k="form" data-v="straight" bindtap="setOpt">2.4m 三人位</view>
-        <view class="chip {{form === 'lshape' ? 'on' : ''}}" data-k="form" data-v="lshape" bindtap="setOpt">2.8m L型贵妃</view>
-        <view class="chip {{form === 'island' ? 'on' : ''}}" data-k="form" data-v="island" bindtap="setOpt">3.4m 大岛台</view>
+        <view class="chip {{form === item.k ? 'on' : ''}}" wx:for="{{formOptions}}" wx:key="k" data-k="form" data-v="{{item.k}}" bindtap="setOpt">{{item.n}}</view>
       </view>
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>5 种高定面料换色</text></view>
+      <view class="ctrl-lb"><text>5 种高定配色实时换色</text></view>
       <view class="chip-row">
-        <view class="chip {{fabric === 'cream' ? 'on' : ''}}" data-k="fabric" data-v="cream" bindtap="setOpt">奶霜科技布</view>
-        <view class="chip {{fabric === 'oat' ? 'on' : ''}}" data-k="fabric" data-v="oat" bindtap="setOpt">燕麦雪尼尔</view>
-        <view class="chip {{fabric === 'mist' ? 'on' : ''}}" data-k="fabric" data-v="mist" bindtap="setOpt">雾灰猫抓布</view>
-        <view class="chip {{fabric === 'caramel' ? 'on' : ''}}" data-k="fabric" data-v="caramel" bindtap="setOpt">焦糖纳帕</view>
-        <view class="chip {{fabric === 'moss' ? 'on' : ''}}" data-k="fabric" data-v="moss" bindtap="setOpt">苔藓丝绒</view>
+        <view class="chip {{fabric === 'cream' ? 'on' : ''}}" data-k="fabric" data-v="cream" bindtap="setOpt">奶霜柔光</view>
+        <view class="chip {{fabric === 'oat' ? 'on' : ''}}" data-k="fabric" data-v="oat" bindtap="setOpt">燕麦奶咖</view>
+        <view class="chip {{fabric === 'mist' ? 'on' : ''}}" data-k="fabric" data-v="mist" bindtap="setOpt">雾灰雅韵</view>
+        <view class="chip {{fabric === 'caramel' ? 'on' : ''}}" data-k="fabric" data-v="caramel" bindtap="setOpt">焦糖胡桃</view>
+        <view class="chip {{fabric === 'moss' ? 'on' : ''}}" data-k="fabric" data-v="moss" bindtap="setOpt">苔藓鼠尾草</view>
+      </view>
+    </view>
+
+    <view class="ctrl-sec" wx:if="{{scene === 'wardrobe'}}">
+      <view class="ctrl-lb"><text>衣柜门板与内部透视</text></view>
+      <view class="chip-row">
+        <view class="chip {{doorMode === 'closed' ? 'on' : ''}}" data-k="doorMode" data-v="closed" bindtap="setOpt">全闭肤感门</view>
+        <view class="chip {{doorMode === 'glass' ? 'on' : ''}}" data-k="doorMode" data-v="glass" bindtap="setOpt">茶玻展示柜</view>
+        <view class="chip {{doorMode === 'open' ? 'on' : ''}}" data-k="doorMode" data-v="open" bindtap="setOpt">开门看内部</view>
       </view>
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>墙面 &amp; 地板 &amp; 茶几</text></view>
+      <view class="ctrl-lb"><text>背景墙 &amp; 地板联动</text></view>
       <view class="chip-row" style="margin-bottom:10rpx;">
         <view class="chip {{wall === 'white' ? 'on' : ''}}" data-k="wall" data-v="white" bindtap="setOpt">纯白微水泥墙</view>
         <view class="chip {{wall === 'cream' ? 'on' : ''}}" data-k="wall" data-v="cream" bindtap="setOpt">奶油艺术漆</view>
@@ -50,26 +66,33 @@
       <view class="chip-row">
         <view class="chip {{floor === 'oak' ? 'on' : ''}}" data-k="floor" data-v="oak" bindtap="setOpt">鱼骨橡木</view>
         <view class="chip {{floor === 'tile' ? 'on' : ''}}" data-k="floor" data-v="tile" bindtap="setOpt">灰调柔光砖</view>
-        <view class="chip {{table === 'round' ? 'on' : ''}}" data-k="table" data-v="round" bindtap="setOpt">岩板圆几</view>
-        <view class="chip {{table === 'organic' ? 'on' : ''}}" data-k="table" data-v="organic" bindtap="setOpt">洞石异形几</view>
+        <view wx:if="{{scene === 'sofa'}}" class="chip {{table === 'round' ? 'on' : ''}}" data-k="table" data-v="round" bindtap="setOpt">岩板圆几</view>
+        <view wx:if="{{scene === 'sofa'}}" class="chip {{table === 'organic' ? 'on' : ''}}" data-k="table" data-v="organic" bindtap="setOpt">洞石异形几</view>
       </view>
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>全天太阳光影 (18:00 后落地灯自动亮)</text><text style="color:#B88A52;">{{sunLabel}}</text></view>
+      <view class="ctrl-lb"><text>全天太阳光影 (18:00 后室内灯自动亮)</text><text style="color:#B88A52;">{{sunLabel}}</text></view>
       <slider min="7" max="22" step="1" value="{{sunHour}}" activeColor="#B88A52" bindchanging="onSunChange" bindchange="onSunChange" />
     </view>
   </view>
 
-  <!-- CAD Floorplan Sandbox -->
+  <!-- Whole-House 3-Room CAD Floorplan Sandbox -->
   <view wx:if="{{mode === 'cad'}}">
+    <view class="ctrl-sec" style="padding-bottom:10rpx;">
+      <view class="chip-row">
+        <view class="chip {{cadRoom === 'living' ? 'on' : ''}}" data-r="living" bindtap="setCadRoom">客厅沙盘</view>
+        <view class="chip {{cadRoom === 'bedroom' ? 'on' : ''}}" data-r="bedroom" bindtap="setCadRoom">主卧(床/床头柜/衣柜)</view>
+        <view class="chip {{cadRoom === 'dining' ? 'on' : ''}}" data-r="dining" bindtap="setCadRoom">餐厅(餐桌/餐边柜)</view>
+      </view>
+    </view>
     <view class="cv-box">
       <canvas type="2d" id="cad2d" class="cv" bindtouchstart="onCadStart" bindtouchmove="onCadMove" bindtouchend="onCadEnd"></canvas>
     </view>
     <view class="m-row">
-      <view class="m-cell"><view class="m-k">沙发↔茶几</view><view class="m-v {{d1Warn ? 'warn' : ''}}">{{d1}} mm</view></view>
-      <view class="m-cell"><view class="m-k">茶几↔电视柜</view><view class="m-v {{d2Warn ? 'warn' : ''}}">{{d2}} mm</view></view>
-      <view class="m-cell"><view class="m-k">观影视距</view><view class="m-v">{{vd}} mm</view></view>
+      <view class="m-cell"><view class="m-k">{{mLabel1}}</view><view class="m-v {{d1Warn ? 'warn' : ''}}">{{d1}} mm</view></view>
+      <view class="m-cell"><view class="m-k">{{mLabel2}}</view><view class="m-v {{d2Warn ? 'warn' : ''}}">{{d2}} mm</view></view>
+      <view class="m-cell"><view class="m-k">{{mLabel3}}</view><view class="m-v">{{mVal3}}</view></view>
     </view>
     <view class="ctrl-sec">
       <view class="btn-gold" bindtap="goldenLayout">AI 一键黄金排版</view>

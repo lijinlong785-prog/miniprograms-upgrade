@@ -36,14 +36,14 @@
     </view>
     <view class="studio-grid">
       <view class="studio-card dark" data-mode="3d" bindtap="goStudio">
-        <view class="sc-k">360° 3D CABIN</view>
-        <view class="sc-t">3D 沙发定制舱</view>
-        <view class="sc-d">拖转·换面料/墙面/太阳光影</view>
+        <view class="sc-k">WHOLE-HOUSE 3D</view>
+        <view class="sc-t">全屋 3D 定制舱</view>
+        <view class="sc-d">沙发/大床床头柜/衣柜/餐桌</view>
       </view>
       <view class="studio-card" data-mode="cad" bindtap="goStudio">
         <view class="sc-k">CAD LASER</view>
-        <view class="sc-t">客厅平面沙盘</view>
-        <view class="sc-d">拖拽测过道·AI黄金排版</view>
+        <view class="sc-t">全屋 CAD 平面沙盘</view>
+        <view class="sc-d">客厅/主卧/餐厅过道激光测距</view>
       </view>
       <view class="studio-card" bindtap="goPlan">
         <view class="sc-k">QUOTE POSTER</view>
@@ -58,17 +58,23 @@
     </view>
   </view>
 
-  <!-- 4-Layer Transparent Material Anatomy -->
+  <!-- 4-Category Whole-House Transparent Material Anatomy -->
   <view class="sec">
-    <view class="eyebrow">HONEST ANATOMY</view>
+    <view class="eyebrow">WHOLE-HOUSE HONEST ANATOMY</view>
     <view class="sec-hd">
-      <view class="sec-title">沙发四层用料透明解剖</view>
+      <view class="sec-title">全屋家具 X光结构透视解剖</view>
       <text style="font-size:22rpx;color:#B88A52;" bindtap="goFaq">更多实话 →</text>
     </view>
+    <view class="chip-row" style="margin-bottom:18rpx;">
+      <view class="chip {{xrayCat === 'sofa' ? 'on' : ''}}" data-c="sofa" bindtap="pickXrayCat">软包沙发</view>
+      <view class="chip {{xrayCat === 'bed' ? 'on' : ''}}" data-c="bed" bindtap="pickXrayCat">大床+床垫</view>
+      <view class="chip {{xrayCat === 'wardrobe' ? 'on' : ''}}" data-c="wardrobe" bindtap="pickXrayCat">到顶衣柜</view>
+      <view class="chip {{xrayCat === 'stone' ? 'on' : ''}}" data-c="stone" bindtap="pickXrayCat">岩板台面</view>
+    </view>
     <view class="xray-box" bindtouchstart="onXrayTouch" bindtouchmove="onXrayTouch">
-      <image class="xray-img" src="/images/v4/sofa_cream.jpg" mode="aspectFill" />
+      <image class="xray-img" src="{{xrayBaseImg}}" mode="aspectFill" />
       <view class="xray-mask" style="width:{{xrayPct}}%;">
-        <image class="xray-over" src="/images/v4/sofa_xray.jpg" mode="aspectFill" />
+        <image class="xray-over" src="{{xrayCtImg}}" mode="aspectFill" />
       </view>
       <view class="xray-pill">左右滑动 X 光扫描内部结构 · {{xrayPct}}%</view>
     </view>

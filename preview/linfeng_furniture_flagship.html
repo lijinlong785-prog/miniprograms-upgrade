@@ -284,6 +284,21 @@
   .swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); flex-shrink: 0; }
   .sun-slider { width: 100%; accent-color: #B88A52; height: 4px; cursor: pointer; }
 
+  .scene-switch-bar {
+    display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .scene-switch-bar::-webkit-scrollbar { display: none; }
+  .scene-tab {
+    flex-shrink: 0; padding: 7px 13px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    border: 1px solid #E6E2DA; background: #FFFFFF; color: #54504A;
+    display: inline-flex; align-items: center; gap: 6px; transition: all .18s;
+  }
+  .scene-tab:hover { border-color: #C9A472; color: #181715; }
+  .scene-tab.active { background: #181715; border-color: #181715; color: #FFFFFF; font-weight: 600; box-shadow: 0 3px 10px rgba(24,23,21,0.14); }
+  .scene-tab.active svg { stroke: #E2BE8D; }
+
+
   /* X-Ray Magnifier */
   .xray-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
   .stage-wrap.panorama .xray-grid { grid-template-columns: 1.2fr 1fr; gap: 22px; align-items: start; }
@@ -672,15 +687,34 @@
           </div>
         </div>
 
-        <!-- 360° Real-Time 3D Sofa Customizer Cabin -->
+        <!-- 360° Real-Time 3D Whole-House Customizer Cabin -->
         <div class="section">
-          <div class="sec-eyebrow">INTERACTIVE 3D BESPOKE CABIN</div>
+          <div class="sec-eyebrow">WHOLE-HOUSE INTERACTIVE 3D STUDIO</div>
           <div class="sec-head">
             <div>
-              <div class="sec-title">360° 实时 3D 圆润软包沙发定制舱</div>
-              <div class="sec-desc">手指拖转视角 · 换面料 / 3D变形 / 换背景墙与地板 / 全天太阳光影</div>
+              <div class="sec-title">全屋 360° 实时 3D 定制舱</div>
+              <div class="sec-desc">客厅沙发 · 主卧大床与床头柜 · 到顶奶油衣柜 · 伸缩岩板餐桌 — 拖转/换色/变形/全天光影</div>
             </div>
             <span class="wx-brand-tag" id="cabinPriceTag">¥3,280 起</span>
+          </div>
+
+          <div class="scene-switch-bar" id="studioCatBar">
+            <button class="scene-tab active" data-scene="sofa" onclick="setStudioScene('sofa',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12V8a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v4"/><path d="M2 13a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4H2v-4Z"/><path d="M5 17v2M19 17v2"/></svg>
+              客厅 · 软包沙发
+            </button>
+            <button class="scene-tab" data-scene="bed" onclick="setStudioScene('bed',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 18v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5"/><path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M3 18h18M5 18v2M19 18v2"/></svg>
+              主卧 · 大床+床头柜
+            </button>
+            <button class="scene-tab" data-scene="wardrobe" onclick="setStudioScene('wardrobe',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="3" width="16" height="18" rx="1.5"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="9.5" y1="10" x2="9.5" y2="14"/><line x1="14.5" y1="10" x2="14.5" y2="14"/></svg>
+              卧室 · 到顶奶油衣柜
+            </button>
+            <button class="scene-tab" data-scene="dining" onclick="setStudioScene('dining',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="18" height="3" rx="1"/><path d="M6 12v7M18 12v7M10 12l-2 7M14 12l2 7"/></svg>
+              餐厅 · 伸缩岩板餐桌
+            </button>
           </div>
 
           <div class="cabin-layout">
@@ -695,7 +729,7 @@
                   <div class="cam-group">
                     <button class="cam-btn active" data-cam="front" onclick="setCamera('front',this)">正面全景</button>
                     <button class="cam-btn" data-cam="angle" onclick="setCamera('angle',this)">45°斜侧</button>
-                    <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">贵妃特写</button>
+                    <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">细节特写</button>
                     <button class="cam-btn" data-cam="top" onclick="setCamera('top',this)">俯视格局</button>
                     <button class="cam-btn" id="btnAutoOrbit3D" onclick="toggleSofaOrbit()">↻ 巡航</button>
                   </div>
@@ -710,7 +744,7 @@
 
             <div class="stone-panel">
               <div class="ctrl-group">
-                <div class="ctrl-label"><span>3D 形态变形</span><span style="color:#B88A52;" id="dimSpecLabel">2800 × 1750 × 880 mm</span></div>
+                <div class="ctrl-label"><span id="formCtrlTitle">3D 形态与尺寸变形</span><span style="color:#B88A52;" id="dimSpecLabel">2800 × 1750 × 880 mm</span></div>
                 <div class="chip-row" id="formChips">
                   <button class="chip" onclick="setSofaOpt('form','straight',this)">2.4m 三人位</button>
                   <button class="chip active" onclick="setSofaOpt('form','lshape',this)">2.8m L型贵妃</button>
@@ -719,7 +753,7 @@
               </div>
 
               <div class="ctrl-group">
-                <div class="ctrl-label"><span>5 款高定面料实时换色</span><span id="fabricNameLabel">奶霜科技布</span></div>
+                <div class="ctrl-label"><span id="fabricCtrlTitle">5 款高定面料实时换色</span><span id="fabricNameLabel">奶霜科技布</span></div>
                 <div class="chip-row" id="fabricChips">
                   <button class="chip active" onclick="setSofaOpt('fabric','cream',this)"><span class="swatch-dot" style="background:#EFEAE0"></span>奶霜</button>
                   <button class="chip" onclick="setSofaOpt('fabric','oat',this)"><span class="swatch-dot" style="background:#DFD3C3"></span>燕麦</button>
@@ -730,7 +764,7 @@
               </div>
 
               <div class="ctrl-group">
-                <div class="ctrl-label"><span>客厅背景墙</span><span>实景映射</span></div>
+                <div class="ctrl-label"><span>空间背景墙</span><span>实景映射</span></div>
                 <div class="chip-row">
                   <button class="chip active" onclick="setSofaOpt('wall','white',this)">纯白微水泥</button>
                   <button class="chip" onclick="setSofaOpt('wall','cream',this)">奶油艺术漆</button>
@@ -747,18 +781,18 @@
                 </div>
               </div>
 
-              <div class="ctrl-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                <div>
-                  <div class="ctrl-label"><span>地毯 (3款)</span></div>
-                  <div class="chip-row">
+              <div class="ctrl-group" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;" id="accCtrlGrid">
+                <div id="accLeftBox">
+                  <div class="ctrl-label"><span id="accLeftTitle">地毯 (3款)</span></div>
+                  <div class="chip-row" id="accLeftChips">
                     <button class="chip active" onclick="setSofaOpt('rug','ivory',this)">米白短绒</button>
                     <button class="chip" onclick="setSofaOpt('rug','geo',this)">几何提花</button>
                     <button class="chip" onclick="setSofaOpt('rug','sisal',this)">剑麻编织</button>
                   </div>
                 </div>
-                <div>
-                  <div class="ctrl-label"><span>茶几 (2款)</span></div>
-                  <div class="chip-row">
+                <div id="accRightBox">
+                  <div class="ctrl-label"><span id="accRightTitle">茶几 (2款)</span></div>
+                  <div class="chip-row" id="accRightChips">
                     <button class="chip active" onclick="setSofaOpt('table','round',this)">岩板圆几</button>
                     <button class="chip" onclick="setSofaOpt('table','organic',this)">异形洞石几</button>
                   </div>
@@ -767,7 +801,7 @@
 
               <div class="ctrl-group" style="margin-bottom:0;">
                 <div class="ctrl-label">
-                  <span>全天太阳光影 (18:00 后落地灯自动亮起)</span>
+                  <span id="sunCtrlTitle">全天太阳光影 (18:00 后落地灯自动亮起)</span>
                   <span style="color:#B88A52;font-variant-numeric:tabular-nums;" id="sunTimeReadout">14:30</span>
                 </div>
                 <input type="range" min="7" max="22" step="0.25" value="14.5" class="sun-slider" id="sunSlider" oninput="onSunSlide(this.value)" />
@@ -776,7 +810,7 @@
                 </div>
               </div>
               <div style="margin-top:12px;display:flex;gap:8px;">
-                <button class="btn-champagne" style="flex:1;padding:9px 12px;font-size:12px;" onclick="addCustomSofaToPlan()">将当前 3D 定制加入方案清单</button>
+                <button class="btn-champagne" id="btnAdd3DPlan" style="flex:1;padding:9px 12px;font-size:12px;" onclick="addCustomSofaToPlan()">将当前 3D 定制加入方案清单</button>
               </div>
             </div>
           </div>
@@ -784,11 +818,11 @@
 
         <!-- X-Ray Internal Structure Magnifier + 4-Layer Anatomy -->
         <div class="section">
-          <div class="sec-eyebrow">HONEST MATERIAL ANATOMY</div>
+          <div class="sec-eyebrow">WHOLE-HOUSE HONEST ANATOMY</div>
           <div class="sec-head">
             <div>
-              <div class="sec-title">X光内部结构透视放大镜 · 四层透明解剖</div>
-              <div class="sec-desc">在沙发画面上滑动手指或鼠标，实时切换 X 光内部透视与 2.2× 光学微距</div>
+              <div class="sec-title">全屋家具 X光结构透视镜 · 四层透明解剖</div>
+              <div class="sec-desc">切换沙发 / 软包床+床垫 / 到顶衣柜 / 岩板台面，滑动检验内部用料与五金</div>
             </div>
             <div class="mode-pill">
               <button class="mode-btn active" id="btnXrayMode" onclick="setLoupeMode('xray')">X光透视镜</button>
@@ -797,9 +831,16 @@
             </div>
           </div>
 
+          <div class="scene-switch-bar" id="xrayCatBar">
+            <button class="scene-tab active" data-xcat="sofa" onclick="setXrayCategory('sofa',this)">软包沙发解剖</button>
+            <button class="scene-tab" data-xcat="bed" onclick="setXrayCategory('bed',this)">大床 + 弹簧床垫</button>
+            <button class="scene-tab" data-xcat="wardrobe" onclick="setXrayCategory('wardrobe',this)">到顶奶油衣柜</button>
+            <button class="scene-tab" data-xcat="stone" onclick="setXrayCategory('stone',this)">岩板台面结构</button>
+          </div>
+
           <div class="xray-grid">
             <div class="xray-stage mode-xray" id="xrayStage">
-              <img class="xray-base-img" id="xrayBaseImg" alt="沙发实景" />
+              <img class="xray-base-img" id="xrayBaseImg" alt="家具实景" />
               <div class="xray-full-wrap">
                 <img class="xray-full-img" id="xrayFullImg" alt="整机CT结构透视图" />
                 <div class="xray-ct-beam"></div>
@@ -807,43 +848,22 @@
               <div class="xray-loupe" id="xrayLoupe">
                 <img class="xray-loupe-inner" id="xrayLoupeInner" alt="" />
                 <div class="xray-loupe-scan"></div>
-                <div class="xray-macro-reticle"><span class="xray-macro-tag">2.2× MACRO · 420g/m²</span></div>
+                <div class="xray-macro-reticle"><span class="xray-macro-tag" id="xrayMacroTag">2.2× MACRO · 420g/m²</span></div>
                 <div class="xray-loupe-glare"></div>
               </div>
               <div class="xray-hud-pill" id="xrayHudPill">核心承托 · 3.8mm 蛇形精钢弹簧 + 高弹绿绷带</div>
             </div>
-            <div id="anatomyCards">
-              <div class="layer-card active" onclick="focusAnatomy(0, this)">
-                <div class="layer-head"><span>表层 · 三防猫抓科技布</span><span class="layer-num">LAYER 01</span></div>
-                <div class="layer-body">45,000 转耐磨测试，猫爪不易勾丝，咖啡/酱油渍湿布 10 秒擦净。</div>
-                <span class="honest-pill">店主实话：超细纤维不是真皮，夏天贴皮略闷但比真皮省一半</span>
-              </div>
-              <div class="layer-card" onclick="focusAnatomy(1, this)">
-                <div class="layer-head"><span>填充 · 45D 高回弹海绵 + 羽绒混充</span><span class="layer-num">LAYER 02</span></div>
-                <div class="layer-body">22cm 加厚坐包，上层 30% 白鸭绒包裹感，下层 45D 东亚高密度海绵久坐不塌。</div>
-                <span class="honest-pill">店主实话：坐感偏舒适包裹，喜欢硬木板坐感的不建议选</span>
-              </div>
-              <div class="layer-card" onclick="focusAnatomy(2, this)">
-                <div class="layer-head"><span>承托 · 3.8mm 蛇形精钢弹簧 + 绿绷带</span><span class="layer-num">LAYER 03</span></div>
-                <div class="layer-body">高锰碳钢 S 型蛇形簧每座 6 根加密排布，平衡弹簧线防单点塌陷。</div>
-                <span class="honest-pill">店主实话：展厅样机可直接掀底布查验弹簧与绷带间距</span>
-              </div>
-              <div class="layer-card" onclick="focusAnatomy(3, this)">
-                <div class="layer-head"><span>骨架 · 烘干落叶松实木 + 多层板</span><span class="layer-num">LAYER 04</span></div>
-                <div class="layer-body">主受力横梁为 45mm 烘干实木方，侧围曲线用 E0 级多层板定型，结构质保 3 年。</div>
-                <span class="honest-pill">店主实话：行业"实木框架"都是实木+多层板，绝不谎称全实木</span>
-              </div>
-            </div>
+            <div id="anatomyCards"></div>
           </div>
         </div>
 
-        <!-- CAD Living Room Floorplan Sandbox -->
+        <!-- CAD Whole-House Floorplan Sandbox -->
         <div class="section">
-          <div class="sec-eyebrow">CAD LASER FLOORPLAN SANDBOX</div>
+          <div class="sec-eyebrow">WHOLE-HOUSE CAD LASER SANDBOX</div>
           <div class="sec-head">
             <div>
-              <div class="sec-title">可拖拽 CAD 客厅平面图沙盘 · 毫米激光测距</div>
-              <div class="sec-desc">直接按住任意家具自由拖动，实时测算过道净宽，一键生成 AI 黄金排版</div>
+              <div class="sec-title">全屋可拖拽 CAD 平面图沙盘 · 毫米激光测距</div>
+              <div class="sec-desc">切换客厅 / 主卧（含床头柜+衣柜开门预警）/ 餐厅，拖动家具实测过道净宽</div>
             </div>
             <button class="btn-champagne" style="padding:8px 14px;font-size:12px;" onclick="aiGoldenLayout()">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -851,11 +871,13 @@
             </button>
           </div>
 
-          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
-            <button class="chip" onclick="setRoomPreset('89',this)">89㎡ 刚需两居 (4.2×3.5m)</button>
-            <button class="chip active" onclick="setRoomPreset('120',this)">120㎡ 改善三居 (5.2×3.8m)</button>
-            <button class="chip" onclick="setRoomPreset('140',this)">140㎡ 宽厅四居 (6.0×4.2m)</button>
+          <div class="scene-switch-bar" id="cadRoomBar">
+            <button class="scene-tab active" data-room="living" onclick="setCadRoom('living',this)">客厅沙盘（沙发/茶几/电视柜）</button>
+            <button class="scene-tab" data-room="bedroom" onclick="setCadRoom('bedroom',this)">主卧沙盘（大床/双床头柜/衣柜）</button>
+            <button class="scene-tab" data-room="dining" onclick="setCadRoom('dining',this)">餐厅沙盘（伸缩餐桌/餐边柜）</button>
           </div>
+
+          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="cadPresetRow"></div>
 
           <div class="cad-canvas-wrap">
             <canvas id="cadCanvas"></canvas>
@@ -863,15 +885,15 @@
 
           <div class="cad-metrics">
             <div class="cad-metric">
-              <div class="cad-metric-k">沙发 ↔ 茶几过道</div>
+              <div class="cad-metric-k" id="mLabel1">沙发 ↔ 茶几过道</div>
               <div class="cad-metric-v ok" id="mSofaTable">480 mm · 舒适</div>
             </div>
             <div class="cad-metric">
-              <div class="cad-metric-k">茶几 ↔ 电视柜通道</div>
+              <div class="cad-metric-k" id="mLabel2">茶几 ↔ 电视柜通道</div>
               <div class="cad-metric-v ok" id="mTableTv">760 mm · 黄金</div>
             </div>
             <div class="cad-metric">
-              <div class="cad-metric-k">观影视距</div>
+              <div class="cad-metric-k" id="mLabel3">观影视距</div>
               <div class="cad-metric-v" id="mViewDist">3,420 mm</div>
             </div>
           </div>
@@ -885,7 +907,7 @@
               <div class="sec-title">展厅人气现货直选</div>
               <div class="sec-desc">点击任意单品可体验日光/暖阳/影棚切光与电梯入户测算</div>
             </div>
-            <button class="btn-ghost-sm" onclick="switchTab('products')">全部 10 款 →</button>
+            <button class="btn-ghost-sm" onclick="switchTab('products')">全部 12 款 →</button>
           </div>
           <div class="prod-grid" id="homeFeaturedGrid"></div>
         </div>
@@ -904,7 +926,7 @@
           </div>
 
           <div style="display:flex;gap:8px;margin-bottom:12px;">
-            <input type="text" class="input-box" id="searchInput" placeholder="搜名称、材质、系列（如：岩板 / 科技布 / 衣柜）" oninput="renderProducts()" />
+            <input type="text" class="input-box" id="searchInput" placeholder="搜名称、材质、品类（如：床头柜 / 衣柜 / 软包床 / 餐边柜）" oninput="renderProducts()" />
             <select class="input-box" id="sortSelect" style="width:130px;flex-shrink:0;" onchange="renderProducts()">
               <option value="default">展厅推荐</option>
               <option value="priceAsc">价格由低到高</option>
@@ -1315,7 +1337,25 @@ let PRODUCTS = [
     custom:'可订 ⌀600 / ⌀1000，约 12 天',
     elevator:'直径 80cm 轻巧入户，下单次日送达',
     review:'乐山张公桥 · 许女士：“圆角对有娃家庭太友好了，680块包送到家。”',
-    img: PHOTO_ASSETS.tv_console || '' }
+    img: PHOTO_ASSETS.tv_console || '' },
+  { id:'p11', name:'奶油岩板圆角床头柜（双抽）', cat:'卧室', series:'奶油风系列',
+    material:'E0 实木颗粒板 + 12mm 岩板台面 + 静音滑轨', size:'500 × 400 × 480 mm（可订 40cm 窄款）',
+    priceNum:420, price:'420 / 个', stock:'现货 8 个', lead:'现货 · 今天下单明天送',
+    desc:'防磕碰大圆弧倒角，顶部 12mm 哑光岩板放保温杯、加湿器不怕烫也不留水印，配主卧大床买一对最协调。',
+    honest:'柜体是实木颗粒板贴皮不是纯实木；40cm 窄款可给小主卧省出衣柜开门空间。',
+    custom:'可订 400mm / 500mm 宽、可选悬浮壁挂或落地款，约 10 天',
+    elevator:'整装纸箱入户，拎回家拆箱即用无需安装',
+    review:'乐山青江 · 林女士：“本来担心床边太窄塞不下，买了两个 40cm 窄款，衣柜平开门刚好不打架。”',
+    img: PHOTO_ASSETS.bed_soft || '' },
+  { id:'p12', name:'奶油肤感岩板餐边柜 1.4m', cat:'餐厅', series:'奶油风系列',
+    material:'E0 肤感门板 + 12mm 岩板操作台 + 铝合金拉手', size:'1400 × 400 × 860 mm（带插座孔）',
+    priceNum:1480, price:'1,480', stock:'现货 2 组', lead:'现货 · 今天下单明天送',
+    desc:'电饭煲、咖啡机、直饮机全都能放台面上，岩板防烫耐水渍；下柜三门+双抽轻松收起纸巾茶叶零食。',
+    honest:'不含上门改墙面电路，背板已预留走线孔；柜体为实木颗粒板非全实木。',
+    custom:'可订 1.2m / 1.6m / 加高通顶款，约 15 天',
+    elevator:'1.4m 柜体常规电梯平进无压力，免费调平门缝',
+    review:'乐山高新区 · 赵先生：“以前餐桌上堆满杂物，放了这组餐边柜瞬间变样板间。”',
+    img: PHOTO_ASSETS.wardrobe_cream || '' }
 ];
 
 const PACKAGES = [
@@ -1392,7 +1432,7 @@ function setViewMode(mode) {
   w.classList.toggle('panorama', mode === 'panorama');
   document.getElementById('btnPhoneMode').classList.toggle('active', mode === 'phone');
   document.getElementById('btnPanoMode').classList.toggle('active', mode === 'panorama');
-  setTimeout(() => { resize3D(); resizeXray(); resizeCad(); resizeParticles(); }, 80);
+  setTimeout(() => { resize3D(); resizeXray(); resizeCad(); resizeParticles(); }, 80); setTimeout(() => { resize3D(); resizeXray(); resizeCad(); resizeParticles(); }, 420);
 }
 
 function switchTab(tab) {
@@ -1496,27 +1536,142 @@ function tickParticles(t) {
   requestAnimationFrame(tickParticles);
 }
 
-// ==================== NATIVE CANVAS 360° REAL-TIME 3D SOFA CUSTOMIZER ====================
+// ==================== WHOLE-HOUSE 360° REAL-TIME WEBGL 3D STUDIO ====================
 const sofaState = {
+  scene: 'sofa', // 'sofa' | 'bed' | 'wardrobe' | 'dining'
   yaw: 0.34, pitch: 0.32, targetYaw: 0.34, targetPitch: 0.32,
   zoom: 1.0, targetZoom: 1.0,
   form: 'lshape', fabric: 'cream', wall: 'white', floor: 'oak', rug: 'ivory', table: 'round',
-  sunHour: 14.5, morphL: 1.0, morphI: 0.0
+  nightstand: 'float', doorMode: 'glass', stoneTop: 'carrara', chairCount: '6',
+  sunHour: 14.5, morphL: 1.0, morphI: 0.0, morphBed: 0.5, morphDoor: 0.0, morphDining: 0.5
 };
+
 const FABRICS = {
-  cream:   { name:'奶霜科技布', base:[238,233,223], hi:[252,249,243], sh:[186,178,166] },
-  oat:     { name:'燕麦雪尼尔', base:[222,209,192], hi:[244,236,225], sh:[165,150,132] },
-  mist:    { name:'雾灰猫抓布', base:[196,199,196], hi:[225,228,225], sh:[138,142,139] },
-  caramel: { name:'焦糖纳帕纹', base:[182,130,88],  hi:[218,172,130], sh:[122,80,48]   },
-  moss:    { name:'苔藓丝绒',   base:[124,136,118], hi:[164,178,158], sh:[76,88,72]    }
-};
-const FORM_META = {
-  straight: { label:'2.4m 直排三人位', dim:'2400 × 960 × 840 mm', price:'¥2,480 起' },
-  lshape:   { label:'2.8m L型贵妃位',  dim:'2800 × 1750 × 880 mm', price:'¥3,280 起' },
-  island:   { label:'3.4m 旗舰大岛台', dim:'3400 × 1850 × 860 mm', price:'¥4,580 起' }
+  cream:   { name:'奶霜柔光', base:[238,233,223], hi:[252,249,243], sh:[186,178,166] },
+  oat:     { name:'燕麦奶咖', base:[222,209,192], hi:[244,236,225], sh:[165,150,132] },
+  mist:    { name:'雾灰雅韵', base:[196,199,196], hi:[225,228,225], sh:[138,142,139] },
+  caramel: { name:'焦糖胡桃', base:[178,128,86],  hi:[218,172,130], sh:[122,80,48]   },
+  moss:    { name:'苔藓鼠尾草', base:[124,136,118], hi:[164,178,158], sh:[76,88,72]  }
 };
 
+const SCENE_CONFIG = {
+  sofa: {
+    name: '客厅软包沙发', cat: '客厅', imgKey: 'sofa_hero',
+    formTitle: '沙发 3D 形态变形', fabricTitle: '5 款沙发高定面料换色',
+    sunTitle: '全天太阳光影 (18:00 后落地弧形灯自动亮起)',
+    defaultForm: 'lshape',
+    forms: {
+      straight: { label:'2.4m 直排三人位', dim:'2400 × 960 × 840 mm', price:'¥2,480 起', priceNum:2480 },
+      lshape:   { label:'2.8m L型贵妃位',  dim:'2800 × 1750 × 880 mm', price:'¥3,280 起', priceNum:3280 },
+      island:   { label:'3.4m 旗舰大岛台', dim:'3400 × 1850 × 860 mm', price:'¥4,580 起', priceNum:4580 }
+    }
+  },
+  bed: {
+    name: '主卧软包床+床头柜', cat: '卧室', imgKey: 'bed_soft',
+    formTitle: '主卧大床与套配规格', fabricTitle: '5 款床头软包与搭毯配色',
+    sunTitle: '全天太阳光影 (18:00 后双侧床头灯自动亮起)',
+    defaultForm: 'b18',
+    forms: {
+      b15: { label:'1.5m 标准床+单床头柜', dim:'1600 × 2150 + 500mm 柜', price:'¥3,680 起', priceNum:3680 },
+      b18: { label:'1.8m 主卧床+双床头柜', dim:'1900 × 2150 + 双 500mm 柜', price:'¥4,680 起', priceNum:4680 },
+      b20: { label:'2.0m 旗舰床+双柜+床尾凳', dim:'2100 × 2200 全套配置', price:'¥5,580 起', priceNum:5580 }
+    }
+  },
+  wardrobe: {
+    name: '到顶奶油衣柜', cat: '卧室', imgKey: 'wardrobe_cream',
+    formTitle: '衣柜宽度与格局尺寸', fabricTitle: '5 款肤感柜门实时换色',
+    sunTitle: '全天太阳光影 (18:00 后柜内感应灯带自动亮起)',
+    defaultForm: 'w24',
+    forms: {
+      w18: { label:'1.8m 四门通顶衣柜', dim:'1800 × 600 × 2400 mm', price:'¥2,980 起', priceNum:2980 },
+      w24: { label:'2.4m 六门到顶衣柜', dim:'2400 × 600 × 2400 mm', price:'¥3,980 起', priceNum:3980 },
+      w28: { label:'2.8m 玻璃展示套组', dim:'2800 × 600 × 2400 mm', price:'¥4,880 起', priceNum:4880 }
+    }
+  },
+  dining: {
+    name: '伸缩岩板餐桌+餐椅', cat: '餐厅', imgKey: 'table_stone',
+    formTitle: '餐桌 3D 伸缩展开长度', fabricTitle: '5 款软包餐椅实时换色',
+    sunTitle: '全天太阳光影 (18:00 后餐厅线性吊灯自动亮起)',
+    defaultForm: 'd16',
+    forms: {
+      d13: { label:'1.35m 日常 4 人位', dim:'1350 × 800 × 750 mm', price:'¥2,380 桌+4椅', priceNum:2380 },
+      d16: { label:'1.6m 舒适 6 人位',  dim:'1600 × 850 × 750 mm', price:'¥2,760 桌+6椅', priceNum:2760 },
+      d18: { label:'1.8m 展开宴客位',   dim:'1800 × 850 × 750 mm', price:'¥2,960 桌+6椅', priceNum:2960 }
+    }
+  }
+};
 
+function renderStudioControls() {
+  const sc = SCENE_CONFIG[sofaState.scene];
+  if (!sc.forms[sofaState.form]) sofaState.form = sc.defaultForm;
+  const fm = sc.forms[sofaState.form];
+  document.getElementById('formCtrlTitle').textContent = sc.formTitle;
+  document.getElementById('fabricCtrlTitle').textContent = sc.fabricTitle;
+  document.getElementById('sunCtrlTitle').textContent = sc.sunTitle;
+  document.getElementById('hudFormLabel').textContent = fm.label;
+  document.getElementById('dimSpecLabel').textContent = fm.dim;
+  document.getElementById('cabinPriceTag').textContent = fm.price;
+  document.getElementById('formChips').innerHTML = Object.entries(sc.forms).map(([k, v]) =>
+    `<button class="chip ${sofaState.form===k?'active':''}" onclick="setSofaOpt('form','${k}',this)">${v.label.split(' ')[0]} ${v.label.split(' ').slice(1).join('')}</button>`
+  ).join('');
+
+  const leftT = document.getElementById('accLeftTitle');
+  const leftC = document.getElementById('accLeftChips');
+  const rightT = document.getElementById('accRightTitle');
+  const rightC = document.getElementById('accRightChips');
+  if (sofaState.scene === 'sofa') {
+    leftT.textContent = '地毯 (3款)';
+    leftC.innerHTML = [
+      ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
+    ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '茶几 (2款)';
+    rightC.innerHTML = [
+      ['round','岩板圆几'],['organic','异形洞石几']
+    ].map(([k,n]) => `<button class="chip ${sofaState.table===k?'active':''}" onclick="setSofaOpt('table','${k}',this)">${n}</button>`).join('');
+  } else if (sofaState.scene === 'bed') {
+    leftT.textContent = '床头柜款式';
+    leftC.innerHTML = [
+      ['float','悬浮岩板柜'],['floor','落地圆角柜']
+    ].map(([k,n]) => `<button class="chip ${sofaState.nightstand===k?'active':''}" onclick="setSofaOpt('nightstand','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '床边地毯';
+    rightC.innerHTML = [
+      ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
+    ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
+  } else if (sofaState.scene === 'wardrobe') {
+    leftT.textContent = '3D 柜门与内部透视';
+    leftC.innerHTML = [
+      ['closed','全闭肤感门'],['glass','长虹茶玻展示'],['open','3D开门看内部']
+    ].map(([k,n]) => `<button class="chip ${sofaState.doorMode===k?'active':''}" onclick="setSofaOpt('doorMode','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '床尾地毯';
+    rightC.innerHTML = [
+      ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
+    ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
+  } else {
+    leftT.textContent = '岩板台面材质';
+    leftC.innerHTML = [
+      ['carrara','卡拉拉亮光白'],['travertine','奶油哑光洞石']
+    ].map(([k,n]) => `<button class="chip ${sofaState.stoneTop===k?'active':''}" onclick="setSofaOpt('stoneTop','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '餐椅数量';
+    rightC.innerHTML = [
+      ['4','4把软包椅'],['6','6把软包椅']
+    ].map(([k,n]) => `<button class="chip ${sofaState.chairCount===k?'active':''}" onclick="setSofaOpt('chairCount','${k}',this)">${n}</button>`).join('');
+  }
+}
+
+function setStudioScene(scene, btn) {
+  sofaState.scene = scene;
+  const sc = SCENE_CONFIG[scene];
+  sofaState.form = sc.defaultForm;
+  if (scene === 'sofa')     { sofaState.targetYaw = 0.34;  sofaState.targetPitch = 0.32; sofaState.targetZoom = 1.0; }
+  if (scene === 'bed')      { sofaState.targetYaw = -0.36; sofaState.targetPitch = 0.34; sofaState.targetZoom = 0.96; }
+  if (scene === 'wardrobe') { sofaState.targetYaw = -0.28; sofaState.targetPitch = 0.20; sofaState.targetZoom = 0.92; }
+  if (scene === 'dining')   { sofaState.targetYaw = 0.42;  sofaState.targetPitch = 0.36; sofaState.targetZoom = 1.02; }
+  document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%';
+  document.querySelectorAll('#studioCatBar .scene-tab').forEach(b => b.classList.toggle('active', b.dataset.scene === scene));
+  renderStudioControls();
+  lastMeshKey = '';
+  wake3D();
+}
 
 let sofaAutoOrbit = false;
 function toggleSofaOrbit() {
@@ -1525,21 +1680,22 @@ function toggleSofaOrbit() {
   if (b) b.classList.toggle('active', sofaAutoOrbit);
   if (sofaAutoOrbit) wake3D();
 }
+
 function addCustomSofaToPlan() {
-  const m = FORM_META[sofaState.form];
+  const sc = SCENE_CONFIG[sofaState.scene];
+  const m = sc.forms[sofaState.form] || sc.forms[sc.defaultForm];
   const f = FABRICS[sofaState.fabric];
-  const priceMap = { straight: 2480, lshape: 3280, island: 4580 };
-  const cid = 'custom_' + sofaState.form + '_' + sofaState.fabric;
+  const cid = `custom_${sofaState.scene}_${sofaState.form}_${sofaState.fabric}`;
   if (!PRODUCTS.find(p => p.id === cid)) {
     PRODUCTS.unshift({
-      id: cid, name: `3D 定制 · ${m.label}（${f.name}）`, cat: '客厅', series: '3D高定定制',
-      material: `${f.name} + 45D高回弹海绵 + 烘干落叶松框架`, size: m.dim,
-      priceNum: priceMap[sofaState.form], price: priceMap[sofaState.form].toLocaleString(),
-      stock: '展厅同款现货/代订', lead: '常规色现货 · 改色约 12 天',
-      desc: `根据您在 3D 沙发舱实时选定的「${m.label} + ${f.name}」生成。`,
-      honest: '支持展厅现场对比面料色卡确认后再下定，绝不色差盲买。',
-      custom: '支持左右贵妃互换与尺寸微调', elevator: '分段包装常规电梯 100% 顺利入户',
-      review: '展厅 3D 定制热门配置。', img: PHOTO_ASSETS.sofa_hero || ''
+      id: cid, name: `3D 定制 · ${m.label}（${f.name}）`, cat: sc.cat, series: '全屋3D高定',
+      material: `${f.name} · 展厅严选环保主材与五金`, size: m.dim,
+      priceNum: m.priceNum, price: m.priceNum.toLocaleString(),
+      stock: '展厅同款现货/代订', lead: '常规色现货 · 改色/改尺约 12–18 天',
+      desc: `根据您在全屋 3D 定制舱实时选定的「${sc.name} · ${m.label} · ${f.name}」生成。`,
+      honest: '支持展厅现场对比色卡与实物工艺确认后再下定，绝不色差盲买。',
+      custom: '支持上门复尺与个性化配置微调', elevator: '分体安全包装 · 常规电梯顺利入户',
+      review: '展厅全屋 3D 定制热门配置。', img: PHOTO_ASSETS[sc.imgKey] || PHOTO_ASSETS.sofa_hero || ''
     });
   }
   cart[cid] = (cart[cid] || 0) + 1;
@@ -1551,10 +1707,10 @@ function addCustomSofaToPlan() {
 function setCamera(preset, btn) {
   document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
-  if (preset === 'front')  { sofaState.targetYaw = 0.0;   sofaState.targetPitch = 0.28; sofaState.targetZoom = 1.0; }
-  if (preset === 'angle')  { sofaState.targetYaw = -0.58; sofaState.targetPitch = 0.36; sofaState.targetZoom = 1.04; }
-  if (preset === 'chaise') { sofaState.targetYaw = 0.72;  sofaState.targetPitch = 0.26; sofaState.targetZoom = 1.18; }
-  if (preset === 'top')    { sofaState.targetYaw = 0.02;  sofaState.targetPitch = 1.12; sofaState.targetZoom = 0.92; }
+  if (preset === 'front')  { sofaState.targetYaw = 0.0;   sofaState.targetPitch = sofaState.scene==='wardrobe'?0.16:0.28; sofaState.targetZoom = 1.0; }
+  if (preset === 'angle')  { sofaState.targetYaw = -0.52; sofaState.targetPitch = 0.34; sofaState.targetZoom = 1.04; }
+  if (preset === 'chaise') { sofaState.targetYaw = 0.62;  sofaState.targetPitch = 0.24; sofaState.targetZoom = 1.18; }
+  if (preset === 'top')    { sofaState.targetYaw = 0.02;  sofaState.targetPitch = 1.08; sofaState.targetZoom = 0.90; }
   document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%'; wake3D();
 }
 function adjustZoom(d) {
@@ -1562,20 +1718,29 @@ function adjustZoom(d) {
   document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%'; wake3D();
 }
 function setSofaOpt(key, val, btn) {
-  sofaState[key] = val; wake3D();
+  sofaState[key] = val;
   if (btn) {
     btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
     btn.classList.add('active');
   }
   if (key === 'form') {
-    const m = FORM_META[val];
-    document.getElementById('hudFormLabel').textContent = m.label;
-    document.getElementById('dimSpecLabel').textContent = m.dim;
-    document.getElementById('cabinPriceTag').textContent = m.price;
+    const sc = SCENE_CONFIG[sofaState.scene];
+    const m = sc.forms[val];
+    if (m) {
+      document.getElementById('hudFormLabel').textContent = m.label;
+      document.getElementById('dimSpecLabel').textContent = m.dim;
+      document.getElementById('cabinPriceTag').textContent = m.price;
+    }
+    if (sofaState.scene === 'dining') {
+      sofaState.chairCount = (val === 'd13') ? '4' : '6';
+      renderStudioControls();
+    }
   }
   if (key === 'fabric') {
     document.getElementById('fabricNameLabel').textContent = FABRICS[val].name;
   }
+  lastMeshKey = '';
+  wake3D();
 }
 function onSunSlide(val) {
   const h = parseFloat(val);
@@ -1583,7 +1748,8 @@ function onSunSlide(val) {
   const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
   const str = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
   document.getElementById('sunTimeReadout').textContent = str;
-  const mood = h < 10 ? '清晨日光' : h < 15.5 ? '午后自然光' : h < 18 ? '黄金夕阳' : '晚间落地灯已亮';
+  const nightTxt = { sofa:'落地灯已亮', bed:'床头灯已亮', wardrobe:'柜内灯带已亮', dining:'餐厅吊灯已亮' }[sofaState.scene] || '晚间灯已亮';
+  const mood = h < 10 ? '清晨日光' : h < 15.5 ? '午后自然光' : h < 18 ? '黄金夕阳' : nightTxt;
   document.getElementById('hudSunLabel').textContent = `${str} · ${mood}`;
 }
 
@@ -1600,12 +1766,12 @@ function onSunSlide(val) {
     const dx = e.clientX - lx, dy = e.clientY - ly;
     lx = e.clientX; ly = e.clientY;
     sofaState.targetYaw -= dx * 0.0095; wake3D();
-    sofaState.targetPitch = Math.max(0.12, Math.min(1.22, sofaState.targetPitch + dy * 0.007));
+    sofaState.targetPitch = Math.max(0.10, Math.min(1.20, sofaState.targetPitch + dy * 0.007));
   });
   wrap.addEventListener('pointerup', () => down = false);
 })();
 
-// ==================== HARDWARE-ACCELERATED PER-PIXEL WEBGL 3D SOFA ENGINE ====================
+// ==================== HARDWARE-ACCELERATED PER-PIXEL WEBGL WHOLE-HOUSE 3D ENGINE ====================
 let gl = null, glProg = null, glLoc = {}, glBuffers = null, lastMeshKey = '', gl3dDirty = true, gl3dVisible = true, gl3dRunning = false;
 function wake3D() { gl3dDirty = true; if (!gl3dRunning) { gl3dRunning = true; requestAnimationFrame(render3DLoop); } }
 
@@ -1613,7 +1779,7 @@ const VS_SRC = `
 attribute vec3 aPos;
 attribute vec3 aNorm;
 attribute vec3 aCol;
-attribute vec4 aMat; // x=matId(0=fabric,1=stone,2=brass,3=floor,4=wall,5=rug,6=lampGlow), y=rough, z=metal, w=ao
+attribute vec4 aMat; // x=matId(0=fabric,1=stone,2=brass,3=floor,4=wall,5=rug,6=lampGlow,7=lacquer,8=flutedGlass), y=rough, z=metal, w=ao
 uniform mat4 uMVP;
 varying vec3 vPos;
 varying vec3 vNorm;
@@ -1640,14 +1806,14 @@ uniform vec3 uSunColor;
 uniform float uSunPower;
 uniform float uIsNight;
 uniform vec3 uLampPos;
-uniform int uFloorType; // 0=oak herringbone, 1=satin tile, 2=microcement
-uniform int uWallType;  // 0=white, 1=cream, 2=oak slats
-uniform int uRugType;   // 0=ivory, 1=geo, 2=sisal
-uniform vec3 uSofaBounds; // halfW, morphL, morphI
+uniform vec3 uLampPos2;
+uniform int uFloorType;
+uniform int uWallType;
+uniform int uRugType;
+uniform int uSceneType; // 0=sofa, 1=bed, 2=wardrobe, 3=dining
+uniform vec3 uSofaBounds;
 
-float hash2(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
+float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p);
   vec2 u = f * f * (3.0 - 2.0 * f);
@@ -1660,6 +1826,42 @@ float fbm(vec2 p) {
   return v;
 }
 
+float sceneFloorShadow(vec2 sp) {
+  float hw = uSofaBounds.x;
+  if (uSceneType == 0) {
+    vec2 dMain = max(abs(sp - vec2(0.0, -0.36)) - vec2(hw * 0.96, 0.46), 0.0);
+    float shMain = smoothstep(0.0, 0.54, length(dMain));
+    float shChaise = 1.0;
+    if (uSofaBounds.y > 0.05) {
+      vec2 dCh = max(abs(sp - vec2(hw - 0.50, 0.52 * uSofaBounds.y)) - vec2(0.42, 0.46 * uSofaBounds.y), 0.0);
+      shChaise = smoothstep(0.0, 0.44, length(dCh));
+    }
+    float shIsl = 1.0;
+    if (uSofaBounds.z > 0.05) {
+      vec2 dIs = max(abs(sp - vec2(-hw + 0.48, 0.56 * uSofaBounds.z)) - vec2(0.40, 0.36 * uSofaBounds.z), 0.0);
+      shIsl = smoothstep(0.0, 0.42, length(dIs));
+    }
+    float dTbl = length((sp - vec2(-0.20, 1.08)) * vec2(1.0, 1.15)) - 0.36;
+    float shTbl = smoothstep(0.0, 0.36, max(dTbl, 0.0));
+    return min(min(shMain, shChaise), min(shIsl, shTbl));
+  } else if (uSceneType == 1) {
+    // Bed + left/right nightstands
+    vec2 dBed = max(abs(sp - vec2(0.0, 0.08)) - vec2(hw * 0.96, 1.02), 0.0);
+    float shBed = smoothstep(0.0, 0.48, length(dBed));
+    vec2 dN1 = max(abs(sp - vec2(-hw - 0.36, -0.68)) - vec2(0.24, 0.20), 0.0);
+    vec2 dN2 = max(abs(sp - vec2( hw + 0.36, -0.68)) - vec2(0.24, 0.20), 0.0);
+    return min(shBed, min(smoothstep(0.0, 0.32, length(dN1)), smoothstep(0.0, 0.32, length(dN2))));
+  } else if (uSceneType == 2) {
+    // Floor-to-ceiling Wardrobe footprint
+    vec2 dW = max(abs(sp - vec2(0.0, -0.82)) - vec2(hw * 1.0, 0.36), 0.0);
+    return smoothstep(0.0, 0.52, length(dW));
+  } else {
+    // Dining table + chairs
+    vec2 dT = max(abs(sp - vec2(0.0, 0.0)) - vec2(hw * 0.94, 0.56), 0.0);
+    return smoothstep(0.0, 0.58, length(dT));
+  }
+}
+
 void main() {
   int matId = int(vMat.x + 0.5);
   vec3 N = normalize(vNorm);
@@ -1669,96 +1871,71 @@ void main() {
   float metal = vMat.z;
   float ao = vMat.w;
 
-  // Emissive warm lamp diffuser
   if (matId == 6) {
-    vec3 glow = mix(vec3(0.92, 0.90, 0.86), vec3(1.0, 0.93, 0.74), uIsNight);
+    vec3 glow = mix(vec3(0.95, 0.93, 0.88), vec3(1.0, 0.91, 0.68), max(uIsNight, 0.28));
     gl_FragColor = vec4(glow, 1.0);
     return;
   }
 
-  // Procedural per-pixel material micro-textures
   if (matId == 0) {
-    // Plush bouclé / tech-fabric micro-weave & subtle normal perturbation
     vec2 uv = (vPos.xz + vPos.xy * 0.7) * 26.0;
     float w1 = sin(uv.x * 3.14) * sin(uv.y * 3.14);
     float g = noise2(uv * 1.4) - 0.5;
     base *= (1.0 + g * 0.055 + w1 * 0.018);
     N = normalize(N + vec3(g * 0.08, w1 * 0.04, g * 0.08));
   } else if (matId == 1) {
-    // Italian Carrara sintered stone / travertine subtle veins
     float vein = sin(vPos.x * 9.0 + vPos.z * 6.5 + fbm(vPos.xz * 4.5) * 5.2);
     vein = smoothstep(0.75, 0.99, abs(vein));
     base = mix(base, base * 0.84, vein * 0.35);
     base *= (0.98 + 0.04 * fbm(vPos.xz * 12.0));
+  } else if (matId == 7) {
+    // Skin-feel ultra-matte cabinet lacquer / wood grain
+    float fine = fbm(vec2(vPos.x * 6.0, vPos.y * 12.0));
+    base *= (0.975 + 0.045 * fine);
+  } else if (matId == 8) {
+    // Fluted bronze architectural glass
+    float flute = sin(vPos.x * 85.0);
+    N = normalize(N + vec3(flute * 0.28, 0.0, 0.0));
+    float innerGlow = 0.22 + 0.55 * max(uIsNight, 0.25);
+    base = mix(vec3(0.32, 0.26, 0.21), vec3(0.72, 0.58, 0.42), innerGlow * (0.6 + 0.4 * sin(vPos.y * 4.0)));
+    rough = 0.14;
+    metal = 0.45;
   } else if (matId == 3) {
-    // Floor procedural shaders
     if (uFloorType == 0) {
-      // Authentic perspective Herringbone Oak Planks
       vec2 p = vPos.xz * 2.3;
-      float row = floor(p.x + p.y);
       vec2 hp = vec2(p.x + p.y, p.x - p.y);
-      float plank = fract(hp.y * 0.5);
       float seam = smoothstep(0.0, 0.035, fract(hp.x)) * smoothstep(0.0, 0.035, fract(hp.y));
       float grain = fbm(vec2(hp.x * 1.8, hp.y * 14.0));
       float tone = 0.88 + 0.16 * hash2(floor(hp));
       base = vec3(0.84, 0.74, 0.61) * tone * (0.94 + 0.12 * grain) * mix(0.82, 1.0, seam);
       rough = 0.42;
     } else if (uFloorType == 1) {
-      // Large-format gray satin architectural porcelain tile
       vec2 g = fract(vPos.xz * 1.05);
       float seam = smoothstep(0.0, 0.018, g.x) * smoothstep(0.0, 0.018, g.y);
       float cloud = fbm(vPos.xz * 2.2);
       base = vec3(0.86, 0.86, 0.84) * (0.95 + 0.08 * cloud) * mix(0.84, 1.0, seam);
       rough = 0.25;
     } else {
-      // Warm gray microcement
       float mc = fbm(vPos.xz * 3.0);
       base = vec3(0.82, 0.80, 0.77) * (0.92 + 0.14 * mc);
       rough = 0.55;
     }
-    // Soft multi-source contact & directional ground AO shadows under sofa, chaise, island & coffee table
-    vec2 shOff = mix(-uSunDir.xz * 0.34, vec2(0.10, -0.08), uIsNight);
-    vec2 sp = vPos.xz - shOff;
-    float hw = uSofaBounds.x;
-    // Main sofa shadow
-    vec2 dMain = max(abs(sp - vec2(0.0, -0.36)) - vec2(hw * 0.96, 0.46), 0.0);
-    float shMain = smoothstep(0.0, 0.58, length(dMain));
-    // Chaise shadow
-    float shChaise = 1.0;
-    if (uSofaBounds.y > 0.05) {
-      vec2 dCh = max(abs(sp - vec2(hw - 0.50, 0.52 * uSofaBounds.y)) - vec2(0.42, 0.46 * uSofaBounds.y), 0.0);
-      shChaise = smoothstep(0.0, 0.46, length(dCh));
-    }
-    // Island pouf shadow
-    float shIsl = 1.0;
-    if (uSofaBounds.z > 0.05) {
-      vec2 dIs = max(abs(sp - vec2(-hw + 0.48, 0.56 * uSofaBounds.z)) - vec2(0.40, 0.36 * uSofaBounds.z), 0.0);
-      shIsl = smoothstep(0.0, 0.44, length(dIs));
-    }
-    // Coffee table shadow
-    float dTbl = length((sp - vec2(-0.20, 1.08)) * vec2(1.0, 1.15)) - 0.36;
-    float shTbl = smoothstep(0.0, 0.40, max(dTbl, 0.0));
-
-    float floorSh = min(min(shMain, shChaise), min(shIsl, shTbl));
-    ao *= mix(0.46, 1.0, floorSh);
+    vec2 shOff = mix(-uSunDir.xz * 0.30, vec2(0.08, -0.06), uIsNight);
+    ao *= mix(0.48, 1.0, sceneFloorShadow(vPos.xz - shOff));
   } else if (matId == 4) {
-    // Gallery Wall Shaders
     if (uWallType == 0) {
       base = vec3(0.97, 0.965, 0.955) * (0.98 + 0.03 * fbm(vPos.xy * 3.0));
     } else if (uWallType == 1) {
       base = vec3(0.95, 0.915, 0.86) * (0.97 + 0.04 * fbm(vPos.xy * 3.5));
     } else {
-      // Sculpted vertical light-oak architectural wall slats
       float slat = fract(vPos.x * 9.5);
       float groove = smoothstep(0.0, 0.14, slat) * smoothstep(1.0, 0.86, slat);
       float wgrain = fbm(vec2(vPos.x * 18.0, vPos.y * 3.5));
       base = mix(vec3(0.46, 0.36, 0.25), vec3(0.84, 0.73, 0.59) * (0.94 + 0.12 * wgrain), groove);
       N = normalize(N + vec3((slat - 0.5) * 0.45, 0.0, 0.0));
     }
-    // Subtle corner wall-floor bounce AO
     ao *= smoothstep(0.0, 0.42, vPos.y) * 0.25 + 0.75;
   } else if (matId == 5) {
-    // Designer Rug Shaders
     float weave = noise2(vPos.xz * 65.0) - 0.5;
     if (uRugType == 0) {
       base = vec3(0.95, 0.935, 0.90) * (1.0 + weave * 0.06);
@@ -1770,34 +1947,15 @@ void main() {
       float braid = sin(vPos.x * 90.0) * 0.03 + sin(vPos.z * 32.0) * 0.03;
       base = vec3(0.85, 0.78, 0.66) * (1.0 + braid + weave * 0.05);
     }
-    // Apply exact same soft furniture contact shadows onto the rug!
-    vec2 shOff = mix(-uSunDir.xz * 0.34, vec2(0.10, -0.08), uIsNight);
-    vec2 sp = vPos.xz - shOff;
-    float hw = uSofaBounds.x;
-    vec2 dMain = max(abs(sp - vec2(0.0, -0.36)) - vec2(hw * 0.96, 0.46), 0.0);
-    float shMain = smoothstep(0.0, 0.50, length(dMain));
-    float shChaise = 1.0;
-    if (uSofaBounds.y > 0.05) {
-      vec2 dCh = max(abs(sp - vec2(hw - 0.50, 0.52 * uSofaBounds.y)) - vec2(0.42, 0.46 * uSofaBounds.y), 0.0);
-      shChaise = smoothstep(0.0, 0.40, length(dCh));
-    }
-    float shIsl = 1.0;
-    if (uSofaBounds.z > 0.05) {
-      vec2 dIs = max(abs(sp - vec2(-hw + 0.48, 0.56 * uSofaBounds.z)) - vec2(0.40, 0.36 * uSofaBounds.z), 0.0);
-      shIsl = smoothstep(0.0, 0.38, length(dIs));
-    }
-    float dTbl = length((sp - vec2(-0.20, 1.08)) * vec2(1.0, 1.15)) - 0.36;
-    float shTbl = smoothstep(0.0, 0.34, max(dTbl, 0.0));
-    ao *= mix(0.48, 1.0, min(min(shMain, shChaise), min(shIsl, shTbl)));
+    vec2 shOff = mix(-uSunDir.xz * 0.30, vec2(0.08, -0.06), uIsNight);
+    ao *= mix(0.50, 1.0, sceneFloorShadow(vPos.xz - shOff));
   }
 
-  // ---- LIGHTING MODEL (Hemisphere Sky+Bounce + Key Sun + Velvet Fresnel + 2800K Arc Lamp) ----
   float hemi = 0.5 + 0.5 * N.y;
   vec3 skyCol = mix(vec3(0.86, 0.89, 0.94), vec3(0.28, 0.22, 0.17), uIsNight);
   vec3 gndCol = mix(vec3(0.76, 0.68, 0.58), vec3(0.32, 0.23, 0.15), uIsNight);
-  vec3 ambient = mix(gndCol, skyCol, hemi) * mix(0.56, 0.38, uIsNight);
+  vec3 ambient = mix(gndCol, skyCol, hemi) * mix(0.58, 0.40, uIsNight);
 
-  // Key Directional Sunlight
   vec3 L = normalize(uSunDir);
   float ndl = max(dot(N, L), 0.0);
   vec3 H = normalize(L + V);
@@ -1807,32 +1965,33 @@ void main() {
 
   vec3 col = base * (ambient + uSunColor * ndl * uSunPower) + specCol * uSunColor * spec * uSunPower;
 
-  // Plush Velvet / Bouclé Fresnel Rim Sheen (makes rounded cushions look ultra-soft!)
   if (matId == 0) {
     float ndv = max(dot(N, V), 0.0);
-    float rim = pow(1.0 - ndv, 2.6) * (0.28 - 0.14 * uIsNight);
-    col += mix(base * 1.25, vec3(1.0, 0.98, 0.95), 0.45) * rim;
+    float rim = pow(1.0 - ndv, 2.6) * (0.26 - 0.12 * uIsNight);
+    col += mix(base * 1.24, vec3(1.0, 0.98, 0.95), 0.45) * rim;
   }
 
-  // Real 2800K Warm Point-Light from Sculptural Arc Floor Lamp (>= 18:00)
   if (uIsNight > 0.01) {
+    vec3 warmCol = vec3(1.0, 0.77, 0.48);
+    // Primary Warm Lamp
     vec3 lvec = uLampPos - vPos;
     float dist = length(lvec);
     vec3 lpDir = lvec / max(dist, 0.001);
     float lndl = max(dot(N, lpDir), 0.0) * 0.78 + 0.22;
-    // Downward directional spotlight cone falloff from saucer shade
-    float spotCos = max(dot(-lpDir, vec3(0.12, -0.96, 0.18)), 0.0);
-    float spot = smoothstep(0.18, 0.88, spotCos);
-    float atten = (2.8 * (0.45 + 0.85 * spot)) / (1.0 + 0.32 * dist * dist);
-    vec3 warmCol = vec3(1.0, 0.76, 0.46);
+    float atten = 2.35 / (1.0 + 0.36 * dist * dist);
     vec3 H2 = normalize(lpDir + V);
     float sp2 = pow(max(dot(N, H2), 0.0), specPow) * mix(0.55, 0.10, rough);
     col += (base * lndl + specCol * sp2) * warmCol * atten * uIsNight;
+    // Secondary Warm Lamp (e.g. twin bedside lamp / dining pendant fill)
+    vec3 lvec2 = uLampPos2 - vPos;
+    float dist2 = length(lvec2);
+    vec3 lpDir2 = lvec2 / max(dist2, 0.001);
+    float lndl2 = max(dot(N, lpDir2), 0.0) * 0.75 + 0.25;
+    float atten2 = 1.65 / (1.0 + 0.42 * dist2 * dist2);
+    col += (base * lndl2) * warmCol * atten2 * uIsNight;
   }
 
   col *= ao;
-
-  // Soft Filmic ACES-like tone mapping + gamma polish
   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }`;
@@ -1841,9 +2000,7 @@ function compileShader(gl, type, src) {
   const s = gl.createShader(type);
   gl.shaderSource(s, src);
   gl.compileShader(s);
-  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-    console.error('Shader error:', gl.getShaderInfoLog(s));
-  }
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error('Shader error:', gl.getShaderInfoLog(s));
   return s;
 }
 
@@ -1861,26 +2018,17 @@ function initWebGL3D() {
   gl.useProgram(glProg);
 
   ['aPos','aNorm','aCol','aMat'].forEach(n => glLoc[n] = gl.getAttribLocation(glProg, n));
-  ['uMVP','uCamPos','uSunDir','uSunColor','uSunPower','uIsNight','uLampPos','uFloorType','uWallType','uRugType','uSofaBounds']
+  ['uMVP','uCamPos','uSunDir','uSunColor','uSunPower','uIsNight','uLampPos','uLampPos2','uFloorType','uWallType','uRugType','uSceneType','uSofaBounds']
     .forEach(n => glLoc[n] = gl.getUniformLocation(glProg, n));
 
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
-  glBuffers = {
-    pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(),
-    mat: gl.createBuffer(), idx: gl.createBuffer(), count: 0
-  };
+  glBuffers = { pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), idx: gl.createBuffer(), count: 0 };
 }
 
-// Matrix Math (Perspective + LookAt)
 function mat4Persp(fovy, aspect, near, far) {
   const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
-  return new Float32Array([
-    f / aspect, 0, 0, 0,
-    0, f, 0, 0,
-    0, 0, (far + near) * nf, -1,
-    0, 0, (2 * far * near) * nf, 0
-  ]);
+  return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,(2*far*near)*nf,0]);
 }
 function mat4LookAt(eye, ctr, up) {
   let zx = eye[0]-ctr[0], zy = eye[1]-ctr[1], zz = eye[2]-ctr[2];
@@ -1889,9 +2037,7 @@ function mat4LookAt(eye, ctr, up) {
   let xl = Math.hypot(xx, xy, xz) || 1; xx/=xl; xy/=xl; xz/=xl;
   let yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
   return new Float32Array([
-    xx, yx, zx, 0,
-    xy, yy, zy, 0,
-    xz, yz, zz, 0,
+    xx,yx,zx,0, xy,yy,zy,0, xz,yz,zz,0,
     -(xx*eye[0]+xy*eye[1]+xz*eye[2]), -(yx*eye[0]+yy*eye[1]+yz*eye[2]), -(zx*eye[0]+zy*eye[1]+zz*eye[2]), 1
   ]);
 }
@@ -1903,12 +2049,8 @@ function mat4Mul(a, b) {
   return o;
 }
 
-// Mesh Builder Helpers (Superellipsoids, Lathe Surfaces, Curved Tubes, Planes)
 function spow(v, e) { return (v >= 0 ? 1 : -1) * Math.pow(Math.abs(v), e); }
-
-function createMeshCollector() {
-  return { pos: [], norm: [], col: [], mat: [], idx: [], vCount: 0 };
-}
+function createMeshCollector() { return { pos: [], norm: [], col: [], mat: [], idx: [], vCount: 0 }; }
 function pushVert(m, x, y, z, nx, ny, nz, col, matVec) {
   m.pos.push(x, y, z);
   const nl = Math.hypot(nx, ny, nz) || 1;
@@ -1919,7 +2061,7 @@ function pushVert(m, x, y, z, nx, ny, nz, col, matVec) {
 }
 
 function addSuperellipsoidMesh(m, o) {
-  const { cx, cy, cz, rx, ry, rz, e1=0.38, e2=0.38, segU=26, segV=16, rotX=0, rotY=0, pinch=0, col, matVec } = o;
+  const { cx, cy, cz, rx, ry, rz, e1=0.38, e2=0.38, segU=22, segV=12, rotX=0, rotY=0, pinch=0, col, matVec } = o;
   const crX=Math.cos(rotX), srX=Math.sin(rotX), crY=Math.cos(rotY), srY=Math.sin(rotY);
   const baseIdx = m.vCount;
   for (let iv = 0; iv <= segV; iv++) {
@@ -1935,13 +2077,10 @@ function addSuperellipsoidMesh(m, o) {
         const edge = Math.min(1, Math.hypot(lx / rx, ly / ry));
         lz *= (1 + pinch * (1 - edge * edge));
       }
-      // Smooth analytical gradient normal of superellipsoid
       let lnx = (spow(cv, 2 - e1) * spow(cu, 2 - e2)) / (rx + 1e-4);
       let lny = spow(sv, 2 - e1) / (ry + 1e-4);
       let lnz = (spow(cv, 2 - e1) * spow(su, 2 - e2)) / (rz + 1e-4);
-      // Slight gentle AO darkening along underside & back creases
       const localAO = matVec[3] * (0.86 + 0.14 * Math.min(1, Math.max(0, (ly / ry + 1) * 0.55)));
-
       let y1 = ly*crX - lz*srX, z1 = ly*srX + lz*crX;
       let ny1 = lny*crX - lnz*srX, nz1 = lny*srX + lnz*crX;
       let wx = cx + lx*crY + z1*srY, wy = cy + y1, wz = cz - lx*srY + z1*crY;
@@ -1952,17 +2091,33 @@ function addSuperellipsoidMesh(m, o) {
   const stride = segU + 1;
   for (let iv = 0; iv < segV; iv++) {
     for (let iu = 0; iu < segU; iu++) {
-      const a = baseIdx + iv*stride + iu;
-      const b = a + 1;
-      const c = a + stride + 1;
-      const d = a + stride;
+      const a = baseIdx + iv*stride + iu, b = a + 1, c = a + stride + 1, d = a + stride;
       m.idx.push(a, b, c, a, c, d);
     }
   }
 }
 
+function addBoxMesh(m, cx, cy, cz, sx, sy, sz, col, matVec, rotY=0) {
+  const hx = sx*0.5, hy = sy*0.5, hz = sz*0.5;
+  const cyr = Math.cos(rotY), syr = Math.sin(rotY);
+  const rotP = (x, y, z) => [cx + x*cyr + z*syr, cy + y, cz - x*syr + z*cyr];
+  const rotN = (x, y, z) => [x*cyr + z*syr, y, -x*syr + z*cyr];
+  const faces = [
+    [[[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz]], [0,0,1]],
+    [[[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,hy,-hz],[hx,hy,-hz]], [0,0,-1]],
+    [[[-hx,hy,hz],[hx,hy,hz],[hx,hy,-hz],[-hx,hy,-hz]], [0,1,0]],
+    [[[-hx,-hy,-hz],[hx,-hy,-hz],[hx,-hy,hz],[-hx,-hy,hz]], [0,-1,0]],
+    [[[hx,-hy,hz],[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz]], [1,0,0]],
+    [[[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-hx,hy,-hz]], [-1,0,0]]
+  ];
+  for (const [pts, n] of faces) {
+    const rn = rotN(n[0], n[1], n[2]);
+    addQuadMesh(m, rotP(...pts[0]), rotP(...pts[1]), rotP(...pts[2]), rotP(...pts[3]), rn, col, matVec);
+  }
+}
+
 function addLatheMesh(m, o) {
-  const { cx, cy, cz, profile, seg=28, scaleX=1, scaleZ=1, organic=false, col, matVec } = o;
+  const { cx, cy, cz, profile, seg=24, scaleX=1, scaleZ=1, organic=false, col, matVec } = o;
   const baseIdx = m.vCount;
   for (let ir = 0; ir < profile.length; ir++) {
     const [rad, yOff] = profile[ir];
@@ -1971,13 +2126,8 @@ function addLatheMesh(m, o) {
     for (let is = 0; is <= seg; is++) {
       const ang = (is / seg) * Math.PI * 2;
       const org = organic ? (1 + 0.13 * Math.sin(ang * 2 + 0.7) + 0.07 * Math.cos(ang * 3)) : 1;
-      const wx = cx + Math.cos(ang) * rad * scaleX * org;
-      const wy = cy + yOff;
-      const wz = cz + Math.sin(ang) * rad * scaleZ * org;
-      const nx = Math.cos(ang) * dy;
-      const ny = -dr;
-      const nz = Math.sin(ang) * dy;
-      pushVert(m, wx, wy, wz, nx, ny, nz, col, matVec);
+      pushVert(m, cx + Math.cos(ang)*rad*scaleX*org, cy + yOff, cz + Math.sin(ang)*rad*scaleZ*org,
+        Math.cos(ang)*dy, -dr, Math.sin(ang)*dy, col, matVec);
     }
   }
   const stride = seg + 1;
@@ -1987,7 +2137,6 @@ function addLatheMesh(m, o) {
       m.idx.push(a, c, b, a, d, c);
     }
   }
-  // Top flat cap with smooth upward normal
   const last = profile[profile.length - 1];
   if (last[0] > 0.002) {
     const topC = pushVert(m, cx, cy + last[1], cz, 0, 1, 0, col, matVec);
@@ -2004,30 +2153,26 @@ function addLatheMesh(m, o) {
 function addTubeMesh(m, pts, radius, seg, col, matVec) {
   const baseIdx = m.vCount;
   for (let i = 0; i < pts.length; i++) {
-    const p = pts[i];
-    const pPrev = pts[Math.max(0, i-1)], pNext = pts[Math.min(pts.length-1, i+1)];
+    const p = pts[i], pPrev = pts[Math.max(0, i-1)], pNext = pts[Math.min(pts.length-1, i+1)];
     let tx = pNext[0]-pPrev[0], ty = pNext[1]-pPrev[1], tz = pNext[2]-pPrev[2];
     const tl = Math.hypot(tx, ty, tz) || 1; tx/=tl; ty/=tl; tz/=tl;
-    // Perpendicular frame
     let ux = 0, uy = 0, uz = 1;
     if (Math.abs(tz) > 0.9) { ux = 1; uz = 0; }
     let bx = ty*uz - tz*uy, by = tz*ux - tx*uz, bz = tx*uy - ty*ux;
     const bl = Math.hypot(bx, by, bz) || 1; bx/=bl; by/=bl; bz/=bl;
     let nx0 = by*tz - bz*ty, ny0 = bz*tx - bx*tz, nz0 = bx*ty - by*tx;
     for (let s = 0; s <= seg; s++) {
-      const a = (s / seg) * Math.PI * 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
+      const a = (s / seg) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
       const nx = nx0*ca + bx*sa, ny = ny0*ca + by*sa, nz = nz0*ca + bz*sa;
       pushVert(m, p[0]+nx*radius, p[1]+ny*radius, p[2]+nz*radius, nx, ny, nz, col, matVec);
     }
   }
   const stride = seg + 1;
-  for (let i = 0; i < pts.length - 1; i++) {
+  for (let i = 0; i < pts.length - 1; i++)
     for (let s = 0; s < seg; s++) {
       const a = baseIdx + i*stride + s, b = a + 1, c = a + stride + 1, d = a + stride;
       m.idx.push(a, b, c, a, c, d);
     }
-  }
 }
 
 function addQuadMesh(m, p0, p1, p2, p3, n, col, matVec) {
@@ -2041,21 +2186,14 @@ function addQuadMesh(m, p0, p1, p2, p3, n, col, matVec) {
 function rebuildSofaSceneMesh(st) {
   const m = createMeshCollector();
   const fab = FABRICS[st.fabric].base;
-  const pillowCol = [
-    Math.min(255, Math.round(fab[0] * 0.72 + 72)),
-    Math.min(255, Math.round(fab[1] * 0.72 + 70)),
-    Math.min(255, Math.round(fab[2] * 0.72 + 65))
-  ];
-  const accentCol = [
-    Math.round(fab[0] * 0.55 + 88),
-    Math.round(fab[1] * 0.52 + 64),
-    Math.round(fab[2] * 0.48 + 38)
-  ];
-  const brassCol = [208, 166, 108];
-  const stoneCol = [246, 244, 240];
-  const travCol  = [230, 220, 204];
-  const steelCol = [38, 36, 35];
-  const vaseCol  = [234, 224, 210];
+  const pillowCol = [Math.min(255, Math.round(fab[0]*0.72+72)), Math.min(255, Math.round(fab[1]*0.72+70)), Math.min(255, Math.round(fab[2]*0.72+65))];
+  const accentCol = [Math.round(fab[0]*0.55+88), Math.round(fab[1]*0.52+64), Math.round(fab[2]*0.48+38)];
+  const brassCol  = [208, 166, 108];
+  const stoneCol  = [246, 244, 240];
+  const travCol   = [230, 220, 204];
+  const steelCol  = [38, 36, 35];
+  const oakCol    = [205, 174, 136];
+  const vaseCol   = [234, 224, 210];
 
   const mFab   = [0, 0.88, 0.0, 1.0];
   const mStone = [1, 0.24, 0.05, 1.0];
@@ -2066,154 +2204,288 @@ function rebuildSofaSceneMesh(st) {
   const mWall  = [4, 0.90, 0.0, 1.0];
   const mRug   = [5, 0.96, 0.0, 1.0];
   const mGlow  = [6, 0.0,  0.0, 1.0];
+  const mLacq  = [7, 0.62, 0.03, 1.0];
+  const mGlass = [8, 0.14, 0.45, 0.95];
 
-  const totalW = 2.40 + st.morphL * 0.38 + st.morphI * 0.56;
-  const hw = totalW * 0.5;
-  const baseZ = -0.36;
+  // Architectural Room Floor & Back Wall
+  const wallZ = st.scene === 'wardrobe' ? -1.16 : -2.1;
+  addQuadMesh(m, [-6.5, 0, wallZ], [6.5, 0, wallZ], [6.5, 0, 5.5], [-6.5, 0, 5.5], [0, 1, 0], [230,220,205], mFloor);
+  addQuadMesh(m, [-6.5, 0, wallZ], [-6.5, 4.4, wallZ], [6.5, 4.4, wallZ], [6.5, 0, wallZ], [0, 0, 1], [248,246,242], mWall);
 
-  // 1. Floor & Architectural Back Wall + Left Gallery Return Wall
-  addQuadMesh(m, [-6.5, 0, -2.1], [6.5, 0, -2.1], [6.5, 0, 5.5], [-6.5, 0, 5.5], [0, 1, 0], [230,220,205], mFloor);
-  addQuadMesh(m, [-6.5, 0, -2.1], [-6.5, 4.4, -2.1], [6.5, 4.4, -2.1], [6.5, 0, -2.1], [0, 0, 1], [248,246,242], mWall);
-  // Subtle framed gallery canvas on back wall
-  addQuadMesh(m, [-0.95, 1.38, -2.06], [-0.95, 2.38, -2.06], [0.95, 2.38, -2.06], [0.95, 1.38, -2.06], [0, 0, 1], [242,238,231], [1, 0.85, 0, 0.97]);
-  addQuadMesh(m, [-0.99, 1.34, -2.08], [-0.99, 2.42, -2.08], [0.99, 2.42, -2.08], [0.99, 1.34, -2.08], [0, 0, 1], [192,164,126], mBrass);
+  let halfW = 1.4, lamp1 = [-1.0, 1.5, -0.15], lamp2 = [1.0, 1.5, -0.15];
 
-  // 2. Designer Rug (raised 8mm cleanly above floor)
-  const rugW = 2.35 + st.morphI * 0.38;
-  addQuadMesh(m, [-rugW, 0.008, -1.06], [rugW, 0.008, -1.06], [rugW, 0.008, 1.98], [-rugW, 0.008, 1.98], [0, 1, 0], [245,242,236], mRug);
-
-  // 3. Tapered Brushed Champagne Brass Cylindrical Sofa Legs
-  const legProf = [[0.016, 0], [0.020, 0.08], [0.028, 0.16]];
-  for (const lx of [-hw + 0.22, 0, hw - 0.22]) {
-    addLatheMesh(m, { cx: lx, cy: 0, cz: baseZ - 0.32, profile: legProf, seg: 12, col: brassCol, matVec: mBrass });
-    addLatheMesh(m, { cx: lx, cy: 0, cz: baseZ + 0.34, profile: legProf, seg: 12, col: brassCol, matVec: mBrass });
+  if (st.scene === 'sofa') {
+    const totalW = 2.40 + st.morphL * 0.38 + st.morphI * 0.56;
+    const hw = totalW * 0.5, baseZ = -0.36;
+    halfW = hw;
+    // Framed gallery canvas
+    addQuadMesh(m, [-0.95, 1.38, -2.06], [-0.95, 2.38, -2.06], [0.95, 2.38, -2.06], [0.95, 1.38, -2.06], [0,0,1], [242,238,231], [1,0.85,0,0.97]);
+    addQuadMesh(m, [-0.99, 1.34, -2.08], [-0.99, 2.42, -2.08], [0.99, 2.42, -2.08], [0.99, 1.34, -2.08], [0,0,1], [192,164,126], mBrass);
+    // Rug
+    const rugW = 2.35 + st.morphI * 0.38;
+    addQuadMesh(m, [-rugW, 0.008, -1.06], [rugW, 0.008, -1.06], [rugW, 0.008, 1.98], [-rugW, 0.008, 1.98], [0,1,0], [245,242,236], mRug);
+    // Brass legs
+    const legProf = [[0.016,0],[0.020,0.08],[0.028,0.16]];
+    for (const lx of [-hw+0.22, 0, hw-0.22]) {
+      addLatheMesh(m, { cx: lx, cy: 0, cz: baseZ-0.32, profile: legProf, seg: 10, col: brassCol, matVec: mBrass });
+      addLatheMesh(m, { cx: lx, cy: 0, cz: baseZ+0.34, profile: legProf, seg: 10, col: brassCol, matVec: mBrass });
+    }
+    // Plinth & Cushions
+    addSuperellipsoidMesh(m, { cx:0, cy:0.21, cz:baseZ, rx:hw, ry:0.095, rz:0.48, e1:0.34, e2:0.34, segU:24, segV:10, col:fab, matVec:[0,0.90,0,0.93] });
+    const cCount = st.form === 'island' ? 4 : 3, innerW = totalW - 0.48, cW = innerW / cCount;
+    for (let i = 0; i < cCount; i++) {
+      const cx = -innerW/2 + cW*(i+0.5);
+      addSuperellipsoidMesh(m, { cx, cy:0.38, cz:baseZ+0.06, rx:cW*0.495, ry:0.135, rz:0.44, e1:0.44, e2:0.40, segU:22, segV:12, col:fab, matVec:mFab });
+      addSuperellipsoidMesh(m, { cx, cy:0.71, cz:baseZ-0.32, rx:cW*0.49, ry:0.25, rz:0.165, e1:0.52, e2:0.42, rotX:-0.17, segU:22, segV:12, col:fab, matVec:mFab });
+      addSuperellipsoidMesh(m, { cx:cx+(i%2===0?-0.05:0.05), cy:0.63, cz:baseZ-0.13, rx:cW*0.30, ry:0.165, rz:0.08, e1:0.68, e2:0.58, rotX:-0.25, rotY:i%2===0?0.15:-0.15, pinch:0.36, segU:18, segV:10, col:(i===1?accentCol:pillowCol), matVec:[0,0.86,0,1.02] });
+    }
+    addSuperellipsoidMesh(m, { cx:-hw+0.17, cy:0.46, cz:baseZ+0.02, rx:0.185, ry:0.275, rz:0.49, e1:0.56, e2:0.46, segU:22, segV:12, col:fab, matVec:mFab });
+    addSuperellipsoidMesh(m, { cx: hw-0.17, cy:0.46, cz:baseZ+0.02, rx:0.185, ry:0.275, rz:0.49, e1:0.56, e2:0.46, segU:22, segV:12, col:fab, matVec:mFab });
+    if (st.morphL > 0.04) {
+      const chLen = 0.88*st.morphL, chX = hw-0.49, chZ = baseZ+0.42+chLen*0.48;
+      addLatheMesh(m, { cx:chX+0.26, cy:0, cz:chZ+chLen*0.30, profile:legProf, seg:10, col:brassCol, matVec:mBrass });
+      addLatheMesh(m, { cx:chX-0.26, cy:0, cz:chZ+chLen*0.30, profile:legProf, seg:10, col:brassCol, matVec:mBrass });
+      addSuperellipsoidMesh(m, { cx:chX, cy:0.21, cz:chZ, rx:0.47, ry:0.095, rz:chLen*0.52, e1:0.36, e2:0.36, segU:20, segV:10, col:fab, matVec:[0,0.90,0,0.93] });
+      addSuperellipsoidMesh(m, { cx:chX, cy:0.38, cz:chZ, rx:0.46, ry:0.135, rz:chLen*0.50, e1:0.45, e2:0.42, segU:20, segV:12, col:fab, matVec:mFab });
+    }
+    if (st.morphI > 0.04) {
+      const isX = -hw+0.48, isZ = baseZ+0.56+0.42*st.morphI;
+      addSuperellipsoidMesh(m, { cx:isX, cy:0.30, cz:isZ, rx:0.44*st.morphI, ry:0.185, rz:0.38*st.morphI, e1:0.52, e2:0.46, segU:20, segV:12, col:fab, matVec:mFab });
+    }
+    const tblX = -0.20, tblZ = 1.08;
+    if (st.table === 'round') {
+      addLatheMesh(m, { cx:tblX, cy:0, cz:tblZ, seg:24, col:steelCol, matVec:mSteel, profile:[[0.23,0],[0.22,0.024],[0.105,0.15],[0.125,0.29],[0.22,0.31]] });
+      addLatheMesh(m, { cx:tblX, cy:0.31, cz:tblZ, seg:34, col:stoneCol, matVec:mStone, profile:[[0.46,0],[0.485,0.014],[0.485,0.042],[0.47,0.056]] });
+    } else {
+      addLatheMesh(m, { cx:tblX-0.22, cy:0, cz:tblZ-0.02, seg:20, col:travCol, matVec:mTrav, profile:[[0.145,0],[0.145,0.31]] });
+      addLatheMesh(m, { cx:tblX+0.24, cy:0, cz:tblZ+0.04, seg:20, col:travCol, matVec:mTrav, profile:[[0.125,0],[0.125,0.31]] });
+      addLatheMesh(m, { cx:tblX+0.02, cy:0.31, cz:tblZ+0.01, seg:34, scaleX:1.24, scaleZ:0.78, organic:true, col:travCol, matVec:mTrav, profile:[[0.44,0],[0.465,0.018],[0.465,0.052],[0.445,0.066]] });
+    }
+    addLatheMesh(m, { cx:tblX+0.08, cy:0.365, cz:tblZ-0.04, seg:20, col:vaseCol, matVec:mTrav, profile:[[0.058,0],[0.086,0.055],[0.066,0.105],[0.082,0.165],[0.055,0.215],[0.042,0.265],[0.048,0.295]] });
+    addSuperellipsoidMesh(m, { cx:tblX-0.14, cy:0.376, cz:tblZ+0.10, rx:0.145, ry:0.015, rz:0.105, e1:0.18, e2:0.18, rotY:0.22, segU:12, segV:6, col:[44,42,40], matVec:[1,0.55,0.05,0.98] });
+    addSuperellipsoidMesh(m, { cx:tblX-0.13, cy:0.402, cz:tblZ+0.09, rx:0.125, ry:0.013, rz:0.092, e1:0.18, e2:0.18, rotY:0.12, segU:12, segV:6, col:[236,228,214], matVec:[1,0.65,0.02,1.0] });
+    const lbx = -hw-0.52, lbz = -0.82, lhx = -hw+0.36, lhy = 1.38, lhz = -0.14;
+    addLatheMesh(m, { cx:lbx, cy:0, cz:lbz, seg:18, col:travCol, matVec:mTrav, profile:[[0.145,0],[0.145,0.22],[0.13,0.24]] });
+    const arcPts = [];
+    for (let i = 0; i <= 20; i++) { const u = i/20; arcPts.push([lbx+(lhx-lbx)*Math.pow(u,0.85), 0.22+Math.sin(u*Math.PI*0.78)*1.36, lbz+(lhz-lbz)*u]); }
+    addTubeMesh(m, arcPts, 0.016, 8, steelCol, mSteel);
+    addLatheMesh(m, { cx:lhx, cy:lhy, cz:lhz, seg:24, col:steelCol, matVec:mSteel, profile:[[0.24,0],[0.22,0.032],[0.12,0.062],[0.02,0.078]] });
+    addLatheMesh(m, { cx:lhx, cy:lhy-0.006, cz:lhz, seg:20, col:[255,242,210], matVec:mGlow, profile:[[0.21,0],[0.18,0.005]] });
+    lamp1 = [lhx, lhy-0.04, lhz]; lamp2 = [lhx+0.4, lhy-0.2, lhz+0.4];
   }
 
-  // 4. Sculpted Rounded Lower Plinth Deck
-  addSuperellipsoidMesh(m, {
-    cx: 0, cy: 0.21, cz: baseZ, rx: hw, ry: 0.095, rz: 0.48,
-    e1: 0.34, e2: 0.34, segU: 30, segV: 12, col: fab, matVec: [0, 0.90, 0, 0.93]
-  });
-
-  // 5. Plump Rounded Seat Cushions + Curved Leaning Backrests + Puffy Throw Pillows
-  const cCount = st.form === 'island' ? 4 : 3;
-  const innerW = totalW - 0.48;
-  const cW = innerW / cCount;
-  for (let i = 0; i < cCount; i++) {
-    const cx = -innerW / 2 + cW * (i + 0.5);
-    // Plush rounded seat cushion
-    addSuperellipsoidMesh(m, {
-      cx, cy: 0.38, cz: baseZ + 0.06,
-      rx: cW * 0.495, ry: 0.135, rz: 0.44,
-      e1: 0.44, e2: 0.40, segU: 26, segV: 14, col: fab, matVec: mFab
-    });
-    // Ergonomic sculpted curved backrest cushion
-    addSuperellipsoidMesh(m, {
-      cx, cy: 0.71, cz: baseZ - 0.32,
-      rx: cW * 0.49, ry: 0.25, rz: 0.165,
-      e1: 0.52, e2: 0.42, rotX: -0.17, segU: 26, segV: 14, col: fab, matVec: mFab
-    });
-    // Puffy tilted throw pillow with gentle center puff
-    addSuperellipsoidMesh(m, {
-      cx: cx + (i % 2 === 0 ? -0.05 : 0.05), cy: 0.63, cz: baseZ - 0.13,
-      rx: cW * 0.30, ry: 0.165, rz: 0.08,
-      e1: 0.68, e2: 0.58, rotX: -0.25, rotY: i % 2 === 0 ? 0.15 : -0.15, pinch: 0.36,
-      segU: 22, segV: 12, col: (i === 1 ? accentCol : pillowCol), matVec: [0, 0.86, 0, 1.02]
-    });
+  else if (st.scene === 'bed') {
+    // MASTER BEDROOM: Soft Cloud Bed + Twin Nightstands + Mushroom Bedside Lamps + End Bench!
+    const bedW = st.form === 'b15' ? 1.62 : (st.form === 'b20' ? 2.10 : 1.90);
+    const hw = bedW * 0.5, bedLen = 2.10, headZ = -0.94;
+    halfW = hw;
+    // Bedroom Rug
+    addQuadMesh(m, [-hw-0.95, 0.008, -0.75], [hw+0.95, 0.008, -0.75], [hw+0.95, 0.008, 1.72], [-hw-0.95, 0.008, 1.72], [0,1,0], [245,242,236], mRug);
+    // Gallery Frame above headboard
+    addQuadMesh(m, [-0.62, 1.48, -2.06], [-0.62, 2.28, -2.06], [0.62, 2.28, -2.06], [0.62, 1.48, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
+    addQuadMesh(m, [-0.65, 1.45, -2.08], [-0.65, 2.31, -2.08], [0.65, 2.31, -2.08], [0.65, 1.45, -2.08], [0,0,1], [192,164,126], mBrass);
+    // Brass short legs
+    const legProf = [[0.018,0],[0.024,0.12]];
+    for (const lx of [-hw+0.16, hw-0.16]) {
+      addLatheMesh(m, { cx:lx, cy:0, cz:headZ+0.18, profile:legProf, seg:10, col:brassCol, matVec:mBrass });
+      addLatheMesh(m, { cx:lx, cy:0, cz:headZ+bedLen-0.16, profile:legProf, seg:10, col:brassCol, matVec:mBrass });
+    }
+    // Rounded Upholstered Bed Frame Surround
+    addSuperellipsoidMesh(m, { cx:0, cy:0.24, cz:headZ+bedLen*0.5, rx:hw+0.06, ry:0.15, rz:bedLen*0.52, e1:0.32, e2:0.32, segU:26, segV:12, col:fab, matVec:[0,0.90,0,0.94] });
+    // Dual Cloud Tufted Headboard Panels (matches luxury Milan soft bed!)
+    const hpW = hw * 0.51;
+    addSuperellipsoidMesh(m, { cx:-hpW, cy:0.74, cz:headZ, rx:hpW*0.98, ry:0.39, rz:0.13, e1:0.46, e2:0.42, rotX:-0.08, segU:22, segV:12, col:fab, matVec:mFab });
+    addSuperellipsoidMesh(m, { cx: hpW, cy:0.74, cz:headZ, rx:hpW*0.98, ry:0.39, rz:0.13, e1:0.46, e2:0.42, rotX:-0.08, segU:22, segV:12, col:fab, matVec:mFab });
+    // 22cm Pocket-Spring White Mattress + Soft Duvet + Accent Draped Blanket
+    addSuperellipsoidMesh(m, { cx:0, cy:0.44, cz:headZ+bedLen*0.51, rx:hw-0.02, ry:0.12, rz:bedLen*0.47, e1:0.28, e2:0.28, segU:24, segV:10, col:[248,246,242], matVec:[0,0.88,0,0.98] });
+    addSuperellipsoidMesh(m, { cx:0, cy:0.50, cz:headZ+bedLen*0.60, rx:hw+0.02, ry:0.095, rz:bedLen*0.36, e1:0.42, e2:0.36, segU:24, segV:10, col:[245,241,234], matVec:mFab });
+    // Folded Accent Blanket across foot of bed
+    addSuperellipsoidMesh(m, { cx:0, cy:0.535, cz:headZ+bedLen*0.79, rx:hw+0.014, ry:0.062, rz:0.27, e1:0.42, e2:0.34, segU:22, segV:10, col:accentCol, matVec:mFab });
+    // 4 Sculpted Sleeping & Accent Pillows
+    for (const sx of [-1, 1]) {
+      addSuperellipsoidMesh(m, { cx:sx*hw*0.42, cy:0.64, cz:headZ+0.26, rx:hw*0.36, ry:0.11, rz:0.17, e1:0.58, e2:0.54, rotX:-0.28, pinch:0.25, segU:18, segV:10, col:[250,248,244], matVec:mFab });
+      addSuperellipsoidMesh(m, { cx:sx*hw*0.34, cy:0.61, cz:headZ+0.44, rx:hw*0.24, ry:0.10, rz:0.11, e1:0.65, e2:0.60, rotX:-0.34, rotY:sx*0.14, pinch:0.32, segU:16, segV:10, col:pillowCol, matVec:mFab });
+    }
+    // Nightstands (Left always, Right on 1.8m/2.0m) + Glowing Mushroom Bedside Lamps!
+    const nsSides = st.form === 'b15' ? [-1] : [-1, 1];
+    const nsFloat = st.nightstand === 'float';
+    for (const s of nsSides) {
+      const nx = s * (hw + 0.39), nz = headZ + 0.24;
+      const bodyCy = nsFloat ? 0.36 : 0.25, bodyRy = nsFloat ? 0.14 : 0.21;
+      // Rounded cabinet body
+      addSuperellipsoidMesh(m, { cx:nx, cy:bodyCy, cz:nz, rx:0.25, ry:bodyRy, rz:0.20, e1:0.26, e2:0.28, segU:20, segV:10, col:[242,237,228], matVec:mLacq });
+      // 12mm Sintered Stone Tabletop on Nightstand
+      addSuperellipsoidMesh(m, { cx:nx, cy:bodyCy+bodyRy+0.012, cz:nz, rx:0.255, ry:0.015, rz:0.205, e1:0.20, e2:0.22, segU:18, segV:6, col:stoneCol, matVec:mStone });
+      // Champagne Brass Drawer Pulls
+      addBoxMesh(m, nx, bodyCy+0.055, nz+0.205, 0.14, 0.014, 0.016, brassCol, mBrass);
+      addBoxMesh(m, nx, bodyCy-0.065, nz+0.205, 0.14, 0.014, 0.016, brassCol, mBrass);
+      if (!nsFloat) {
+        for (const dx of [-0.17, 0.17]) for (const dz of [-0.12, 0.12])
+          addLatheMesh(m, { cx:nx+dx, cy:0, cz:nz+dz, profile:[[0.014,0],[0.018,0.05]], seg:8, col:brassCol, matVec:mBrass });
+      }
+      // Sculpted Ceramic Mushroom Bedside Lamp
+      const lampBaseY = bodyCy + bodyRy + 0.025;
+      addLatheMesh(m, { cx:nx, cy:lampBaseY, cz:nz-0.03, seg:20, col:vaseCol, matVec:mTrav, profile:[[0.065,0],[0.075,0.06],[0.045,0.16],[0.032,0.22]] });
+      addLatheMesh(m, { cx:nx, cy:lampBaseY+0.21, cz:nz-0.03, seg:24, col:[252,245,230], matVec:mGlow, profile:[[0.14,0],[0.135,0.04],[0.095,0.09],[0.02,0.12]] });
+    }
+    // Optional Upholstered End-of-Bed Bench on 2.0m Flagship
+    if (st.form === 'b20') {
+      const bz = headZ + bedLen + 0.34;
+      addSuperellipsoidMesh(m, { cx:0, cy:0.36, cz:bz, rx:0.74, ry:0.085, rz:0.22, e1:0.42, e2:0.38, segU:22, segV:10, col:fab, matVec:mFab });
+      for (const lx of [-0.58, 0.58]) for (const lz of [-0.13, 0.13])
+        addLatheMesh(m, { cx:lx, cy:0, cz:bz+lz, profile:[[0.015,0],[0.020,0.29]], seg:8, col:brassCol, matVec:mBrass });
+    }
+    lamp1 = [-(hw+0.39), 0.78, headZ+0.24];
+    lamp2 = [ (hw+0.39), 0.78, headZ+0.24];
   }
 
-  // 6. Generously Rounded Cloud Armrests (matching our Milanese AI showroom sofa!)
-  addSuperellipsoidMesh(m, {
-    cx: -hw + 0.17, cy: 0.46, cz: baseZ + 0.02,
-    rx: 0.185, ry: 0.275, rz: 0.49, e1: 0.56, e2: 0.46, segU: 26, segV: 14, col: fab, matVec: mFab
-  });
-  addSuperellipsoidMesh(m, {
-    cx:  hw - 0.17, cy: 0.46, cz: baseZ + 0.02,
-    rx: 0.185, ry: 0.275, rz: 0.49, e1: 0.56, e2: 0.46, segU: 26, segV: 14, col: fab, matVec: mFab
-  });
+  else if (st.scene === 'wardrobe') {
+    // FLOOR-TO-CEILING CREAM WARDROBE with Fluted Glass Display & 3D Open-Door Interior Inspection!
+    const wW = st.form === 'w18' ? 1.84 : (st.form === 'w28' ? 2.68 : 2.34);
+    const wH = 2.32, wD = 0.62, hw = wW * 0.5, cz = -0.82;
+    halfW = hw;
+    addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.35], [-hw-0.45, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
+    // Outer Carcass Box (back, top, bottom plinth, left & right side walls)
+    const carCol = [232, 224, 212], intCol = [218, 204, 186];
+    addBoxMesh(m, 0, wH*0.5, cz - wD*0.5 + 0.02, wW, wH, 0.03, intCol, mLacq); // back
+    addBoxMesh(m, 0, wH - 0.025, cz, wW, 0.05, wD, carCol, mLacq);             // top crown
+    addBoxMesh(m, 0, 0.045, cz, wW, 0.09, wD - 0.02, [214,206,195], mLacq);    // recessed toe-kick
+    addBoxMesh(m, -hw + 0.022, wH*0.5, cz, 0.044, wH, wD, carCol, mLacq);      // left wall
+    addBoxMesh(m,  hw - 0.022, wH*0.5, cz, 0.044, wH, wD, carCol, mLacq);      // right wall
+    // Interior vertical dividers (3 bays)
+    const bays = st.form === 'w18' ? 2 : 3;
+    const bayW = (wW - 0.088) / bays;
+    for (let b = 1; b < bays; b++) {
+      const dx = -hw + 0.044 + b * bayW;
+      addBoxMesh(m, dx, wH*0.5, cz - 0.02, 0.028, wH - 0.10, wD - 0.06, intCol, mLacq);
+    }
+    // Interior Layout (Visible through glass bay & when doors open!)
+    // Top quilt shelf across all bays
+    addBoxMesh(m, 0, 1.84, cz - 0.02, wW - 0.10, 0.026, wD - 0.08, intCol, mLacq);
+    // Hanging bay (left bay): Champagne rail + 4 sculpted hanging coats
+    const b0x = -hw + 0.044 + bayW * 0.5;
+    addTubeMesh(m, [[b0x - bayW*0.44, 1.72, cz], [b0x + bayW*0.44, 1.72, cz]], 0.014, 8, brassCol, mBrass);
+    const coatCols = [[235,228,218],[195,182,166],[138,144,132],[184,148,116]];
+    for (let k = 0; k < 4; k++) {
+      const kx = b0x - bayW*0.30 + k*(bayW*0.20);
+      addSuperellipsoidMesh(m, { cx:kx, cy:1.28, cz:cz, rx:0.036, ry:0.38, rz:0.18, e1:0.45, e2:0.45, segU:12, segV:8, col:coatCols[k], matVec:mFab });
+    }
+    // Right bay: Shelving + 3 Soft-Close Drawers + Folded Knits
+    const bLastX = hw - 0.044 - bayW * 0.5;
+    for (const sy of [0.92, 1.24, 1.54]) {
+      addBoxMesh(m, bLastX, sy, cz - 0.02, bayW - 0.04, 0.024, wD - 0.08, intCol, mLacq);
+      // Folded sweater stack on shelf
+      addSuperellipsoidMesh(m, { cx:bLastX - bayW*0.12, cy:sy+0.06, cz:cz+0.02, rx:bayW*0.22, ry:0.045, rz:0.14, e1:0.4, e2:0.4, segU:12, segV:6, col:[242,236,226], matVec:mFab });
+    }
+    for (let dr = 0; dr < 3; dr++) {
+      const dy = 0.22 + dr * 0.22;
+      addBoxMesh(m, bLastX, dy, cz + 0.02, bayW - 0.05, 0.19, wD - 0.12, [238,232,222], mLacq);
+      addBoxMesh(m, bLastX, dy + 0.02, cz + wD*0.44, 0.14, 0.014, 0.018, brassCol, mBrass);
+    }
+    // Middle bay (if 3 bays): Short hanging + lower pants rack
+    if (bays === 3) {
+      addTubeMesh(m, [[-bayW*0.44, 1.72, cz], [bayW*0.44, 1.72, cz]], 0.014, 8, brassCol, mBrass);
+      addBoxMesh(m, 0, 0.94, cz - 0.02, bayW - 0.04, 0.024, wD - 0.08, intCol, mLacq);
+      for (let k = 0; k < 3; k++) {
+        addSuperellipsoidMesh(m, { cx:-bayW*0.24+k*bayW*0.24, cy:1.38, cz:cz, rx:0.036, ry:0.28, rz:0.16, e1:0.45, e2:0.45, segU:12, segV:8, col:coatCols[(k+1)%4], matVec:mFab });
+      }
+      addBoxMesh(m, 0, 0.48, cz, bayW - 0.06, 0.02, wD - 0.10, brassCol, mBrass);
+    }
+    // Vertical Emissive 2800K LED Sensor Strips inside wardrobe!
+    addBoxMesh(m, bLastX - bayW*0.46, 1.18, cz + wD*0.42, 0.016, 1.88, 0.016, [255,238,198], mGlow);
+    addBoxMesh(m, b0x + bayW*0.46, 1.18, cz + wD*0.42, 0.016, 1.88, 0.016, [255,238,198], mGlow);
 
-  // 7. Smooth Morphing L-Chaise Module (Front-Right, +Z toward viewer!)
-  if (st.morphL > 0.04) {
-    const chLen = 0.88 * st.morphL;
-    const chX = hw - 0.49;
-    const chZ = baseZ + 0.42 + chLen * 0.48;
-    addLatheMesh(m, { cx: chX + 0.26, cy: 0, cz: chZ + chLen * 0.30, profile: legProf, seg: 10, col: brassCol, matVec: mBrass });
-    addLatheMesh(m, { cx: chX - 0.26, cy: 0, cz: chZ + chLen * 0.30, profile: legProf, seg: 10, col: brassCol, matVec: mBrass });
-    addSuperellipsoidMesh(m, { cx: chX, cy: 0.21, cz: chZ, rx: 0.47, ry: 0.095, rz: chLen * 0.52, e1: 0.36, e2: 0.36, segU: 24, segV: 10, col: fab, matVec: [0, 0.90, 0, 0.93] });
-    addSuperellipsoidMesh(m, { cx: chX, cy: 0.38, cz: chZ, rx: 0.46, ry: 0.135, rz: chLen * 0.50, e1: 0.45, e2: 0.42, segU: 24, segV: 14, col: fab, matVec: mFab });
+    // Doors (6 or 4 Full-Height Skin-Feel Doors with Champagne Handles, Fluted Glass, or Swung Open 3D!)
+    const doorN = bays * 2, dW = (wW - 0.06) / doorN, doorZ = cz + wD*0.5 + 0.014;
+    const openAng = st.doorMode === 'open' ? 1.12 : 0.0;
+    for (let i = 0; i < doorN; i++) {
+      const isLeftHinge = (i % 2 === 0);
+      const isGlassDoor = (st.doorMode === 'glass' && i >= doorN - 2);
+      const hingeX = -hw + 0.03 + (isLeftHinge ? i * dW : (i + 1) * dW);
+      const ang = isLeftHinge ? -openAng : openAng;
+      const offset = isLeftHinge ? dW*0.50 : -dW*0.50;
+      const dcx = hingeX + offset * Math.cos(ang);
+      const dcz = doorZ - offset * Math.sin(ang);
+      if (isGlassDoor) {
+        addBoxMesh(m, dcx, wH*0.5 + 0.04, dcz, dW - 0.008, wH - 0.10, 0.020, [120,104,88], mGlass, ang);
+        addBoxMesh(m, dcx, wH*0.5 + 0.04, dcz + 0.012, dW - 0.006, 0.022, 0.022, steelCol, mSteel, ang);
+      } else {
+        addBoxMesh(m, dcx, wH*0.5 + 0.04, dcz, dW - 0.007, wH - 0.095, 0.024, fab, mLacq, ang);
+        // Full-height minimalist champagne gold bar pull
+        const pOff = isLeftHinge ? (dW*0.485 + dW*0.36) : -(dW*0.485 + dW*0.36);
+        const px = hingeX + pOff * Math.cos(ang);
+        const pz = (doorZ + 0.018) - pOff * Math.sin(ang);
+        addBoxMesh(m, px, 0.88, pz, 0.018, 0.86, 0.022, brassCol, mBrass, ang);
+      }
+    }
+    // Companion Bedroom Bouclé Pouf Stool in front-left
+    addSuperellipsoidMesh(m, { cx:-hw-0.36, cy:0.22, cz:0.42, rx:0.24, ry:0.20, rz:0.24, e1:0.55, e2:0.55, segU:18, segV:10, col:pillowCol, matVec:mFab });
+    lamp1 = [0.0, 1.75, cz + 0.55];
+    lamp2 = [bLastX, 1.20, cz + 0.45];
   }
 
-  // 8. Smooth Morphing 3.4m Island Sculpted Ottoman Pouf (Front-Left)
-  if (st.morphI > 0.04) {
-    const isX = -hw + 0.48;
-    const isZ = baseZ + 0.56 + 0.42 * st.morphI;
-    addSuperellipsoidMesh(m, { cx: isX, cy: 0.30, cz: isZ, rx: 0.44 * st.morphI, ry: 0.185, rz: 0.38 * st.morphI, e1: 0.52, e2: 0.46, segU: 24, segV: 14, col: fab, matVec: mFab });
+  else {
+    // DINING ROOM: Extendable 12mm Sintered-Stone Dining Table + 4/6 Curved Soft Chairs + Linear Pendant!
+    const tblW = st.form === 'd13' ? 1.48 : (st.form === 'd18' ? 2.02 : 1.76);
+    const tblD = 0.88, hw = tblW * 0.5;
+    halfW = hw;
+    // Subtle Gallery Frame
+    addQuadMesh(m, [-0.88, 1.38, -2.06], [-0.88, 2.30, -2.06], [0.88, 2.30, -2.06], [0.88, 1.38, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
+    addQuadMesh(m, [-0.91, 1.35, -2.08], [-0.91, 2.33, -2.08], [0.91, 2.33, -2.08], [0.91, 1.35, -2.08], [0,0,1], [192,164,126], mBrass);
+    // Dining Rug
+    addQuadMesh(m, [-hw-0.78, 0.008, -1.20], [hw+0.78, 0.008, -1.20], [hw+0.78, 0.008, 1.24], [-hw-0.78, 0.008, 1.24], [0,1,0], [245,242,236], mRug);
+    // 12mm Sintered Stone Tabletop (Carrara White or Warm Matte Travertine)
+    const topCol = st.stoneTop === 'carrara' ? stoneCol : travCol;
+    const topMat = st.stoneTop === 'carrara' ? mStone : mTrav;
+    addSuperellipsoidMesh(m, { cx:0, cy:0.75, cz:0, rx:hw, ry:0.026, rz:tblD*0.5, e1:0.20, e2:0.22, segU:30, segV:8, col:topCol, matVec:topMat });
+    // Recessed extension seam + under-frame rail
+    addBoxMesh(m, 0, 0.71, 0, tblW*0.76, 0.045, tblD*0.56, steelCol, mSteel);
+    // Sculptural Crossed Carbon-Steel Pedestal Base
+    addBoxMesh(m, 0, 0.022, 0, Math.min(1.12, tblW*0.62), 0.042, 0.54, steelCol, mSteel);
+    addTubeMesh(m, [[-0.42, 0.04, -0.22], [0.42, 0.71, 0.22]], 0.042, 10, steelCol, mSteel);
+    addTubeMesh(m, [[ 0.42, 0.04, -0.22], [-0.42, 0.71, 0.22]], 0.042, 10, steelCol, mSteel);
+    addTubeMesh(m, [[-0.42, 0.04,  0.22], [0.42, 0.71, -0.22]], 0.042, 10, steelCol, mSteel);
+    addTubeMesh(m, [[ 0.42, 0.04,  0.22], [-0.42, 0.71, -0.22]], 0.042, 10, steelCol, mSteel);
+    // Centerpiece Ribbed Ceramic Vase + Stone Bowl
+    addLatheMesh(m, { cx:-0.10, cy:0.775, cz:-0.02, seg:20, col:vaseCol, matVec:mTrav, profile:[[0.055,0],[0.082,0.06],[0.062,0.12],[0.075,0.18],[0.044,0.25],[0.050,0.28]] });
+    addLatheMesh(m, { cx: 0.16, cy:0.775, cz: 0.06, seg:20, col:stoneCol, matVec:mStone, profile:[[0.055,0],[0.115,0.045],[0.125,0.07]] });
+
+    // 4 or 6 Curved Upholstered Dining Chairs around Table
+    const nPerSide = st.chairCount === '4' ? 2 : 3;
+    const drawChair = (cx, cz, faceSign) => {
+      // 4 tapered solid-oak legs
+      for (const lx of [-0.17, 0.17]) for (const lz of [-0.17, 0.17]) {
+        addTubeMesh(m, [[cx+lx*1.12, 0, cz+lz*1.12], [cx+lx, 0.43, cz+lz]], 0.017, 8, oakCol, mLacq);
+      }
+      // 6cm thick cushioned seat
+      addSuperellipsoidMesh(m, { cx, cy:0.46, cz, rx:0.22, ry:0.048, rz:0.22, e1:0.36, e2:0.36, segU:16, segV:8, col:fab, matVec:mFab });
+      // Curved wraparound ergonomic backrest
+      addSuperellipsoidMesh(m, { cx, cy:0.68, cz:cz - faceSign*0.19, rx:0.23, ry:0.18, rz:0.055, e1:0.48, e2:0.42, rotX:faceSign*0.14, segU:16, segV:10, col:fab, matVec:mFab });
+    };
+    const span = tblW * 0.72;
+    for (let i = 0; i < nPerSide; i++) {
+      const px = nPerSide === 1 ? 0 : -span*0.5 + (i / (nPerSide - 1)) * span;
+      drawChair(px, -tblD*0.5 - 0.18,  1); // back row facing +Z
+      drawChair(px,  tblD*0.5 + 0.18, -1); // front row facing -Z
+    }
+    // Suspended Architectural Linear Brass Pendant Lamp overhead (glows at 18:00+)
+    addBoxMesh(m, 0, 1.72, 0, Math.min(1.42, tblW*0.76), 0.036, 0.055, brassCol, mBrass);
+    addBoxMesh(m, 0, 1.698, 0, Math.min(1.38, tblW*0.72), 0.014, 0.042, [255,240,202], mGlow);
+    addTubeMesh(m, [[-0.46, 1.74, 0], [-0.46, 2.85, 0]], 0.006, 6, steelCol, mSteel);
+    addTubeMesh(m, [[ 0.46, 1.74, 0], [ 0.46, 2.85, 0]], 0.006, 6, steelCol, mSteel);
+    lamp1 = [-0.45, 1.65, 0.0];
+    lamp2 = [ 0.45, 1.65, 0.0];
   }
 
-  // 9. Sculpted 3D Coffee Table (In Front of Sofa at +Z = +1.08!) + Ribbed Ceramic Vase
-  const tblX = -0.20, tblZ = 1.08;
-  if (st.table === 'round') {
-    addLatheMesh(m, {
-      cx: tblX, cy: 0, cz: tblZ, seg: 28, col: steelCol, matVec: mSteel,
-      profile: [[0.23, 0], [0.22, 0.024], [0.105, 0.15], [0.125, 0.29], [0.22, 0.31]]
-    });
-    addLatheMesh(m, {
-      cx: tblX, cy: 0.31, cz: tblZ, seg: 40, col: stoneCol, matVec: mStone,
-      profile: [[0.46, 0], [0.485, 0.014], [0.485, 0.042], [0.47, 0.056]]
-    });
-  } else {
-    addLatheMesh(m, { cx: tblX - 0.22, cy: 0, cz: tblZ - 0.02, seg: 22, col: travCol, matVec: mTrav, profile: [[0.145, 0], [0.145, 0.31]] });
-    addLatheMesh(m, { cx: tblX + 0.24, cy: 0, cz: tblZ + 0.04, seg: 22, col: travCol, matVec: mTrav, profile: [[0.125, 0], [0.125, 0.31]] });
-    addLatheMesh(m, {
-      cx: tblX + 0.02, cy: 0.31, cz: tblZ + 0.01, seg: 40, scaleX: 1.24, scaleZ: 0.78, organic: true, col: travCol, matVec: mTrav,
-      profile: [[0.44, 0], [0.465, 0.018], [0.465, 0.052], [0.445, 0.066]]
-    });
-  }
-  // Ribbed Sculpted Travertine Ceramic Vase on Coffee Table (matches AI hero centerpiece!)
-  addLatheMesh(m, {
-    cx: tblX + 0.08, cy: 0.365, cz: tblZ - 0.04, seg: 24, col: vaseCol, matVec: mTrav,
-    profile: [[0.058, 0], [0.086, 0.055], [0.066, 0.105], [0.082, 0.165], [0.055, 0.215], [0.042, 0.265], [0.048, 0.295]]
-  });
-
-
-  // Stacked Milanese Architecture Hardcover Books on Coffee Table
-  addSuperellipsoidMesh(m, { cx: tblX - 0.14, cy: 0.376, cz: tblZ + 0.10, rx: 0.145, ry: 0.015, rz: 0.105, e1: 0.18, e2: 0.18, rotY: 0.22, segU: 14, segV: 6, col: [44, 42, 40], matVec: [1, 0.55, 0.05, 0.98] });
-  addSuperellipsoidMesh(m, { cx: tblX - 0.13, cy: 0.402, cz: tblZ + 0.09, rx: 0.125, ry: 0.013, rz: 0.092, e1: 0.18, e2: 0.18, rotY: 0.12, segU: 14, segV: 6, col: [236, 228, 214], matVec: [1, 0.65, 0.02, 1.0] });
-
-  // 10. Sculptural Architectural Arc Floor Lamp (Travertine Base + Parabolic Tube + Saucer Shade + Emissive Diffuser!)
-  const lbx = -hw - 0.52, lbz = -0.82;
-  const lhx = -hw + 0.36, lhy = 1.38, lhz = -0.14;
-  addLatheMesh(m, { cx: lbx, cy: 0, cz: lbz, seg: 20, col: travCol, matVec: mTrav, profile: [[0.145, 0], [0.145, 0.22], [0.13, 0.24]] });
-  const arcPts = [];
-  for (let i = 0; i <= 24; i++) {
-    const u = i / 24;
-    arcPts.push([lbx + (lhx - lbx) * Math.pow(u, 0.85), 0.22 + Math.sin(u * Math.PI * 0.78) * 1.36, lbz + (lhz - lbz) * u]);
-  }
-  addTubeMesh(m, arcPts, 0.016, 10, steelCol, mSteel);
-  // Saucer Lamp Dome + Glowing Underside Diffuser
-  addLatheMesh(m, {
-    cx: lhx, cy: lhy, cz: lhz, seg: 28, col: steelCol, matVec: mSteel,
-    profile: [[0.24, 0.0], [0.22, 0.032], [0.12, 0.062], [0.02, 0.078]]
-  });
-  addLatheMesh(m, {
-    cx: lhx, cy: lhy - 0.006, cz: lhz, seg: 24, col: [255,242,210], matVec: mGlow,
-    profile: [[0.21, 0.0], [0.18, 0.005]]
-  });
-
-  // Upload interleaved buffers to GPU
-  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.pos);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.norm);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.col);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.col), gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.mat);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.mat), gl.DYNAMIC_DRAW);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glBuffers.idx);
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.norm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.col), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.mat); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.mat), gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glBuffers.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(m.idx), gl.DYNAMIC_DRAW);
   glBuffers.count = m.idx.length;
-  glBuffers.lampHead = [lhx, lhy - 0.04, lhz];
-  glBuffers.halfW = hw;
+  glBuffers.lamp1 = lamp1;
+  glBuffers.lamp2 = lamp2;
+  glBuffers.halfW = halfW;
 }
 
 function resize3D() {
@@ -2229,22 +2501,21 @@ function resize3D() {
 function render3DLoop() {
   if (gl && currentTab === 'home' && gl3dVisible) {
     const st = sofaState;
+    const tL = (st.scene==='sofa' && (st.form==='lshape'||st.form==='island')) ? 1 : 0;
+    const tI = (st.scene==='sofa' && st.form==='island') ? 1 : 0;
     const moving = Math.abs(st.targetYaw - st.yaw) > 0.0008 || Math.abs(st.targetPitch - st.pitch) > 0.0008
                 || Math.abs(st.targetZoom - st.zoom) > 0.0008
-                || Math.abs((st.form==='lshape'||st.form==='island'?1:0) - st.morphL) > 0.002
-                || Math.abs((st.form==='island'?1:0) - st.morphI) > 0.002;
+                || Math.abs(tL - st.morphL) > 0.002 || Math.abs(tI - st.morphI) > 0.002;
     if (sofaAutoOrbit) { st.targetYaw += 0.007; }
     if (!moving && !gl3dDirty && !sofaAutoOrbit) { gl3dRunning = false; return; }
     gl3dDirty = false;
     st.yaw += (st.targetYaw - st.yaw) * 0.14;
     st.pitch += (st.targetPitch - st.pitch) * 0.14;
     st.zoom += (st.targetZoom - st.zoom) * 0.14;
-    const tL = st.form === 'lshape' || st.form === 'island' ? 1 : 0;
-    const tI = st.form === 'island' ? 1 : 0;
     st.morphL += (tL - st.morphL) * 0.14;
     st.morphI += (tI - st.morphI) * 0.14;
 
-    const meshKey = `${st.fabric}|${st.table}|${st.form}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
+    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
     if (meshKey !== lastMeshKey) {
       rebuildSofaSceneMesh(st);
       lastMeshKey = meshKey;
@@ -2257,19 +2528,18 @@ function render3DLoop() {
     gl.clearColor(isNight ? 0.08 : 0.96, isNight ? 0.075 : 0.955, isNight ? 0.07 : 0.94, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Orbit Camera (Front of sofa is +Z, so yaw=0 looks straight at the front of the sofa!)
-    const dist = 5.05 / st.zoom;
+    const dist = (st.scene === 'wardrobe' ? 5.35 : (st.scene === 'bed' ? 5.25 : 5.05)) / st.zoom;
+    const ctrY = st.scene === 'wardrobe' ? 1.12 : (st.scene === 'dining' ? 0.56 : 0.44);
+    const ctrZ = st.scene === 'wardrobe' ? -0.45 : (st.scene === 'bed' ? 0.12 : 0.14);
     const eye = [
       Math.sin(st.yaw) * Math.cos(st.pitch) * dist,
-      0.56 + Math.sin(st.pitch) * dist,
-      0.12 + Math.cos(st.yaw) * Math.cos(st.pitch) * dist
+      ctrY + 0.14 + Math.sin(st.pitch) * dist,
+      ctrZ + Math.cos(st.yaw) * Math.cos(st.pitch) * dist
     ];
-    const ctr = [0.0, 0.42, 0.16];
     const proj = mat4Persp(0.62, c.width / Math.max(1, c.height), 0.1, 30.0);
-    const view = mat4LookAt(eye, ctr, [0, 1, 0]);
+    const view = mat4LookAt(eye, [0, ctrY, ctrZ], [0, 1, 0]);
     const mvp = mat4Mul(proj, view);
 
-    // Dynamic Solar Orbit (07:00 – 22:00)
     const sunProg = Math.max(0, Math.min(1, (st.sunHour - 7) / 11));
     const sunAz = -1.15 + sunProg * 2.3;
     const sunEl = 0.48 + Math.sin(sunProg * Math.PI) * 0.56;
@@ -2277,6 +2547,7 @@ function render3DLoop() {
     const isGolden = (st.sunHour < 9.5 || st.sunHour > 16.0) && !isNight;
     const sunColor = isNight ? [0.22, 0.25, 0.34] : (isGolden ? [1.0, 0.84, 0.64] : [1.0, 0.985, 0.955]);
     const sunPower = isNight ? 0.18 : (isGolden ? 0.88 : 0.96);
+    const sceneIdx = { sofa:0, bed:1, wardrobe:2, dining:3 }[st.scene] || 0;
 
     gl.useProgram(glProg);
     gl.uniformMatrix4fv(glLoc.uMVP, false, mvp);
@@ -2285,10 +2556,12 @@ function render3DLoop() {
     gl.uniform3fv(glLoc.uSunColor, sunColor);
     gl.uniform1f(glLoc.uSunPower, sunPower);
     gl.uniform1f(glLoc.uIsNight, isNight);
-    gl.uniform3fv(glLoc.uLampPos, glBuffers.lampHead || [-1.0, 1.58, -0.18]);
+    gl.uniform3fv(glLoc.uLampPos, glBuffers.lamp1 || [-1.0, 1.5, -0.15]);
+    gl.uniform3fv(glLoc.uLampPos2, glBuffers.lamp2 || [1.0, 1.5, -0.15]);
     gl.uniform1i(glLoc.uFloorType, st.floor === 'oak' ? 0 : (st.floor === 'tile' ? 1 : 2));
     gl.uniform1i(glLoc.uWallType, st.wall === 'white' ? 0 : (st.wall === 'cream' ? 1 : 2));
     gl.uniform1i(glLoc.uRugType, st.rug === 'ivory' ? 0 : (st.rug === 'geo' ? 1 : 2));
+    gl.uniform1i(glLoc.uSceneType, sceneIdx);
     gl.uniform3f(glLoc.uSofaBounds, glBuffers.halfW || 1.4, st.morphL, st.morphI);
 
     const bindAttr = (buf, loc, size) => {
@@ -2309,22 +2582,133 @@ function render3DLoop() {
   }
 }
 
-// ==================== ZERO-LAG GPU-COMPOSITED 1:1 X-RAY & 2.2x OPTICAL MACRO ====================
+// ==================== ZERO-LAG GPU-COMPOSITED 4-CATEGORY 1:1 X-RAY & 2.2x OPTICAL MACRO ====================
+const XRAY_CATS = {
+  sofa: {
+    imgKey: 'sofa_cream', macroTag: '2.2× MACRO · 420g/m² 科技布', macroHud: '2.2× 光学微距 · 滑动检验三防猫抓科技布超细纤维织纹',
+    defaultPos: { x: 0.42, y: 0.72 },
+    targets: [{ x:0.21, y:0.67 }, { x:0.63, y:0.61 }, { x:0.37, y:0.74 }, { x:0.50, y:0.81 }],
+    layers: [
+      { num:'LAYER 01', title:'表层 · 三防猫抓科技布', body:'45,000 转耐磨测试，猫爪不易勾丝，咖啡/酱油渍湿布 10 秒擦净。', honest:'店主实话：超细纤维不是真皮，夏天贴皮略闷但比真皮省一半' },
+      { num:'LAYER 02', title:'填充 · 45D 高回弹海绵 + 羽绒混充', body:'22cm 加厚坐包，上层 30% 白鸭绒包裹感，下层 45D 东亚高密度海绵久坐不塌。', honest:'店主实话：坐感偏舒适包裹，喜欢硬木板坐感的不建议选' },
+      { num:'LAYER 03', title:'承托 · 3.8mm 蛇形精钢弹簧 + 绿绷带', body:'高锰碳钢 S 型蛇形簧每座 6 根加密排布，平衡弹簧线防单点塌陷。', honest:'店主实话：展厅样机可直接掀底布查验弹簧与绷带间距' },
+      { num:'LAYER 04', title:'骨架 · 烘干落叶松实木 + 多层板', body:'主受力横梁为 45mm 烘干实木方，侧围曲线用 E0 级多层板定型，结构质保 3 年。', honest:'店主实话：行业"实木框架"都是实木+多层板，绝不谎称全实木' }
+    ],
+    telemetry(u, v) {
+      if (v >= 0.79 && u >= 0.16 && u <= 0.84) return { layer:3, badge:'承重底框 · 45mm 烘干落叶松实木 + 精钢角码' };
+      if (v >= 0.735 && v < 0.79 && u >= 0.22 && u <= 0.77) return { layer:2, badge:'核心承托 · 3.8mm 蛇形精钢弹簧 + 高弹绿绷带' };
+      if (v >= 0.53 && v < 0.735 && u >= 0.23 && u <= 0.76) return { layer:1, badge:'软弹填充 · 45D 高回弹海绵 + 30% 白鸭绒分区' };
+      return { layer:0, badge:'外覆表层 · 45,000 转三防猫抓科技布 + 曲木扶手' };
+    }
+  },
+  bed: {
+    imgKey: 'bed_soft', macroTag: '2.2× MACRO · 亲肤针织面层', macroHud: '2.2× 光学微距 · 检验亲肤透气针织床垫表层与圆润床框工艺',
+    defaultPos: { x: 0.24, y: 0.78 },
+    targets: [{ x:0.14, y:0.62 }, { x:0.22, y:0.74 }, { x:0.26, y:0.81 }, { x:0.32, y:0.91 }],
+    layers: [
+      { num:'LAYER 01', title:'表层 · 抗菌亲肤针织面料 + 防撞软包床头', body:'床垫表层为 380g 透气防螨针织布；靠背人体工学倾角，靠床刷手机不顶腰。', honest:'店主实话：软包床头不可拆洗，浅色脏了需用泡沫清洁剂局部擦' },
+      { num:'LAYER 02', title:'舒适层 · 2cm 天然乳胶 + 高回弹波浪棉', body:'贴合肩颈腰臀曲线释放压力，翻身无闷热感，适合大多数年轻人与中年腰背。', honest:'店主实话：总厚 22cm 不是五星酒店 30cm 超厚款，但常规床单刚好包住' },
+      { num:'LAYER 03', title:'核心 · 独立袋装精钢静音弹簧矩阵', body:'680+ 枚高碳钢弹簧各自套无纺布袋，左右两人翻身起夜互不传导震动。', honest:'店主实话：展厅同款支持直接脱鞋试躺十分钟，不满意不下单' },
+      { num:'LAYER 04', title:'床架 · 加密松木排骨架 + 钢架中撑腿', body:'排骨条净间距 ≤4cm，防止独立弹簧下陷；实木外框配床头柜风格高度统一。', honest:'店主实话：主框橡胶木/松木结合，不是动辄上万的黑胡桃全实木' }
+    ],
+    telemetry(u, v) {
+      if (v >= 0.86 && u <= 0.48) return { layer:3, badge:'床架承重 · 加密实木排骨架 + 加粗中撑静音脚' };
+      if (v >= 0.76 && v < 0.86 && u <= 0.46) return { layer:2, badge:'静音核心 · 独立袋装精钢弹簧矩阵（翻身互不干扰）' };
+      if (v >= 0.67 && v < 0.76 && u <= 0.44) return { layer:1, badge:'释压睡感 · 2cm 天然乳胶 + 高回弹波浪棉' };
+      return { layer:0, badge:'外覆工艺 · 抗菌防螨针织面层 + 床头柜一体配套' };
+    }
+  },
+  wardrobe: {
+    imgKey: 'wardrobe_cream', macroTag: '2.2× MACRO · PET肤感封边', macroHud: '2.2× 光学微距 · 检验奶油肤感防指纹门板与激光封边细节',
+    defaultPos: { x: 0.68, y: 0.50 },
+    targets: [{ x:0.78, y:0.44 }, { x:0.60, y:0.35 }, { x:0.72, y:0.68 }, { x:0.52, y:0.55 }],
+    layers: [
+      { num:'LAYER 01', title:'门板 · PET 抗指纹哑光肤感门板', body:'细腻柔光不反光，手摸不留油印，配 1.2m 极简香槟金通长拉手，一门到顶显层高。', honest:'店主实话：一门到顶超过 2.2m 必须装拉直器，否则两年后门板易微弯' },
+      { num:'LAYER 02', title:'格局 · 双挂衣区 + 叠衣格 + 三层静音抽屉', body:'顶部通仓放冬被，中部长短挂衣省去叠衣烦恼，内嵌 3 只缓冲抽屉收纳贴身衣物。', honest:'店主实话：上门免费量尺后先发内部格局图给你签字确认，满意再下单' },
+      { num:'LAYER 03', title:'五金 · 缓冲阻尼杯状铰链 + 铝合金拉直器', body:'单扇高门配 5 枚加厚液压缓冲铰链，关门轻柔静音不夹手，五金质保 1 年。', honest:'店主实话：标配国产一线缓冲五金，需要进口百隆可按实补差价升级' },
+      { num:'LAYER 04', title:'柜体 · 18mm E0 实木颗粒板 + 9mm 背板', body:'18mm 承重层板不易塌腰，9mm 加厚防潮背板比市面上 5mm 薄背板更稳固。', honest:'店主实话：这个价位都是 E0 级实木颗粒板，谁跟你说三千块全实木是在糊弄' }
+    ],
+    telemetry(u, v) {
+      if (u >= 0.42 && u <= 0.94 && v >= 0.62) return { layer:2, badge:'精密五金 · 三联静音抽屉滑轨 + 液压缓冲阻尼铰链' };
+      if (u >= 0.42 && u <= 0.94 && v >= 0.24 && v < 0.62) return { layer:1, badge:'科学分区 · 香槟金加厚挂衣杆 + 18mm 承重层板' };
+      if (u >= 0.42 && u <= 0.94 && v < 0.24) return { layer:3, badge:'柜体结构 · 18mm E0 颗粒板 + 9mm 加厚防潮背板' };
+      return { layer:0, badge:'门板工艺 · PET 奶油肤感抗指纹面层 + 铝合金拉直器' };
+    }
+  },
+  stone: {
+    imgKey: 'tv_console', macroTag: '2.2× MACRO · 12mm岩板坯体', macroHud: '2.2× 光学微距 · 检验 12mm 亮光/哑光岩板防烫耐磨表面肌理',
+    defaultPos: { x: 0.38, y: 0.54 },
+    targets: [{ x:0.35, y:0.49 }, { x:0.40, y:0.53 }, { x:0.36, y:0.64 }, { x:0.63, y:0.52 }],
+    layers: [
+      { num:'LAYER 01', title:'台面 · 12mm 莫氏 6 级食品级岩板', body:'1280℃ 高温压制，滚烫汤锅直接放不炸裂，菜刀划过不留痕，酱油红酒零渗透。', honest:'店主实话：正经 12mm 岩板不是 20mm 加厚，边角怕重物尖角猛砸，搬动需抬起' },
+      { num:'LAYER 02', title:'防爆 · 底部高强玻纤防爆承托层', body:'台面底面贴合整张防爆网 + 隐形托板分散压力，避免单点受压开裂，安全系数翻倍。', honest:'店主实话：翻到茶几/餐桌底面就能看见防爆衬板与承托架，欢迎来展厅掀开看' },
+      { num:'LAYER 03', title:'支架 · 加厚碳素钢防晃承重底座', body:'静电高温烤漆不掉漆生锈，底部自带防滑调平脚垫，乐山老房微斜地面也能调平。', honest:'店主实话：钢架为 1.5mm 加厚空心碳素钢管，不是实心铁柱（实心搬不动）' },
+      { num:'LAYER 04', title:'边角 · CNC 数控 R30 防撞大圆弧', body:'客厅圆几与子母边几全周打磨顺滑圆角，有小宝宝满屋跑动也不怕磕碰额头。', honest:'店主实话：伸缩餐桌因结构需要为小倒角直角，家里有幼童建议顺手贴硅胶防撞条' }
+    ],
+    telemetry(u, v) {
+      if (v >= 0.57 && u >= 0.20 && u <= 0.72) return { layer:2, badge:'承重支架 · 1.5mm 加厚碳素钢底座 + 防滑调平脚垫' };
+      if (v >= 0.51 && v < 0.57 && u >= 0.14 && u <= 0.62) return { layer:1, badge:'安全衬底 · 高强防爆玻纤网 + 均压承托结构' };
+      if (v >= 0.44 && v < 0.51 && u >= 0.14 && u <= 0.72) return { layer:0, badge:'硬核台面 · 12mm 1280℃ 莫氏6级岩板（防烫抗刮）' };
+      return { layer:3, badge:'防撞倒角 · CNC 顺滑大圆弧边缘（家有幼童更安心）' };
+    }
+  }
+};
+
+let currentXrayCat = 'sofa';
+let xrayCache = {};
 let xImg = new Image();
-let xrayDataUrl = '';
 let loupeMode = 'xray';
 let loupePos = { x: 0.42, y: 0.72 };
 let xrayStageRect = null;
 let lastAutoLayer = -1;
 
-function bakeXrayBitmapOnce() {
-  if (!xImg.complete || !xImg.width || xrayDataUrl) return;
+function renderAnatomyCards() {
+  const meta = XRAY_CATS[currentXrayCat];
+  document.getElementById('anatomyCards').innerHTML = meta.layers.map((l, i) => `
+    <div class="layer-card ${i===0?'active':''}" onclick="focusAnatomy(${i}, this)">
+      <div class="layer-head"><span>${l.title}</span><span class="layer-num">${l.num}</span></div>
+      <div class="layer-body">${l.body}</div>
+      <span class="honest-pill">${l.honest}</span>
+    </div>
+  `).join('');
+  const mt = document.getElementById('xrayMacroTag');
+  if (mt) mt.textContent = meta.macroTag;
+}
+
+function setXrayCategory(cat, btn) {
+  currentXrayCat = cat;
+  lastAutoLayer = -1;
+  document.querySelectorAll('#xrayCatBar .scene-tab').forEach(b => b.classList.toggle('active', b.dataset.xcat === cat));
+  const meta = XRAY_CATS[cat];
+  loupePos = { ...meta.defaultPos };
+  renderAnatomyCards();
+  const src = PHOTO_ASSETS[meta.imgKey] || PHOTO_ASSETS.sofa_cream || '';
+  if (xrayCache[cat]) {
+    xImg.src = src;
+    document.getElementById('xrayBaseImg').src = src;
+    document.getElementById('xrayFullImg').src = xrayCache[cat];
+    syncLoupeSource();
+    updateLoupeTransform();
+  } else {
+    xImg.onload = () => bakeXrayBitmapForCat(cat);
+    xImg.src = src;
+  }
+}
+
+function bakeXrayBitmapForCat(cat) {
+  if (!xImg.complete || !xImg.width) return;
+  if (xrayCache[cat]) {
+    document.getElementById('xrayBaseImg').src = xImg.src;
+    document.getElementById('xrayFullImg').src = xrayCache[cat];
+    syncLoupeSource(); updateLoupeTransform();
+    return;
+  }
   const W = 840, H = 630;
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const ctx = c.getContext('2d');
 
-  // 1. Real fluoroscopy/radiograph image from AI sofa_cream pixels (computed ONCE at 420x315 -> instant ~12ms!)
+  // 1. Real CT Fluoroscopy Base from actual product pixels (~12ms once, then cached!)
   const sw = 420, sh = 315;
   const tmp = document.createElement('canvas');
   tmp.width = sw; tmp.height = sh;
@@ -2352,129 +2736,196 @@ function bakeXrayBitmapOnce() {
   tctx.putImageData(id, 0, 0);
   ctx.drawImage(tmp, 0, 0, W, H);
 
-  // Blueprint millimeter grid
   ctx.strokeStyle = 'rgba(110, 224, 248, 0.07)';
   ctx.lineWidth = 1;
   for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
   for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
   const ux = (u) => u * W, uy = (v) => v * H;
-
-  // Backrest Down Baffle Chambers
-  const drawBackrest = (u0, u1) => {
-    const x0 = ux(u0), x1 = ux(u1), y0 = uy(0.545), y1 = uy(0.672);
-    const g = ctx.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, 'rgba(205,245,255,0.22)'); g.addColorStop(1, 'rgba(92,200,232,0.08)');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.roundRect(x0, y0, x1-x0, y1-y0, 18); ctx.fill();
-    ctx.strokeStyle = 'rgba(182,242,255,0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
-    ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(220,250,255,0.45)';
-    for (let k = 1; k <= 3; k++) { const bx = x0 + (x1-x0)*(k/4); ctx.beginPath(); ctx.moveTo(bx, y0+6); ctx.lineTo(bx, y1-6); ctx.stroke(); }
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(235,252,255,0.34)';
-    for (let r = 0; r < 3; r++) for (let col = 0; col < 8; col++) {
-      ctx.beginPath(); ctx.arc(x0+(x1-x0)*((col+0.5)/8), y0+(y1-y0)*((r+0.5)/3), 2.2, 0, Math.PI*2); ctx.fill();
-    }
-  };
-  drawBackrest(0.248, 0.490);
-  drawBackrest(0.506, 0.745);
-
-  // Curved E0 Multilayer Bent-Wood Armrest Shells
-  const drawArm = (uC) => {
-    const cx = ux(uC), topY = uy(0.598), botY = uy(0.836), rx = 0.048 * W;
-    ctx.strokeStyle = 'rgba(238,192,126,0.80)'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(cx-rx, botY); ctx.lineTo(cx-rx, topY+rx);
-    ctx.quadraticCurveTo(cx-rx, topY, cx, topY); ctx.quadraticCurveTo(cx+rx, topY, cx+rx, topY+rx);
-    ctx.lineTo(cx+rx, botY); ctx.stroke();
-    ctx.strokeStyle = 'rgba(238,192,126,0.42)'; ctx.lineWidth = 1.6;
-    for (let k = 0; k < 4; k++) { const ry = topY+rx*0.7+k*((botY-topY-rx)/3.6); ctx.beginPath(); ctx.moveTo(cx-rx+3, ry); ctx.lineTo(cx+rx-3, ry); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(255,214,152,0.58)';
-    ctx.beginPath(); ctx.moveTo(cx-rx+4, botY-4); ctx.lineTo(cx+rx-4, botY-42); ctx.stroke();
-  };
-  drawArm(0.208); drawArm(0.782);
-
-  // Dual Seat Bays: 45D Honeycomb Foam + Webbing + 12 Sinuous 3.8mm Steel S-Springs
-  const drawSeat = (u0, u1) => {
-    const x0 = ux(u0), x1 = ux(u1), ft = uy(0.674), fb = uy(0.742), st = uy(0.744), sb = uy(0.806);
-    const fg = ctx.createLinearGradient(0, ft, 0, fb);
-    fg.addColorStop(0, 'rgba(186,246,255,0.25)'); fg.addColorStop(1, 'rgba(84,196,232,0.14)');
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.roundRect(x0, ft, x1-x0, fb-ft, 8); ctx.fill();
-    ctx.strokeStyle = 'rgba(164,238,255,0.52)'; ctx.lineWidth = 1.3; ctx.stroke();
-    ctx.strokeStyle = 'rgba(210,248,255,0.24)'; ctx.lineWidth = 0.9;
-    for (let r = 0; r < 3; r++) for (let col = 0; col < 10; col++) {
-      ctx.beginPath(); ctx.arc(x0+(x1-x0)*((col+(r%2?0.7:0.35))/10), ft+(fb-ft)*((r+0.5)/3), 3.8, 0, Math.PI*2); ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(54,214,170,0.20)';
-    for (let w = 0; w < 3; w++) ctx.fillRect(x0+4, st+(sb-st)*(0.16+w*0.30), (x1-x0)-8, 7);
-    for (let s = 0; s < 6; s++) {
-      const sx = x0 + (x1-x0)*((s+0.5)/6);
-      ctx.strokeStyle = 'rgba(72,224,255,0.44)'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let t = 0; t <= 20; t++) {
-        const u = t/20, px = sx + Math.sin(u*Math.PI*5)*9.5, py = st + u*(sb-st);
-        if (t === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.strokeStyle = '#D8FAFF'; ctx.lineWidth = 1.7; ctx.stroke();
-      ctx.fillStyle = '#FFFFFF'; ctx.fillRect(sx-4, st-2, 8, 4); ctx.fillRect(sx-4, sb-2, 8, 4);
-    }
-    ctx.strokeStyle = 'rgba(255,255,255,0.74)'; ctx.lineWidth = 1.3;
-    ctx.beginPath(); ctx.moveTo(x0+6, (st+sb)*0.5); ctx.lineTo(x1-6, (st+sb)*0.5); ctx.stroke();
-  };
-  drawSeat(0.232, 0.488); drawSeat(0.508, 0.762);
-
-  // Kiln-Dried Larch Solid Timber Main Frame + Steel Brackets & Bolts
-  const rx0 = ux(0.182), rx1 = ux(0.812), ry = uy(0.808), rh = 17;
-  const tg = ctx.createLinearGradient(0, ry, 0, ry+rh);
-  tg.addColorStop(0, 'rgba(246,200,132,0.74)'); tg.addColorStop(1, 'rgba(194,136,68,0.44)');
-  ctx.fillStyle = tg; ctx.fillRect(rx0, ry, rx1-rx0, rh);
-  ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.6; ctx.strokeRect(rx0, ry, rx1-rx0, rh);
-  const midX = ux(0.498);
-  ctx.fillStyle = 'rgba(240,190,120,0.58)'; ctx.fillRect(midX-6, uy(0.555), 12, uy(0.825)-uy(0.555));
-  ctx.strokeRect(midX-6, uy(0.555), 12, uy(0.825)-uy(0.555));
-  for (const bx of [ux(0.235), midX, ux(0.760)]) {
-    ctx.fillStyle = 'rgba(216,248,255,0.88)'; ctx.fillRect(bx-10, ry-5, 20, 10);
-    ctx.fillStyle = '#0A1C28';
-    ctx.beginPath(); ctx.arc(bx-5, ry, 2, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(bx+5, ry, 2, 0, Math.PI*2); ctx.fill();
-  }
-
-  // Crisp Dark-Glass Engineering Callouts
   const drawCallout = (u, v, ox, oy, title, sub, color) => {
     const px = ux(u), py = uy(v), tx = px + ox, ty = py + oy;
-    const boxW = 148, boxH = 32, bx = ox >= 0 ? tx : tx - boxW, by = ty - boxH * 0.5;
+    const boxW = 152, boxH = 32, bx = Math.max(8, Math.min(W - boxW - 8, ox >= 0 ? tx : tx - boxW)), by = Math.max(8, Math.min(H - boxH - 8, ty - boxH * 0.5));
     ctx.strokeStyle = color; ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(tx, ty); ctx.stroke();
     ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = 'rgba(5,16,26,0.85)'; ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(5,16,26,0.86)'; ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 7); ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 1.0; ctx.stroke();
     ctx.fillStyle = '#FFFFFF'; ctx.font = '600 10.5px -apple-system, sans-serif'; ctx.fillText(title, bx+8, by+13.5);
     ctx.fillStyle = color; ctx.font = '600 8.5px monospace'; ctx.fillText(sub, bx+8, by+25.5);
   };
-  drawCallout(0.205, 0.64, -22, -52, 'E0 曲木扶手壳', 'PLYWOOD RIB SHELL', '#FFDAA0');
-  drawCallout(0.635, 0.59,  24, -56, '30% 白鸭绒防跑绒仓', 'BAFFLED DOWN CHAMBERS', '#A6F4FF');
-  drawCallout(0.365, 0.70, -28, -44, '45D 高回弹海绵', '220mm DUAL-DENSITY', '#D8FAFF');
-  drawCallout(0.375, 0.77, -18,  46, '3.8mm 蛇形精钢弹簧', '6×2 MANGANESE COILS', '#6CE8FF');
-  drawCallout(0.625, 0.818, 22,  36, '烘干落叶松实木框', '45mm SOLID LARCH + STEEL', '#FFDAA0');
 
-  xrayDataUrl = c.toDataURL('image/jpeg', 0.86);
-  document.getElementById('xrayBaseImg').src = xImg.src;
-  document.getElementById('xrayFullImg').src = xrayDataUrl;
-  syncLoupeSource();
-  updateLoupeTransform();
+  if (cat === 'sofa') {
+    const drawBackrest = (u0, u1) => {
+      const x0 = ux(u0), x1 = ux(u1), y0 = uy(0.545), y1 = uy(0.672);
+      const g = ctx.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, 'rgba(205,245,255,0.22)'); g.addColorStop(1, 'rgba(92,200,232,0.08)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x0, y0, x1-x0, y1-y0, 18); ctx.fill();
+      ctx.strokeStyle = 'rgba(182,242,255,0.55)'; ctx.lineWidth = 1.4; ctx.stroke();
+      ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(220,250,255,0.45)';
+      for (let k = 1; k <= 3; k++) { const bx = x0 + (x1-x0)*(k/4); ctx.beginPath(); ctx.moveTo(bx, y0+6); ctx.lineTo(bx, y1-6); ctx.stroke(); }
+      ctx.setLineDash([]);
+    };
+    drawBackrest(0.248, 0.490); drawBackrest(0.506, 0.745);
+    const drawArm = (uC) => {
+      const cx = ux(uC), topY = uy(0.598), botY = uy(0.836), rx = 0.048 * W;
+      ctx.strokeStyle = 'rgba(238,192,126,0.80)'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(cx-rx, botY); ctx.lineTo(cx-rx, topY+rx);
+      ctx.quadraticCurveTo(cx-rx, topY, cx, topY); ctx.quadraticCurveTo(cx+rx, topY, cx+rx, topY+rx);
+      ctx.lineTo(cx+rx, botY); ctx.stroke();
+    };
+    drawArm(0.208); drawArm(0.782);
+    const drawSeat = (u0, u1) => {
+      const x0 = ux(u0), x1 = ux(u1), ft = uy(0.674), fb = uy(0.742), st = uy(0.744), sb = uy(0.806);
+      ctx.fillStyle = 'rgba(130,224,255,0.18)'; ctx.beginPath(); ctx.roundRect(x0, ft, x1-x0, fb-ft, 8); ctx.fill();
+      ctx.strokeStyle = 'rgba(164,238,255,0.52)'; ctx.lineWidth = 1.3; ctx.stroke();
+      ctx.fillStyle = 'rgba(54,214,170,0.20)';
+      for (let w = 0; w < 3; w++) ctx.fillRect(x0+4, st+(sb-st)*(0.16+w*0.30), (x1-x0)-8, 7);
+      for (let s = 0; s < 6; s++) {
+        const sx = x0 + (x1-x0)*((s+0.5)/6);
+        ctx.strokeStyle = 'rgba(72,224,255,0.44)'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let t = 0; t <= 18; t++) { const u = t/18, px = sx + Math.sin(u*Math.PI*5)*9.5, py = st + u*(sb-st); t===0?ctx.moveTo(px,py):ctx.lineTo(px,py); }
+        ctx.stroke();
+        ctx.strokeStyle = '#D8FAFF'; ctx.lineWidth = 1.7; ctx.stroke();
+      }
+    };
+    drawSeat(0.232, 0.488); drawSeat(0.508, 0.762);
+    const rx0 = ux(0.182), rx1 = ux(0.812), ry = uy(0.808), rh = 17;
+    ctx.fillStyle = 'rgba(240,190,120,0.62)'; ctx.fillRect(rx0, ry, rx1-rx0, rh);
+    ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.6; ctx.strokeRect(rx0, ry, rx1-rx0, rh);
+    drawCallout(0.205, 0.64, -22, -52, 'E0 曲木扶手壳', 'PLYWOOD RIB SHELL', '#FFDAA0');
+    drawCallout(0.635, 0.59,  24, -56, '30% 白鸭绒防跑绒仓', 'BAFFLED DOWN CHAMBERS', '#A6F4FF');
+    drawCallout(0.365, 0.70, -28, -44, '45D 高回弹海绵', '220mm DUAL-DENSITY', '#D8FAFF');
+    drawCallout(0.375, 0.77, -18,  46, '3.8mm 蛇形精钢弹簧', '6×2 MANGANESE COILS', '#6CE8FF');
+    drawCallout(0.625, 0.818, 22,  36, '烘干落叶松实木框', '45mm SOLID LARCH + STEEL', '#FFDAA0');
+  } else if (cat === 'bed') {
+    // 1:1 perspective-locked Pocket-Spring Mattress + Pine Slats + Bedside Nightstand on bed_soft.jpg!
+    const pTopL = [ux(0.01), uy(0.74)], pTopR = [ux(0.43), uy(0.71)];
+    const pBotL = [ux(0.01), uy(0.92)], pBotR = [ux(0.44), uy(0.82)];
+    const lerp2 = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+    const bilerp = (s, t) => lerp2(lerp2(pTopL, pTopR, s), lerp2(pBotL, pBotR, s), t);
+    // Latex Comfort Top Layer
+    ctx.fillStyle = 'rgba(170,245,255,0.22)';
+    ctx.beginPath();
+    const lt0 = bilerp(0,0), lt1 = bilerp(1,0), lb1 = bilerp(1,0.24), lb0 = bilerp(0,0.24);
+    ctx.moveTo(...lt0); ctx.lineTo(...lt1); ctx.lineTo(...lb1); ctx.lineTo(...lb0); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#A6F4FF'; ctx.lineWidth = 1.4; ctx.stroke();
+    // 10 Independent Pocket Coils inside Mattress Perspective!
+    for (let i = 0; i < 10; i++) {
+      const s = (i + 0.5) / 10;
+      const top = bilerp(s, 0.28), bot = bilerp(s, 0.84);
+      // Fabric pocket envelope
+      ctx.strokeStyle = 'rgba(120,224,255,0.42)'; ctx.lineWidth = 1.1;
+      ctx.strokeRect(top[0]-11, top[1], 22, bot[1]-top[1]);
+      // Coiled spring helix
+      ctx.strokeStyle = '#D8FAFF'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let t = 0; t <= 16; t++) {
+        const u = t/16, sx = top[0] + Math.sin(u*Math.PI*6)*8, sy = top[1] + u*(bot[1]-top[1]);
+        t===0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+    // Pine Slatted Bed Frame Rail underneath
+    const r0 = bilerp(0, 0.90), r1 = bilerp(1.02, 0.90), r2 = bilerp(1.02, 1.14), r3 = bilerp(0, 1.14);
+    ctx.fillStyle = 'rgba(242,194,124,0.62)';
+    ctx.beginPath(); ctx.moveTo(...r0); ctx.lineTo(...r1); ctx.lineTo(...r2); ctx.lineTo(...r3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.8; ctx.stroke();
+    // Nightstand X-Ray outline
+    ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.6; ctx.setLineDash([4,3]);
+    ctx.strokeRect(ux(0.18), uy(0.62), ux(0.13), uy(0.08)); ctx.setLineDash([]);
+    drawCallout(0.18, 0.74,  34, -82, '2cm 天然乳胶释压层', 'BREATHABLE LATEX TOP', '#A6F4FF');
+    drawCallout(0.28, 0.80,  64, -36, '独立袋装静音精钢弹簧', '680+ POCKET COILS', '#6CE8FF');
+    drawCallout(0.35, 0.88,  58,  26, '加密松木排骨架+实木框', 'SPACING ≤40mm FRAME', '#FFDAA0');
+    drawCallout(0.25, 0.65,  72, -62, '配套实木岩板床头柜', 'MATCHING NIGHTSTAND', '#FFDAA0');
+  } else if (cat === 'wardrobe') {
+    // 1:1 perspective-locked 6-Door Full-Height Wardrobe on wardrobe_cream.jpg!
+    const tl = [ux(0.425), uy(0.215)], tr = [ux(0.930), uy(0.032)];
+    const bl = [ux(0.425), uy(0.768)], br = [ux(0.928), uy(0.920)];
+    const lerp2 = (a, b, t) => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+    const pt = (s, t) => lerp2(lerp2(tl, tr, s), lerp2(bl, br, s), t);
+    const drawLine = (s1,t1,s2,t2,col,lw=2) => { ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.beginPath(); ctx.moveTo(...pt(s1,t1)); ctx.lineTo(...pt(s2,t2)); ctx.stroke(); };
+    // Carcass perimeter + 18mm vertical bay dividers
+    ctx.fillStyle = 'rgba(20, 72, 102, 0.25)';
+    ctx.beginPath(); ctx.moveTo(...tl); ctx.lineTo(...tr); ctx.lineTo(...br); ctx.lineTo(...bl); ctx.closePath(); ctx.fill();
+    drawLine(0,0,1,0,'#FFDAA0',2.4); drawLine(0,1,1,1,'#FFDAA0',2.4);
+    for (const s of [0, 0.333, 0.666, 1]) drawLine(s, 0, s, 1, '#FFDAA0', 2.2);
+    // Top quilt storage shelf
+    drawLine(0, 0.20, 1, 0.20, '#A6F4FF', 2.0);
+    // Hanging rods in Left & Middle bays + coat hanger silhouettes
+    drawLine(0.03, 0.25, 0.31, 0.25, '#6CE8FF', 3.4);
+    drawLine(0.36, 0.25, 0.64, 0.25, '#6CE8FF', 3.4);
+    for (let k = 0; k < 5; k++) {
+      const hs = 0.06 + k * 0.055;
+      drawLine(hs, 0.25, hs, 0.56, 'rgba(186,246,255,0.52)', 2.4);
+    }
+    // Folding shelves in Right bay
+    for (const t of [0.36, 0.50, 0.64, 0.78]) drawLine(0.67, t, 0.99, t, '#A6F4FF', 1.8);
+    // 3 Damped Soft-Close Drawers in Middle bottom bay
+    for (const t of [0.64, 0.74, 0.84, 0.94]) drawLine(0.34, t, 0.66, t, '#6CE8FF', 1.8);
+    // Damping Cup Hinges (glowing cyan nodes along door hinge lines)
+    for (const hs of [0.015, 0.345, 0.675, 0.985]) {
+      for (const ht of [0.12, 0.35, 0.58, 0.82]) {
+        const p = pt(hs, ht);
+        ctx.fillStyle = '#6CE8FF'; ctx.fillRect(p[0]-5, p[1]-3, 10, 6);
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 1; ctx.strokeRect(p[0]-5, p[1]-3, 10, 6);
+      }
+    }
+    // Vertical aluminum straightener bars
+    ctx.setLineDash([6,4]);
+    drawLine(0.16, 0.06, 0.16, 0.94, 'rgba(255,255,255,0.55)', 1.6);
+    drawLine(0.83, 0.06, 0.83, 0.94, 'rgba(255,255,255,0.55)', 1.6);
+    ctx.setLineDash([]);
+    drawCallout(0.54, 0.26, -155, -24, '香槟金加厚挂衣杆', 'LOAD 45KG HANGING RAIL', '#6CE8FF');
+    drawCallout(0.45, 0.45, -162,  10, '液压缓冲阻尼铰链 ×5', 'SOFT-CLOSE CUP HINGES', '#A6F4FF');
+    drawCallout(0.68, 0.72, -165,  32, '三联静音抽屉滑轨', 'SILENT BALL-BEARING RAIL', '#6CE8FF');
+    drawCallout(0.82, 0.42, -170, -48, '18mm E0 板 + 9mm 背板', 'ALUMINUM DOOR STRAIGHTENER', '#FFDAA0');
+  } else {
+    // 1:1 locked Sintered Stone Coffee Table & Side Table on tv_console.jpg!
+    ctx.strokeStyle = '#6CE8FF'; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(ux(0.372), uy(0.510), ux(0.24), uy(0.058), 0, 0, Math.PI*2); ctx.stroke();
+    // Anti-explosion fiberglass honeycomb under-slab
+    ctx.strokeStyle = 'rgba(166,244,255,0.68)'; ctx.lineWidth = 1.4; ctx.setLineDash([5,3]);
+    ctx.beginPath(); ctx.ellipse(ux(0.372), uy(0.534), ux(0.215), uy(0.048), 0, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    // Internal honeycomb crosshatch inside tabletop
+    ctx.strokeStyle = 'rgba(108,232,255,0.34)'; ctx.lineWidth = 1;
+    for (let k = -4; k <= 4; k++) {
+      ctx.beginPath(); ctx.moveTo(ux(0.372 + k*0.045), uy(0.465)); ctx.lineTo(ux(0.372 + k*0.045), uy(0.555)); ctx.stroke();
+    }
+    // Internal Carbon-Steel Structural Pillars inside travertine/stone pedestals
+    const drawPillar = (cxu, topV, botV, rw) => {
+      ctx.fillStyle = 'rgba(240,192,120,0.45)';
+      ctx.fillRect(ux(cxu - rw), uy(topV), ux(rw*2), uy(botV - topV));
+      ctx.strokeStyle = '#FFDAA0'; ctx.lineWidth = 1.8;
+      ctx.strokeRect(ux(cxu - rw), uy(topV), ux(rw*2), uy(botV - topV));
+    };
+    drawPillar(0.285, 0.565, 0.722, 0.036);
+    drawPillar(0.456, 0.565, 0.725, 0.040);
+    drawPillar(0.642, 0.455, 0.675, 0.032);
+    // Side table ellipse
+    ctx.strokeStyle = '#6CE8FF'; ctx.lineWidth = 2.0;
+    ctx.beginPath(); ctx.ellipse(ux(0.642), uy(0.438), ux(0.105), uy(0.025), 0, 0, Math.PI*2); ctx.stroke();
+    drawCallout(0.28, 0.49, -18, -76, '12mm 莫氏6级岩板', '1280℃ SINTERED STONE', '#6CE8FF');
+    drawCallout(0.46, 0.54,  48, -62, '底部防爆玻纤承托层', 'ANTI-CRACK FIBERGLASS', '#A6F4FF');
+    drawCallout(0.30, 0.66, -24,  58, '内嵌碳素钢承重立柱', '1.5mm CARBON STEEL CORE', '#FFDAA0');
+    drawCallout(0.65, 0.62,  16,  56, '防滑微调静音脚钉', 'SELF-LEVELING BASE PAD', '#FFDAA0');
+  }
+
+  xrayCache[cat] = c.toDataURL('image/jpeg', 0.86);
+  if (currentXrayCat === cat) {
+    document.getElementById('xrayBaseImg').src = xImg.src;
+    document.getElementById('xrayFullImg').src = xrayCache[cat];
+    syncLoupeSource();
+    updateLoupeTransform();
+  }
 }
 
 function syncLoupeSource() {
   const inner = document.getElementById('xrayLoupeInner');
   if (!inner) return;
-  inner.src = (loupeMode === 'macro') ? xImg.src : (xrayDataUrl || xImg.src);
-}
-
-function getZoneTelemetry(u, v) {
-  if (v >= 0.79 && u >= 0.16 && u <= 0.84) return { layer: 3, badge: '承重底框 · 45mm 烘干落叶松实木 + 精钢角码' };
-  if (v >= 0.735 && v < 0.79 && u >= 0.22 && u <= 0.77) return { layer: 2, badge: '核心承托 · 3.8mm 蛇形精钢弹簧 + 高弹绿绷带' };
-  if (v >= 0.53 && v < 0.735 && u >= 0.23 && u <= 0.76) return { layer: 1, badge: '软弹填充 · 45D 高回弹海绵 + 30% 白鸭绒分区' };
-  return { layer: 0, badge: '外覆表层 · 45,000 转三防猫抓科技布 + 曲木扶手' };
+  const cached = xrayCache[currentXrayCat];
+  inner.src = (loupeMode === 'macro') ? xImg.src : (cached || xImg.src);
 }
 
 function updateLoupeTransform() {
@@ -2488,11 +2939,7 @@ function updateLoupeTransform() {
 
   const size = Math.round(Math.min(W, H) * 0.48);
   const rad = size * 0.5;
-  if (loupe._sz !== size) {
-    loupe._sz = size;
-    loupe.style.width = size + 'px';
-    loupe.style.height = size + 'px';
-  }
+  if (loupe._sz !== size) { loupe._sz = size; loupe.style.width = size + 'px'; loupe.style.height = size + 'px'; }
 
   const lx = loupePos.x * W, ly = loupePos.y * H;
   loupe.style.transform = `translate3d(${(lx - rad).toFixed(1)}px, ${(ly - rad).toFixed(1)}px, 0)`;
@@ -2503,12 +2950,13 @@ function updateLoupeTransform() {
   const ix = rad - lx * zoom, iy = rad - ly * zoom;
   inner.style.transform = `translate3d(${ix.toFixed(1)}px, ${iy.toFixed(1)}px, 0)`;
 
+  const meta = XRAY_CATS[currentXrayCat];
   if (loupeMode === 'full') {
     hud.textContent = '整机 CT 内部结构透视 · 1:1 实景对齐';
   } else if (loupeMode === 'macro') {
-    hud.textContent = '2.2× 光学微距 · 滑动检验三防猫抓科技布超细纤维织纹';
+    hud.textContent = meta.macroHud;
   } else {
-    const tel = getZoneTelemetry(loupePos.x, loupePos.y);
+    const tel = meta.telemetry(loupePos.x, loupePos.y);
     hud.textContent = tel.badge;
     if (tel.layer !== lastAutoLayer) {
       lastAutoLayer = tel.layer;
@@ -2530,15 +2978,9 @@ function setLoupeMode(m) {
 }
 
 function focusAnatomy(idx, el) {
-  document.querySelectorAll('.layer-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('#anatomyCards .layer-card').forEach(c => c.classList.remove('active'));
   if (el) el.classList.add('active');
-  const targets = [
-    { x: 0.21, y: 0.67, mode: 'macro' },
-    { x: 0.63, y: 0.61, mode: 'xray'  },
-    { x: 0.37, y: 0.74, mode: 'xray'  },
-    { x: 0.50, y: 0.81, mode: 'xray'  }
-  ];
-  const t = targets[idx] || targets[2];
+  const t = XRAY_CATS[currentXrayCat].targets[idx] || XRAY_CATS[currentXrayCat].defaultPos;
   loupePos.x = t.x; loupePos.y = t.y;
   if (loupeMode === 'full' && idx === 0) setLoupeMode('macro');
   else if (loupeMode === 'macro' && idx > 0) setLoupeMode('xray');
@@ -2546,21 +2988,17 @@ function focusAnatomy(idx, el) {
 }
 
 function resizeXray() { updateLoupeTransform(); }
-function drawXray() { bakeXrayBitmapOnce(); updateLoupeTransform(); }
-function tickXrayLoop() { /* Zero-overhead GPU CSS transforms; no per-frame JS redraw loop needed! */ }
+function drawXray() { bakeXrayBitmapForCat(currentXrayCat); updateLoupeTransform(); }
+function tickXrayLoop() {}
 
 (function initXrayInput(){
   const st = document.getElementById('xrayStage');
   let down = false, pending = false, nx = 0.42, ny = 0.72;
-  const flush = () => {
-    pending = false;
-    loupePos.x = nx; loupePos.y = ny;
-    updateLoupeTransform();
-  };
+  const flush = () => { pending = false; loupePos.x = nx; loupePos.y = ny; updateLoupeTransform(); };
   const upd = (e) => {
     const r = xrayStageRect || st.getBoundingClientRect();
-    nx = Math.max(0.12, Math.min(0.88, (e.clientX - r.left) / r.width));
-    ny = Math.max(0.16, Math.min(0.86, (e.clientY - r.top) / r.height));
+    nx = Math.max(0.10, Math.min(0.90, (e.clientX - r.left) / r.width));
+    ny = Math.max(0.14, Math.min(0.88, (e.clientY - r.top) / r.height));
     if (!pending) { pending = true; requestAnimationFrame(flush); }
   };
   st.addEventListener('pointerenter', () => { xrayStageRect = st.getBoundingClientRect(); });
@@ -2570,35 +3008,98 @@ function tickXrayLoop() { /* Zero-overhead GPU CSS transforms; no per-frame JS r
   window.addEventListener('scroll', () => { xrayStageRect = null; }, true);
 })();
 
-// ==================== INTERACTIVE CAD FLOORPLAN SANDBOX ====================
+// ==================== INTERACTIVE 3-ROOM WHOLE-HOUSE CAD FLOORPLAN SANDBOX ====================
 let cadCanvas, cadCtx, cadW, cadH;
-let roomDim = { w: 5200, h: 3800 }; // mm
-let cadItems = [
-  { id:'sofa',  label:'L型沙发', sub:'2800×1750', x:1150, y:240,  w:2800, h:1000, chaise:true, color:'#EFEAE0', border:'#B88A52' },
-  { id:'table', label:'岩板圆茶几', sub:'⌀800', x:2150, y:1720, w:820,  h:820,  round:true, color:'#FFFFFF', border:'#9C958B' },
-  { id:'tv',    label:'岩板电视柜', sub:'2000×400', x:1600, y:3260, w:2000, h:420,  color:'#EAE7E0', border:'#5E5A54' },
-  { id:'side',  label:'边柜', sub:'600×450', x:260,  y:300,  w:600,  h:480,  color:'#F7F2E8', border:'#B88A52' }
-];
+let cadRoomType = 'living'; // 'living' | 'bedroom' | 'dining'
+let roomDim = { w: 5200, h: 3800 };
+let cadItems = [];
 let dragCadItem = null, dragOff = { x:0, y:0 };
 
+const CAD_ROOM_CONFIGS = {
+  living: {
+    presets: [
+      { key:'89',  label:'89㎡ 刚需客厅 (4.2×3.5m)', w:4200, h:3500 },
+      { key:'120', label:'120㎡ 改善客厅 (5.2×3.8m)', w:5200, h:3800, def:true },
+      { key:'140', label:'140㎡ 宽厅 (6.0×4.2m)', w:6000, h:4200 }
+    ],
+    labels: ['沙发 ↔ 茶几过道', '茶几 ↔ 电视柜通道', '观影视距'],
+    makeItems: (rw, rh) => {
+      const sw = Math.min(2800, rw - 1100);
+      return [
+        { id:'sofa',  kind:'sofa',  label:'L型沙发', sub:`${sw}×1750`, x:(rw-sw)/2, y:200, w:sw, h:1000, chaise:true, color:'#EFEAE0', border:'#B88A52' },
+        { id:'table', kind:'round', label:'岩板圆茶几', sub:'⌀800', x:(rw-820)/2, y:1680, w:820, h:820, round:true, color:'#FFFFFF', border:'#9C958B' },
+        { id:'tv',    kind:'tv',    label:'岩板电视柜', sub:'2000×400', x:(rw-2000)/2, y:rh-520, w:2000, h:420, color:'#EAE7E0', border:'#5E5A54' },
+        { id:'side',  kind:'box',   label:'边柜', sub:'600×450', x:Math.max(120,(rw-sw)/2-700), y:260, w:600, h:480, color:'#F7F2E8', border:'#B88A52' }
+      ];
+    }
+  },
+  bedroom: {
+    presets: [
+      { key:'b12', label:'12㎡ 紧凑主卧 (3.4×3.6m)', w:3400, h:3600 },
+      { key:'b16', label:'16㎡ 舒适主卧 (3.9×4.0m)', w:3900, h:4000, def:true },
+      { key:'b20', label:'20㎡ 套房主卧 (4.5×4.4m)', w:4500, h:4400 }
+    ],
+    labels: ['床尾 ↔ 衣柜开门净宽', '床侧 ↔ 墙面过道', '衣柜开门方式建议'],
+    makeItems: (rw, rh) => {
+      const bw = 1900, bl = 2150, bx = Math.round((rw - bw) / 2);
+      const nsW = rw < 3600 ? 400 : 500;
+      const wdW = Math.min(2400, rw - 400);
+      return [
+        { id:'bed',  kind:'bed', label:'1.8m 软包大床', sub:'1900×2150', x:bx, y:120, w:bw, h:bl, color:'#F5F1E9', border:'#B88A52' },
+        { id:'nsL',  kind:'ns',  label:'左床头柜', sub:`${nsW}×400`, x:Math.max(80, bx - nsW - 60), y:140, w:nsW, h:420, color:'#FFFFFF', border:'#B88A52' },
+        { id:'nsR',  kind:'ns',  label:'右床头柜', sub:`${nsW}×400`, x:Math.min(rw - nsW - 80, bx + bw + 60), y:140, w:nsW, h:420, color:'#FFFFFF', border:'#B88A52' },
+        { id:'ward', kind:'ward',label:'到顶奶油衣柜', sub:`${wdW}×600`, x:Math.round((rw - wdW)/2), y:rh - 660, w:wdW, h:600, color:'#EAE6DD', border:'#5E5A54' }
+      ];
+    }
+  },
+  dining: {
+    presets: [
+      { key:'d8',  label:'8㎡ 紧凑餐厅 (2.9×3.1m)', w:2900, h:3100 },
+      { key:'d12', label:'12㎡ 标准餐厅 (3.5×3.6m)', w:3500, h:3600, def:true },
+      { key:'d16', label:'16㎡ 敞亮餐厅 (4.2×4.0m)', w:4200, h:4000 }
+    ],
+    labels: ['餐桌 ↔ 餐边柜拉椅通道', '餐桌 ↔ 侧墙过道', '用餐动线评估'],
+    makeItems: (rw, rh) => {
+      const tw = rw < 3200 ? 1350 : 1800;
+      const sbW = Math.min(1600, rw - 600);
+      return [
+        { id:'dtable', kind:'dtable', label:tw>=1600?'1.8m 岩板餐桌':'1.35m 岩板餐桌', sub:`${tw}×850`, x:Math.round((rw-tw)/2), y:Math.round(rh*0.34), w:tw, h:850, color:'#FFFFFF', border:'#B88A52' },
+        { id:'sidebd', kind:'sidebd', label:'奶油岩板餐边柜', sub:`${sbW}×400`, x:Math.round((rw-sbW)/2), y:rh-480, w:sbW, h:400, color:'#EFEAE0', border:'#5E5A54' }
+      ];
+    }
+  }
+};
+
+function setCadRoom(roomType, btn) {
+  cadRoomType = roomType;
+  document.querySelectorAll('#cadRoomBar .scene-tab').forEach(b => b.classList.toggle('active', b.dataset.room === roomType));
+  const cfg = CAD_ROOM_CONFIGS[roomType];
+  document.getElementById('mLabel1').textContent = cfg.labels[0];
+  document.getElementById('mLabel2').textContent = cfg.labels[1];
+  document.getElementById('mLabel3').textContent = cfg.labels[2];
+  document.getElementById('cadPresetRow').innerHTML = cfg.presets.map(p =>
+    `<button class="chip ${p.def?'active':''}" onclick="setRoomPreset('${p.key}',this)">${p.label}</button>`
+  ).join('');
+  const defP = cfg.presets.find(p => p.def) || cfg.presets[0];
+  roomDim = { w: defP.w, h: defP.h };
+  cadItems = cfg.makeItems(roomDim.w, roomDim.h);
+  drawCad();
+}
+
 function setRoomPreset(key, btn) {
-  btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  btn.classList.add('active');
-  if (key === '89')  roomDim = { w: 4200, h: 3500 };
-  if (key === '120') roomDim = { w: 5200, h: 3800 };
-  if (key === '140') roomDim = { w: 6000, h: 4200 };
+  if (btn) {
+    btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const p = CAD_ROOM_CONFIGS[cadRoomType].presets.find(x => x.key === key);
+  if (p) roomDim = { w: p.w, h: p.h };
   aiGoldenLayout(false);
 }
 
 function aiGoldenLayout(toast = true) {
-  const rw = roomDim.w, rh = roomDim.h;
-  const sofaW = Math.min(2800, rw - 1100);
-  const target = {
-    sofa:  { x: (rw - sofaW)/2, y: 200, w: sofaW },
-    table: { x: (rw - 820)/2,   y: 1680 },
-    tv:    { x: (rw - 2000)/2,  y: rh - 520 },
-    side:  { x: Math.max(120, (rw - sofaW)/2 - 720), y: 260 }
-  };
+  const targetArr = CAD_ROOM_CONFIGS[cadRoomType].makeItems(roomDim.w, roomDim.h);
+  const target = {};
+  targetArr.forEach(t => target[t.id] = t);
   let step = 0;
   const anim = () => {
     step++;
@@ -2607,7 +3108,8 @@ function aiGoldenLayout(toast = true) {
       if (!t) return;
       it.x += (t.x - it.x) * 0.25;
       it.y += (t.y - it.y) * 0.25;
-      if (t.w) it.w += (t.w - it.w) * 0.25;
+      it.w += (t.w - it.w) * 0.25;
+      it.sub = t.sub;
     });
     drawCad();
     if (step < 18) requestAnimationFrame(anim);
@@ -2635,145 +3137,132 @@ function cadMetricsTransform() {
 }
 
 function drawCad() {
-  if (!cadCtx) return;
+  if (!cadCanvas || !cadCtx || !cadItems.length) return;
+  const tw = Math.max(300, Math.round(cadCanvas.clientWidth * devicePixelRatio));
+  const th = Math.max(240, Math.round(cadCanvas.clientHeight * devicePixelRatio));
+  if (cadCanvas.width !== tw || cadCanvas.height !== th) { cadW = cadCanvas.width = tw; cadH = cadCanvas.height = th; }
   const ctx = cadCtx, W = cadW, H = cadH;
   const { scale, ox, oy } = cadMetricsTransform();
   ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#FCFCFA'; ctx.fillRect(0, 0, W, H);
 
-  // Blueprint Paper Background
-  ctx.fillStyle = '#FCFCFA';
-  ctx.fillRect(0, 0, W, H);
-
-  // 500mm Grid inside Room
   const rw = roomDim.w * scale, rh = roomDim.h * scale;
-  ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(ox, oy, rw, rh);
-  ctx.strokeStyle = '#F0ECE4';
-  ctx.lineWidth = 1 * devicePixelRatio;
-  for (let gx = 500; gx < roomDim.w; gx += 500) {
-    ctx.beginPath(); ctx.moveTo(ox + gx*scale, oy); ctx.lineTo(ox + gx*scale, oy + rh); ctx.stroke();
-  }
-  for (let gy = 500; gy < roomDim.h; gy += 500) {
-    ctx.beginPath(); ctx.moveTo(ox, oy + gy*scale); ctx.lineTo(ox + rw, oy + gy*scale); ctx.stroke();
-  }
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(ox, oy, rw, rh);
+  ctx.strokeStyle = '#F0ECE4'; ctx.lineWidth = 1 * devicePixelRatio;
+  for (let gx = 500; gx < roomDim.w; gx += 500) { ctx.beginPath(); ctx.moveTo(ox+gx*scale, oy); ctx.lineTo(ox+gx*scale, oy+rh); ctx.stroke(); }
+  for (let gy = 500; gy < roomDim.h; gy += 500) { ctx.beginPath(); ctx.moveTo(ox, oy+gy*scale); ctx.lineTo(ox+rw, oy+gy*scale); ctx.stroke(); }
 
-  // Architectural Outer Wall
-  ctx.strokeStyle = '#181715';
-  ctx.lineWidth = 2.6 * devicePixelRatio;
-  ctx.strokeRect(ox, oy, rw, rh);
-
-  // Room dimension labels
-  ctx.fillStyle = '#7C7770';
-  ctx.font = `600 ${10 * devicePixelRatio}px monospace`;
-  ctx.textAlign = 'center';
+  ctx.strokeStyle = '#181715'; ctx.lineWidth = 2.6 * devicePixelRatio; ctx.strokeRect(ox, oy, rw, rh);
+  ctx.fillStyle = '#7C7770'; ctx.font = `600 ${10 * devicePixelRatio}px monospace`; ctx.textAlign = 'center';
   ctx.fillText(`面宽 ${roomDim.w} mm`, ox + rw/2, oy - 9 * devicePixelRatio);
   ctx.textAlign = 'left';
   ctx.fillText(`进深 ${roomDim.h} mm`, ox + 8 * devicePixelRatio, oy + rh + 16 * devicePixelRatio);
+  ctx.fillStyle = '#D8E7EE'; ctx.fillRect(ox + rw, oy + rh * 0.16, 7*devicePixelRatio, rh * 0.52);
 
-  // Architectural Wall Thickness & Window Daylight Bar
-  ctx.fillStyle = '#F0ECE4';
-  ctx.fillRect(ox - 8*devicePixelRatio, oy - 8*devicePixelRatio, rw + 16*devicePixelRatio, 8*devicePixelRatio);
-  ctx.fillStyle = '#D8E7EE';
-  ctx.fillRect(ox + rw, oy + rh * 0.16, 7*devicePixelRatio, rh * 0.52);
-
-  // Draw Architectural CAD Furniture Symbols (with cushions, armrests, tray, TV screen & olive tree)
   for (const it of cadItems) {
-    const x = ox + it.x * scale, y = oy + it.y * scale;
-    const w = it.w * scale, h = it.h * scale;
+    const x = ox + it.x * scale, y = oy + it.y * scale, w = it.w * scale, h = it.h * scale;
     ctx.fillStyle = it.color;
     ctx.strokeStyle = (dragCadItem === it) ? '#B88A52' : it.border;
     ctx.lineWidth = (dragCadItem === it ? 2.4 : 1.5) * devicePixelRatio;
-
     ctx.beginPath();
     if (it.round) {
-      ctx.arc(x + w/2, y + h/2, w/2, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      // Inner travertine tray & vase CAD symbol
+      ctx.arc(x + w/2, y + h/2, w/2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = 'rgba(184,138,82,0.55)'; ctx.lineWidth = 1*devicePixelRatio;
       ctx.beginPath(); ctx.arc(x + w*0.42, y + h*0.48, w*0.18, 0, Math.PI*2); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x + w*0.64, y + h*0.56, w*0.09, 0, Math.PI*2); ctx.stroke();
-    } else if (it.id === 'sofa') {
-      // Curved CAD sectional sofa with backrest, armrests & 3 cushion divisions
-      ctx.roundRect(x, y, w, h, 10 * devicePixelRatio);
-      ctx.fill(); ctx.stroke();
-      if (it.chaise) {
-        ctx.beginPath();
-        ctx.roundRect(x + w - 880*scale, y + h - 4, 880*scale, 700*scale, 10 * devicePixelRatio);
-        ctx.fill(); ctx.stroke();
-      }
+    } else if (it.kind === 'sofa') {
+      ctx.roundRect(x, y, w, h, 10*devicePixelRatio); ctx.fill(); ctx.stroke();
+      if (it.chaise) { ctx.beginPath(); ctx.roundRect(x+w-880*scale, y+h-4, 880*scale, 700*scale, 10*devicePixelRatio); ctx.fill(); ctx.stroke(); }
       ctx.strokeStyle = 'rgba(184,138,82,0.55)'; ctx.lineWidth = 1*devicePixelRatio;
-      // Backrest line + armrests + cushion seams
-      ctx.strokeRect(x + w*0.07, y + h*0.06, w*0.86, h*0.24);
-      ctx.beginPath();
-      ctx.moveTo(x + w*0.36, y + h*0.30); ctx.lineTo(x + w*0.36, y + h);
-      ctx.moveTo(x + w*0.66, y + h*0.30); ctx.lineTo(x + w*0.66, y + h);
-      ctx.stroke();
-    } else {
-      ctx.roundRect(x, y, w, h, 6 * devicePixelRatio);
-      ctx.fill(); ctx.stroke();
-      if (it.id === 'tv') {
-        // Widescreen TV bar indicator
-        ctx.fillStyle = '#181715';
-        ctx.fillRect(x + w*0.18, y + h*0.62, w*0.64, Math.max(3, h*0.14));
+      ctx.strokeRect(x+w*0.07, y+h*0.06, w*0.86, h*0.24);
+    } else if (it.kind === 'bed') {
+      ctx.roundRect(x, y, w, h, 8*devicePixelRatio); ctx.fill(); ctx.stroke();
+      // Headboard + 2 pillows + blanket fold CAD symbol
+      ctx.strokeStyle = 'rgba(184,138,82,0.6)'; ctx.lineWidth = 1.1*devicePixelRatio;
+      ctx.strokeRect(x+w*0.04, y+h*0.03, w*0.92, h*0.08);
+      ctx.strokeRect(x+w*0.10, y+h*0.14, w*0.36, h*0.16);
+      ctx.strokeRect(x+w*0.54, y+h*0.14, w*0.36, h*0.16);
+      ctx.beginPath(); ctx.moveTo(x+w*0.04, y+h*0.38); ctx.lineTo(x+w*0.96, y+h*0.38); ctx.stroke();
+    } else if (it.kind === 'ns') {
+      ctx.roundRect(x, y, w, h, 5*devicePixelRatio); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(184,138,82,0.65)'; ctx.lineWidth = 1*devicePixelRatio;
+      ctx.beginPath(); ctx.arc(x+w*0.5, y+h*0.5, Math.min(w,h)*0.26, 0, Math.PI*2); ctx.stroke();
+    } else if (it.kind === 'ward') {
+      ctx.roundRect(x, y, w, h, 4*devicePixelRatio); ctx.fill(); ctx.stroke();
+      // Wardrobe door swing clearance arc (450mm hinged door arc!)
+      ctx.strokeStyle = 'rgba(184,138,82,0.45)'; ctx.setLineDash([3*devicePixelRatio,3*devicePixelRatio]);
+      ctx.beginPath(); ctx.arc(x + w*0.25, y, 420*scale, Math.PI, Math.PI*1.5); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + w*0.75, y, 420*scale, Math.PI*1.5, Math.PI*2); ctx.stroke();
+      ctx.setLineDash([]);
+    } else if (it.kind === 'dtable') {
+      // Draw 6 tucked chairs along top & bottom edges
+      ctx.fillStyle = '#F7F3EB'; ctx.strokeStyle = '#C9B8A0'; ctx.lineWidth = 1*devicePixelRatio;
+      const cn = it.w >= 1600 ? 3 : 2;
+      for (let k = 0; k < cn; k++) {
+        const cx = x + w * ((k + 0.5) / cn) - 210*scale;
+        ctx.fillRect(cx, y - 260*scale, 420*scale, 240*scale); ctx.strokeRect(cx, y - 260*scale, 420*scale, 240*scale);
+        ctx.fillRect(cx, y + h + 20*scale, 420*scale, 240*scale); ctx.strokeRect(cx, y + h + 20*scale, 420*scale, 240*scale);
       }
+      ctx.fillStyle = it.color; ctx.strokeStyle = (dragCadItem === it) ? '#B88A52' : it.border;
+      ctx.lineWidth = (dragCadItem === it ? 2.4 : 1.5) * devicePixelRatio;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 8*devicePixelRatio); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.roundRect(x, y, w, h, 6*devicePixelRatio); ctx.fill(); ctx.stroke();
+      if (it.kind === 'tv') { ctx.fillStyle = '#181715'; ctx.fillRect(x+w*0.18, y+h*0.62, w*0.64, Math.max(3, h*0.14)); }
     }
 
-    ctx.fillStyle = '#181715';
-    ctx.font = `600 ${10.5 * devicePixelRatio}px -apple-system, sans-serif`;
-    ctx.textAlign = 'center';
+    ctx.fillStyle = '#181715'; ctx.font = `600 ${10 * devicePixelRatio}px -apple-system, sans-serif`; ctx.textAlign = 'center';
     ctx.fillText(it.label, x + w/2, y + h/2 - 2 * devicePixelRatio);
-    ctx.fillStyle = '#7C7770';
-    ctx.font = `${9 * devicePixelRatio}px monospace`;
+    ctx.fillStyle = '#7C7770'; ctx.font = `${8.8 * devicePixelRatio}px monospace`;
     ctx.fillText(it.sub, x + w/2, y + h/2 + 11 * devicePixelRatio);
   }
 
-  // Real-time Millimeter Laser Clearances
-  const sofa = cadItems.find(i => i.id === 'sofa');
-  const tbl  = cadItems.find(i => i.id === 'table');
-  const tv   = cadItems.find(i => i.id === 'tv');
-  const d1 = Math.round(tbl.y - (sofa.y + sofa.h));
-  const d2 = Math.round(tv.y - (tbl.y + tbl.h));
-  const vd = Math.round((tv.y + tv.h/2) - (sofa.y + sofa.h * 0.5));
-
-  const drawLaser = (xMm, y1Mm, y2Mm, distMm, idealMin) => {
-    const lx = ox + xMm * scale;
-    const ly1 = oy + y1Mm * scale, ly2 = oy + y2Mm * scale;
+  const drawLaserV = (xMm, y1Mm, y2Mm, distMm, idealMin) => {
+    const lx = ox + xMm * scale, ly1 = oy + y1Mm * scale, ly2 = oy + y2Mm * scale;
     const isOk = distMm >= idealMin;
     ctx.strokeStyle = isOk ? '#B88A52' : '#C24B3B';
-    ctx.setLineDash([4 * devicePixelRatio, 3 * devicePixelRatio]);
-    ctx.lineWidth = 1.6 * devicePixelRatio;
-    ctx.beginPath(); ctx.moveTo(lx, ly1); ctx.lineTo(lx, ly2); ctx.stroke();
-    ctx.setLineDash([]);
-    // End ticks
-    ctx.beginPath();
-    ctx.moveTo(lx - 6*devicePixelRatio, ly1); ctx.lineTo(lx + 6*devicePixelRatio, ly1);
-    ctx.moveTo(lx - 6*devicePixelRatio, ly2); ctx.lineTo(lx + 6*devicePixelRatio, ly2);
-    ctx.stroke();
-    // Pill readout
+    ctx.setLineDash([4*devicePixelRatio, 3*devicePixelRatio]); ctx.lineWidth = 1.6*devicePixelRatio;
+    ctx.beginPath(); ctx.moveTo(lx, ly1); ctx.lineTo(lx, ly2); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(lx-6*devicePixelRatio, ly1); ctx.lineTo(lx+6*devicePixelRatio, ly1);
+    ctx.moveTo(lx-6*devicePixelRatio, ly2); ctx.lineTo(lx+6*devicePixelRatio, ly2); ctx.stroke();
     const midY = (ly1 + ly2) / 2;
-    const txt = `${distMm} mm`;
     ctx.fillStyle = isOk ? '#181715' : '#C24B3B';
-    ctx.beginPath();
-    ctx.roundRect(lx + 6*devicePixelRatio, midY - 9*devicePixelRatio, 54*devicePixelRatio, 18*devicePixelRatio, 9*devicePixelRatio);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `600 ${9.5 * devicePixelRatio}px monospace`;
-    ctx.textAlign = 'center';
-    ctx.fillText(txt, lx + 33*devicePixelRatio, midY + 3.5*devicePixelRatio);
+    ctx.beginPath(); ctx.roundRect(lx + 6*devicePixelRatio, midY - 9*devicePixelRatio, 56*devicePixelRatio, 18*devicePixelRatio, 9*devicePixelRatio); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = `600 ${9.2*devicePixelRatio}px monospace`; ctx.textAlign = 'center';
+    ctx.fillText(`${distMm} mm`, lx + 34*devicePixelRatio, midY + 3.5*devicePixelRatio);
   };
 
-  drawLaser(tbl.x + tbl.w/2, sofa.y + sofa.h, tbl.y, d1, 380);
-  drawLaser(tbl.x + tbl.w/2, tbl.y + tbl.h, tv.y, d2, 600);
-
-  const e1 = document.getElementById('mSofaTable');
-  e1.textContent = `${d1} mm · ${d1 < 350 ? '偏挤预警' : d1 <= 650 ? '黄金取物' : '宽敞宽松'}`;
-  e1.className = 'cad-metric-v ' + (d1 < 350 ? 'warn' : 'ok');
-
-  const e2 = document.getElementById('mTableTv');
-  e2.textContent = `${d2} mm · ${d2 < 600 ? '过道偏窄' : '黄金过道'}`;
-  e2.className = 'cad-metric-v ' + (d2 < 600 ? 'warn' : 'ok');
-
-  document.getElementById('mViewDist').textContent = `${vd.toLocaleString()} mm`;
+  const e1 = document.getElementById('mSofaTable'), e2 = document.getElementById('mTableTv'), e3 = document.getElementById('mViewDist');
+  if (cadRoomType === 'living') {
+    const sofa = cadItems.find(i => i.id==='sofa'), tbl = cadItems.find(i => i.id==='table'), tv = cadItems.find(i => i.id==='tv');
+    const d1 = Math.round(tbl.y - (sofa.y + sofa.h)), d2 = Math.round(tv.y - (tbl.y + tbl.h)), vd = Math.round((tv.y+tv.h/2)-(sofa.y+sofa.h*0.5));
+    drawLaserV(tbl.x + tbl.w/2, sofa.y + sofa.h, tbl.y, d1, 380);
+    drawLaserV(tbl.x + tbl.w/2, tbl.y + tbl.h, tv.y, d2, 600);
+    e1.textContent = `${d1} mm · ${d1 < 350 ? '偏挤预警' : d1 <= 650 ? '黄金取物' : '宽敞宽松'}`; e1.className = 'cad-metric-v ' + (d1 < 350 ? 'warn' : 'ok');
+    e2.textContent = `${d2} mm · ${d2 < 600 ? '过道偏窄' : '黄金过道'}`; e2.className = 'cad-metric-v ' + (d2 < 600 ? 'warn' : 'ok');
+    e3.textContent = `${vd.toLocaleString()} mm`; e3.className = 'cad-metric-v';
+  } else if (cadRoomType === 'bedroom') {
+    const bed = cadItems.find(i => i.id==='bed'), ward = cadItems.find(i => i.id==='ward');
+    const dDoor = Math.round(ward.y - (bed.y + bed.h));
+    const dSide = Math.round(Math.min(bed.x, roomDim.w - (bed.x + bed.w)));
+    drawLaserV(bed.x + bed.w/2, bed.y + bed.h, ward.y, dDoor, 600);
+    e1.textContent = `${dDoor} mm · ${dDoor < 500 ? '开门打架预警' : dDoor < 650 ? '适合推拉门' : '平开门无压力'}`;
+    e1.className = 'cad-metric-v ' + (dDoor < 500 ? 'warn' : 'ok');
+    e2.textContent = `${dSide} mm · ${dSide < 480 ? '建议 40cm 窄柜' : '可放 50cm 床头柜'}`;
+    e2.className = 'cad-metric-v ' + (dSide < 480 ? 'warn' : 'ok');
+    e3.textContent = dDoor >= 650 ? '推荐：一门到顶平开门' : (dDoor >= 500 ? '推荐：极简静音推拉门' : '建议换 1.5m 床或挪衣柜');
+    e3.className = 'cad-metric-v ' + (dDoor < 500 ? 'warn' : 'ok');
+  } else {
+    const dt = cadItems.find(i => i.id==='dtable'), sb = cadItems.find(i => i.id==='sidebd');
+    const dPull = Math.round(sb.y - (dt.y + dt.h));
+    const dSide = Math.round(Math.min(dt.x, roomDim.w - (dt.x + dt.w)));
+    drawLaserV(dt.x + dt.w/2, dt.y + dt.h, sb.y, dPull, 800);
+    e1.textContent = `${dPull} mm · ${dPull < 750 ? '拉椅偏紧' : '拉椅+背后通行'}`;
+    e1.className = 'cad-metric-v ' + (dPull < 750 ? 'warn' : 'ok');
+    e2.textContent = `${dSide} mm · ${dSide < 650 ? '略紧凑' : '流畅过道'}`;
+    e2.className = 'cad-metric-v ' + (dSide < 650 ? 'warn' : 'ok');
+    e3.textContent = (dPull >= 800 && dSide >= 650) ? '黄金餐厅动线' : '建议平日收合 1.35m';
+    e3.className = 'cad-metric-v ' + (dPull < 750 ? 'warn' : 'ok');
+  }
 }
 
 (function initCadDrag(){
@@ -2781,20 +3270,15 @@ function drawCad() {
   const getMm = (e) => {
     const r = cv.getBoundingClientRect();
     const { scale, ox, oy } = cadMetricsTransform();
-    const px = (e.clientX - r.left) * devicePixelRatio;
-    const py = (e.clientY - r.top) * devicePixelRatio;
-    return { x: (px - ox) / scale, y: (py - oy) / scale };
+    return { x: ((e.clientX - r.left)*devicePixelRatio - ox) / scale, y: ((e.clientY - r.top)*devicePixelRatio - oy) / scale };
   };
   cv.addEventListener('pointerdown', e => {
     const p = getMm(e);
     for (let i = cadItems.length - 1; i >= 0; i--) {
       const it = cadItems[i];
       if (p.x >= it.x && p.x <= it.x + it.w && p.y >= it.y && p.y <= it.y + it.h) {
-        dragCadItem = it;
-        dragOff = { x: p.x - it.x, y: p.y - it.y };
-        cv.setPointerCapture(e.pointerId);
-        drawCad();
-        break;
+        dragCadItem = it; dragOff = { x: p.x - it.x, y: p.y - it.y };
+        cv.setPointerCapture(e.pointerId); drawCad(); break;
       }
     }
   });
@@ -3423,6 +3907,9 @@ function syncStoreDom() {
 window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('heroDayImg').src = PHOTO_ASSETS.showroom_day || '';
   document.getElementById('heroNightImg').src = PHOTO_ASSETS.showroom_night || '';
+  renderStudioControls();
+  renderAnatomyCards();
+  setCadRoom('living');
   xImg.onload = () => drawXray();
   xImg.src = PHOTO_ASSETS.sofa_cream || '';
 

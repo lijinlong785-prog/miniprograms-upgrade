@@ -121,5 +121,27 @@ module.exports = [
     custom: '可订 ⌀600 / ⌀1000，约 12 天',
     img: '/images/v4/tv_console.jpg', big: '/images/v4/tv_console.jpg',
     photo: '示意图，非实拍'
+  },
+  {
+    id: 'p11', name: '奶油岩板圆角床头柜（双抽）', cat: '卧室', series: '奶油风系列',
+    material: 'E0 实木颗粒板 + 12mm 岩板台面 + 静音滑轨',
+    size: '500 × 400 × 480 mm（可订 40cm 窄款）',
+    price: '420 / 个', stock: '现货 8 个', lead: '现货 · 今天下单明天送',
+    desc: '大圆弧防磕碰倒角，顶部 12mm 岩板放热杯加湿器不留水印，配主卧大床买一对最协调。',
+    honest: '柜体是实木颗粒板贴皮非纯实木；小主卧可选 40cm 窄款，给衣柜平开门留足空间。',
+    custom: '可订 400mm / 500mm 宽、可选悬浮壁挂或落地款，约 10 天',
+    img: '/images/v4/bed_soft.jpg', big: '/images/v4/bed_soft.jpg',
+    photo: '示意图，非实拍 · 店里现货可拎走'
+  },
+  {
+    id: 'p12', name: '奶油肤感岩板餐边柜 1.4m', cat: '餐厅', series: '奶油风系列',
+    material: 'E0 肤感门板 + 12mm 岩板操作台',
+    size: '1400 × 400 × 860 mm（背板留插座孔）',
+    price: '1,480', stock: '现货 2 组', lead: '现货 · 今天下单明天送',
+    desc: '咖啡机、电饭煲、直饮机全放岩板台上不怕烫不渗水，下柜三门双抽收纳零碎杂物。',
+    honest: '不含上门改墙面电路，背板已留走线孔；柜体为实木颗粒板非全实木。',
+    custom: '可订 1.2m / 1.6m / 通顶餐边柜，约 15 天',
+    img: '/images/v4/wardrobe_cream.jpg', big: '/images/v4/wardrobe_cream.jpg',
+    photo: '示意图，非实拍'
   }
 ]
