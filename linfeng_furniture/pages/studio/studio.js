@@ -36,6 +36,11 @@ const SCENE_FORMS = {
     { k: 'v10', n: '1.0m 小卧室翻盖', dim: '1000 × 400 × 780 mm · ¥880 起' },
     { k: 'v12', n: '1.2m 侧斗柜伸缩', dim: '1200 × 420 × 780 mm · ¥1,280 起' },
     { k: 'v14', n: '1.4m 旗舰六斗柜', dim: '1400 × 450 × 780 mm · ¥1,580 起' }
+  ],
+  bunk: [
+    { k: 'k10', n: '1.0m 小儿童房', dim: '2000 × 1050 × 1780 mm · ¥2,380 含垫' },
+    { k: 'k12', n: '1.2m 二胎标准', dim: '2000 × 1250 × 1800 mm · ¥2,680 含垫' },
+    { k: 'k15', n: '1.5m 带下铺拖床', dim: '2000 × 1500 × 1800 mm · ¥3,280 全套' }
   ]
 }
 
@@ -46,7 +51,7 @@ Page({
   data: {
     mode: '3d', scene: 'sofa', cam: 'angle', form: 'lshape', fabric: 'cream',
     wall: 'white', floor: 'oak', table: 'round', doorMode: 'glass',
-    customPhoto: '', customHex: '',
+    customPhoto: '', customHex: '', roomBgPath: '',
     formOptions: SCENE_FORMS.sofa,
     sunHour: 14, sunLabel: '14:00 日光', dimText: SCENE_FORMS.sofa[1].dim,
     cadRoom: 'living',
@@ -160,6 +165,27 @@ Page({
     this.setData({ fabric: 'cream', customPhoto: '', customHex: '' }, () => this.draw3d())
   },
 
+  uploadRoomBg() {
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      success: (res) => {
+        const p = res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath
+        if (!p || !this.canvas3d) return
+        const img = this.canvas3d.createImage()
+        img.onload = () => {
+          this.roomBgImg = img
+          this.setData({ roomBgPath: p }, () => this.draw3d())
+          wx.showToast({ title: '已进入 AR 实景试摆，可拖转 3D 家具', icon: 'none' })
+        }
+        img.src = p
+      }
+    })
+  },
+  clearRoomBg() {
+    this.roomBgImg = null
+    this.setData({ roomBgPath: '' }, () => this.draw3d())
+  },
+
   setCam(e) {
     const c = e.currentTarget.dataset.c
     if (c === 'front')  { this.yaw = 0.0; this.pitch = this.data.scene === 'wardrobe' ? 0.16 : 0.28 }
@@ -201,7 +227,7 @@ Page({
   },
 
   proj(x, y, z) {
-    const yOff = this.data.scene === 'wardrobe' ? -0.55 : 0
+    const yOff = this.data.scene === 'wardrobe' ? -0.55 : (this.data.scene === 'bunk' ? -0.35 : 0)
     const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw)
     const x1 = x * cy - z * sy
     const z1 = x * sy + z * cy
@@ -304,20 +330,23 @@ Page({
     const lampPos = this.data.scene === 'dining' ? [0, 1.65, 0] : [-1.1, 1.4, -0.15]
     ctx.clearRect(0, 0, W, H)
 
-    ctx.fillStyle = isNight ? '#211C18' : (this.data.wall === 'cream' ? '#FAF4EA' : (this.data.wall === 'oak' ? '#F3EAE0' : '#FFFFFF'))
-    ctx.fillRect(0, 0, W, H)
-    if (this.data.wall === 'oak') {
-      ctx.fillStyle = isNight ? 'rgba(184,138,82,0.12)' : 'rgba(170,132,90,0.18)'
-      for (let i = 0; i < 30; i++) ctx.fillRect(i * (W / 30), 0, W / 60, H * 0.65)
+    if (this.roomBgImg) {
+      ctx.drawImage(this.roomBgImg, 0, 0, W, H)
+    } else {
+      ctx.fillStyle = isNight ? '#211C18' : (this.data.wall === 'cream' ? '#FAF4EA' : (this.data.wall === 'oak' ? '#F3EAE0' : '#FFFFFF'))
+      ctx.fillRect(0, 0, W, H)
+      if (this.data.wall === 'oak') {
+        ctx.fillStyle = isNight ? 'rgba(184,138,82,0.12)' : 'rgba(170,132,90,0.18)'
+        for (let i = 0; i < 30; i++) ctx.fillRect(i * (W / 30), 0, W / 60, H * 0.65)
+      }
+      const fp = [this.proj(-4.2, 0, -2.4), this.proj(4.2, 0, -2.4), this.proj(4.2, 0, 3.6), this.proj(-4.2, 0, 3.6)]
+      ctx.beginPath(); fp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath()
+      ctx.fillStyle = isNight ? '#30251C' : (this.data.floor === 'tile' ? '#E6E5E1' : '#E7D8C2'); ctx.fill()
+
+      const rp = [this.proj(-2.35, 0.01, -1.05), this.proj(2.35, 0.01, -1.05), this.proj(2.35, 0.01, 1.95), this.proj(-2.35, 0.01, 1.95)]
+      ctx.beginPath(); rp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath()
+      ctx.fillStyle = isNight ? '#3E352C' : '#F6F3EC'; ctx.fill()
     }
-
-    const fp = [this.proj(-4.2, 0, -2.4), this.proj(4.2, 0, -2.4), this.proj(4.2, 0, 3.6), this.proj(-4.2, 0, 3.6)]
-    ctx.beginPath(); fp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath()
-    ctx.fillStyle = isNight ? '#30251C' : (this.data.floor === 'tile' ? '#E6E5E1' : '#E7D8C2'); ctx.fill()
-
-    const rp = [this.proj(-2.35, 0.01, -1.05), this.proj(2.35, 0.01, -1.05), this.proj(2.35, 0.01, 1.95), this.proj(-2.35, 0.01, 1.95)]
-    ctx.beginPath(); rp.forEach((p, i) => i ? ctx.lineTo(p.sx, p.sy) : ctx.moveTo(p.sx, p.sy)); ctx.closePath()
-    ctx.fillStyle = isNight ? '#3E352C' : '#F6F3EC'; ctx.fill()
 
     const fab = FABRICS[this.data.fabric] || FABRICS.cream
     const pil = [Math.min(255, Math.round(fab.base[0] * 0.72 + 72)), Math.min(255, Math.round(fab.base[1] * 0.72 + 70)), Math.min(255, Math.round(fab.base[2] * 0.72 + 65))]
@@ -396,13 +425,23 @@ Page({
       if (isNight) this.addBox(faces, 0, 0.17, cz + 0.04, tw * 0.88, 0.02, 0.06, [255, 232, 176], [255, 246, 210], lightDir, viewDir, isNight, lampPos)
       const sw = Math.min(1.82, tw * 0.78), sh = sw * 0.56
       this.addBox(faces, 0, 1.24, -0.92, sw, sh, 0.04, [34, 36, 40], [76, 80, 88], lightDir, viewDir, isNight, lampPos)
-    } else {
+    } else if (this.data.scene === 'vanity') {
       const vw = this.data.form === 'v10' ? 1.10 : (this.data.form === 'v14' ? 1.52 : 1.32), cz = -0.55
       this.addBox(faces, -0.15, 0.72, cz, vw * 0.76, 0.15, 0.42, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos)
       this.addBox(faces, -0.15, 0.81, cz, vw * 0.78, 0.028, 0.44, [246, 244, 240], [255, 255, 255], lightDir, viewDir, isNight, lampPos)
       if (this.data.form !== 'v10') this.addBox(faces, vw * 0.34, 0.36, cz, 0.44, 0.64, 0.44, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos)
       this.addCushion(faces, -0.15, 1.12, cz - 0.12, 0.27, 0.27, 0.025, 0.95, 0.95, isNight ? [255, 236, 186] : [224, 230, 236], [255, 252, 240], lightDir, viewDir, isNight, lampPos, 0)
       this.addCushion(faces, -0.15, 0.44, 0.12, 0.22, 0.08, 0.22, 0.55, 0.55, pil, [255, 253, 249], lightDir, viewDir, isNight, lampPos, 0)
+    } else {
+      const pine = [226, 198, 158], pineHi = [245, 224, 190], cz = -0.15, hd = this.data.form === 'k15' ? 0.68 : 0.56
+      for (const px of [-0.96, 0.96]) for (const pz of [cz - hd, cz + hd]) this.addBox(faces, px, 0.88, pz, 0.07, 1.76, 0.07, pine, pineHi, lightDir, viewDir, isNight, lampPos)
+      for (const ry of [0.34, 1.24]) {
+        this.addBox(faces, 0, ry, cz - hd, 2.0, 0.12, 0.05, pine, pineHi, lightDir, viewDir, isNight, lampPos)
+        this.addBox(faces, 0, ry, cz + hd, 2.0, 0.12, 0.05, pine, pineHi, lightDir, viewDir, isNight, lampPos)
+        this.addCushion(faces, 0, ry + 0.12, cz, 0.92, 0.08, hd - 0.06, 0.34, 0.34, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, 0)
+      }
+      this.addBox(faces, -0.16, 1.54, cz + hd, 1.44, 0.06, 0.04, pine, pineHi, lightDir, viewDir, isNight, lampPos)
+      this.addBox(faces, 0.72, 0.78, cz + hd + 0.05, 0.32, 1.52, 0.05, pine, pineHi, lightDir, viewDir, isNight, lampPos)
     }
 
     faces.sort((a, b) => b.depth - a.depth)

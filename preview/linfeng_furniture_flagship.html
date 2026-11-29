@@ -238,6 +238,12 @@
   }
   .canvas-3d-box:active { cursor: grabbing; }
   #sofa3dCanvas { width: 100%; height: 100%; display: block; }
+
+  .ar-room-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; z-index: 1; pointer-events: none; }
+  .ar-room-bg.show { display: block; }
+  #sofa3dCanvas { position: relative; z-index: 2; }
+  .ar-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; background: #FAF6F0; border: 1px solid #E8D9C2; border-radius: 12px; font-size: 11px; }
+
   .hud-top-left {
     position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 3;
   }
@@ -757,6 +763,7 @@
           <div class="cabin-layout">
             <div>
               <div class="canvas-3d-box" id="sofa3dWrap">
+                <img id="arRoomBgImg" class="ar-room-bg" alt="我家实景背景" />
                 <canvas id="sofa3dCanvas"></canvas>
                 <div class="hud-top-left">
                   <span class="hud-badge" id="hudFormLabel">2.8m L型贵妃位</span>
@@ -777,6 +784,19 @@
                     <button class="zoom-btn" onclick="adjustZoom(0.12)">+</button>
                   </div>
                 </div>
+              </div>
+              <div class="ar-bar" id="arRoomBar">
+                <span style="font-weight:700;color:#181715;">AR 实景试摆</span>
+                <label class="photo3d-btn" for="arRoomFile" style="padding:4px 10px;">
+                  传我家客厅/卧室照试摆
+                </label>
+                <input type="file" id="arRoomFile" accept="image/*" style="display:none;" onchange="onUploadArRoom(this)" />
+                <button type="button" class="photo3d-btn ghost" style="padding:4px 10px;" onclick="demoArRoom()">用样板间实景试摆</button>
+                <span id="arOffsetWrap" style="display:none;align-items:center;gap:5px;margin-left:auto;">
+                  <span style="color:#7C7770;">贴地高度</span>
+                  <input type="range" min="-0.45" max="0.45" step="0.02" value="-0.12" style="width:76px;accent-color:#B88A52;" oninput="setArOffsetY(this.value)" />
+                  <button type="button" class="btn-ghost-sm" style="padding:2px 8px;font-size:10px;" onclick="clearArRoom()">退出实景</button>
+                </span>
               </div>
             </div>
 
@@ -1046,6 +1066,19 @@
           <div class="sec-title">全屋高性价比现货方案</div>
           <div class="sec-desc">一键载入清单，自动匹配满减礼券并导出高清 PNG 报价海报发家人商量</div>
 
+          <!-- Whole-House Smart Budget Planner -->
+          <div class="stone-panel" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:700;color:#181715;">按预算一键智能配全屋（自动叠满减券）</span>
+              <span style="font-size:11px;color:#B88A52;">客/餐/卧配齐不超支</span>
+            </div>
+            <div class="chip-row">
+              <button class="chip" onclick="applySmartBudget(8000)">¥8,000 轻享两居</button>
+              <button class="chip active" onclick="applySmartBudget(14000)">¥14,000 舒适三居</button>
+              <button class="chip" onclick="applySmartBudget(22000)">¥22,000 改善四居</button>
+            </div>
+          </div>
+
           <div style="display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px;" id="packagesList"></div>
         </div>
 
@@ -1092,6 +1125,23 @@
               </button>
               <button class="btn-dark" onclick="copyQuoteToVisit()">带清单预约到店</button>
             </div>
+          </div>
+
+          <!-- Elevator & Doorway Fit Calculator -->
+          <div class="hairline-card" style="padding:15px;margin-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <div style="font-size:14px;font-weight:700;color:#181715;">电梯 &amp; 入户门通关实测计算器</div>
+                <div style="font-size:11px;color:#7C7770;">输入小区电梯尺寸，立即核验清单中每件家具能否顺利进梯</div>
+              </div>
+              <span class="wx-brand-tag">防退货必测</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;">
+              <div><label style="font-size:10px;color:#7C7770;">电梯门宽 (cm)</label><input type="number" class="input-box" style="padding:6px 8px;font-size:12px;" id="elDoorW" value="90" min="65" max="150" oninput="renderElevatorCheck()" /></div>
+              <div><label style="font-size:10px;color:#7C7770;">轿厢进深 (cm)</label><input type="number" class="input-box" style="padding:6px 8px;font-size:12px;" id="elDepth" value="140" min="90" max="260" oninput="renderElevatorCheck()" /></div>
+              <div><label style="font-size:10px;color:#7C7770;">轿厢净高 (cm)</label><input type="number" class="input-box" style="padding:6px 8px;font-size:12px;" id="elHeight" value="218" min="185" max="260" oninput="renderElevatorCheck()" /></div>
+            </div>
+            <div id="elevatorCheckList" style="display:grid;gap:6px;"></div>
           </div>
         </div>
       </section>
@@ -2440,7 +2490,7 @@ function compileShader(gl, type, src) {
 function initWebGL3D() {
   const c = document.getElementById('sofa3dCanvas');
   if (!c) return;
-  gl = c.getContext('webgl', { antialias: true, alpha: false, preserveDrawingBuffer: true });
+  gl = c.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
   if (!gl) return;
   const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
   const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
@@ -2646,10 +2696,12 @@ function rebuildSofaSceneMesh(st) {
   const mLacq  = [7, 0.62, 0.03, 1.0];
   const mGlass = [8, 0.14, 0.45, 0.95];
 
-  // Architectural Room Floor & Back Wall
+  // Architectural Room Floor & Back Wall (hidden in AR Real-Room Try-On so 3D furniture sits seamlessly on user's home photo!)
   const wallZ = (st.scene === 'wardrobe' || st.scene === 'tv' || st.scene === 'vanity') ? -1.16 : -2.1;
-  addQuadMesh(m, [-6.5, 0, wallZ], [6.5, 0, wallZ], [6.5, 0, 5.5], [-6.5, 0, 5.5], [0, 1, 0], [230,220,205], mFloor);
-  addQuadMesh(m, [-6.5, 0, wallZ], [-6.5, 4.4, wallZ], [6.5, 4.4, wallZ], [6.5, 0, wallZ], [0, 0, 1], [248,246,242], mWall);
+  if (!arState.active) {
+    addQuadMesh(m, [-6.5, 0, wallZ], [6.5, 0, wallZ], [6.5, 0, 5.5], [-6.5, 0, 5.5], [0, 1, 0], [230,220,205], mFloor);
+    addQuadMesh(m, [-6.5, 0, wallZ], [-6.5, 4.4, wallZ], [6.5, 4.4, wallZ], [6.5, 0, wallZ], [0, 0, 1], [248,246,242], mWall);
+  }
 
   let halfW = 1.4, lamp1 = [-1.0, 1.5, -0.15], lamp2 = [1.0, 1.5, -0.15];
 
@@ -2658,11 +2710,11 @@ function rebuildSofaSceneMesh(st) {
     const hw = totalW * 0.5, baseZ = -0.36;
     halfW = hw;
     // Framed gallery canvas
-    addQuadMesh(m, [-0.95, 1.38, -2.06], [-0.95, 2.38, -2.06], [0.95, 2.38, -2.06], [0.95, 1.38, -2.06], [0,0,1], [242,238,231], [1,0.85,0,0.97]);
-    addQuadMesh(m, [-0.99, 1.34, -2.08], [-0.99, 2.42, -2.08], [0.99, 2.42, -2.08], [0.99, 1.34, -2.08], [0,0,1], [192,164,126], mBrass);
+    if (!arState.active) addQuadMesh(m, [-0.95, 1.38, -2.06], [-0.95, 2.38, -2.06], [0.95, 2.38, -2.06], [0.95, 1.38, -2.06], [0,0,1], [242,238,231], [1,0.85,0,0.97]);
+    if (!arState.active) addQuadMesh(m, [-0.99, 1.34, -2.08], [-0.99, 2.42, -2.08], [0.99, 2.42, -2.08], [0.99, 1.34, -2.08], [0,0,1], [192,164,126], mBrass);
     // Rug
     const rugW = 2.35 + st.morphI * 0.38;
-    addQuadMesh(m, [-rugW, 0.008, -1.06], [rugW, 0.008, -1.06], [rugW, 0.008, 1.98], [-rugW, 0.008, 1.98], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-rugW, 0.008, -1.06], [rugW, 0.008, -1.06], [rugW, 0.008, 1.98], [-rugW, 0.008, 1.98], [0,1,0], [245,242,236], mRug);
     // Brass legs
     const legProf = [[0.016,0],[0.020,0.08],[0.028,0.16]];
     for (const lx of [-hw+0.22, 0, hw-0.22]) {
@@ -2719,10 +2771,10 @@ function rebuildSofaSceneMesh(st) {
     const hw = bedW * 0.5, bedLen = 2.10, headZ = -0.94;
     halfW = hw;
     // Bedroom Rug
-    addQuadMesh(m, [-hw-0.95, 0.008, -0.75], [hw+0.95, 0.008, -0.75], [hw+0.95, 0.008, 1.72], [-hw-0.95, 0.008, 1.72], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-hw-0.95, 0.008, -0.75], [hw+0.95, 0.008, -0.75], [hw+0.95, 0.008, 1.72], [-hw-0.95, 0.008, 1.72], [0,1,0], [245,242,236], mRug);
     // Gallery Frame above headboard
-    addQuadMesh(m, [-0.62, 1.48, -2.06], [-0.62, 2.28, -2.06], [0.62, 2.28, -2.06], [0.62, 1.48, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
-    addQuadMesh(m, [-0.65, 1.45, -2.08], [-0.65, 2.31, -2.08], [0.65, 2.31, -2.08], [0.65, 1.45, -2.08], [0,0,1], [192,164,126], mBrass);
+    if (!arState.active) addQuadMesh(m, [-0.62, 1.48, -2.06], [-0.62, 2.28, -2.06], [0.62, 2.28, -2.06], [0.62, 1.48, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
+    if (!arState.active) addQuadMesh(m, [-0.65, 1.45, -2.08], [-0.65, 2.31, -2.08], [0.65, 2.31, -2.08], [0.65, 1.45, -2.08], [0,0,1], [192,164,126], mBrass);
     // Brass short legs
     const legProf = [[0.018,0],[0.024,0.12]];
     for (const lx of [-hw+0.16, hw-0.16]) {
@@ -2783,7 +2835,7 @@ function rebuildSofaSceneMesh(st) {
     const wW = st.form === 'w18' ? 1.84 : (st.form === 'w28' ? 2.68 : 2.34);
     const wH = 2.32, wD = 0.62, hw = wW * 0.5, cz = -0.82;
     halfW = hw;
-    addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.35], [-hw-0.45, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.35], [-hw-0.45, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
     // Outer Carcass Box (back, top, bottom plinth, left & right side walls)
     const carCol = [232, 224, 212], intCol = [218, 204, 186];
     addBoxMesh(m, 0, wH*0.5, cz - wD*0.5 + 0.02, wW, wH, 0.03, intCol, mLacq); // back
@@ -2869,10 +2921,10 @@ function rebuildSofaSceneMesh(st) {
     const tblD = 0.88, hw = tblW * 0.5;
     halfW = hw;
     // Subtle Gallery Frame
-    addQuadMesh(m, [-0.88, 1.38, -2.06], [-0.88, 2.30, -2.06], [0.88, 2.30, -2.06], [0.88, 1.38, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
-    addQuadMesh(m, [-0.91, 1.35, -2.08], [-0.91, 2.33, -2.08], [0.91, 2.33, -2.08], [0.91, 1.35, -2.08], [0,0,1], [192,164,126], mBrass);
+    if (!arState.active) addQuadMesh(m, [-0.88, 1.38, -2.06], [-0.88, 2.30, -2.06], [0.88, 2.30, -2.06], [0.88, 1.38, -2.06], [0,0,1], [244,240,234], [1,0.85,0,0.98]);
+    if (!arState.active) addQuadMesh(m, [-0.91, 1.35, -2.08], [-0.91, 2.33, -2.08], [0.91, 2.33, -2.08], [0.91, 1.35, -2.08], [0,0,1], [192,164,126], mBrass);
     // Dining Rug
-    addQuadMesh(m, [-hw-0.78, 0.008, -1.20], [hw+0.78, 0.008, -1.20], [hw+0.78, 0.008, 1.24], [-hw-0.78, 0.008, 1.24], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-hw-0.78, 0.008, -1.20], [hw+0.78, 0.008, -1.20], [hw+0.78, 0.008, 1.24], [-hw-0.78, 0.008, 1.24], [0,1,0], [245,242,236], mRug);
     // 12mm Sintered Stone Tabletop (Carrara White or Warm Matte Travertine)
     const topCol = st.stoneTop === 'carrara' ? stoneCol : travCol;
     const topMat = st.stoneTop === 'carrara' ? mStone : mTrav;
@@ -2922,7 +2974,7 @@ function rebuildSofaSceneMesh(st) {
     const hw = tvW * 0.5, cz = -0.88, isFloat = st.tvMount === 'float';
     const bodyY = isFloat ? 0.34 : 0.25, bodyH = 0.32;
     halfW = hw;
-    addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.45], [-hw-0.45, 0.008, 1.45], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.45], [-hw-0.45, 0.008, 1.45], [0,1,0], [245,242,236], mRug);
     // Main Console Carcass + 4 Segmented Drawer Fronts with Champagne Pulls
     addSuperellipsoidMesh(m, { cx:0, cy:bodyY, cz, rx:hw, ry:bodyH*0.5, rz:0.22, e1:0.20, e2:0.22, segU:24, segV:8, col:fab, matVec:mLacq });
     const topCol = st.stoneTop === 'carrara' ? stoneCol : travCol;
@@ -2966,7 +3018,7 @@ function rebuildSofaSceneMesh(st) {
     const vW = st.form === 'v10' ? 1.08 : (st.form === 'v14' ? 1.54 : 1.32);
     const hw = vW * 0.5, cz = -0.68, deskY = 0.76;
     halfW = hw;
-    addQuadMesh(m, [-1.45, 0.008, -0.35], [1.45, 0.008, -0.35], [1.45, 0.008, 1.30], [-1.45, 0.008, 1.30], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-1.45, 0.008, -0.35], [1.45, 0.008, -0.35], [1.45, 0.008, 1.30], [-1.45, 0.008, 1.30], [0,1,0], [245,242,236], mRug);
     // Main Vanity Desk Body + 12mm Sintered Stone Top + 2 Shallow Cosmetic Drawers
     const deskW = st.form === 'v10' ? vW : vW * 0.74;
     const deskCx = st.form === 'v10' ? 0 : -vW * 0.13;
@@ -3019,7 +3071,7 @@ function rebuildSofaSceneMesh(st) {
     const hl = bLen * 0.5, hd = bDep * 0.5, cz = -0.20, bH = 1.76;
     halfW = hl;
     const pineCol = [226, 198, 158];
-    addQuadMesh(m, [-hl-0.65, 0.008, -1.05], [hl+0.65, 0.008, -1.05], [hl+0.65, 0.008, 1.35], [-hl-0.65, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
+    if (!arState.active) addQuadMesh(m, [-hl-0.65, 0.008, -1.05], [hl+0.65, 0.008, -1.05], [hl+0.65, 0.008, 1.35], [-hl-0.65, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
     // 4 Solid Pine Corner Posts
     for (const px of [-hl+0.04, hl-0.04]) for (const pz of [cz-hd+0.04, cz+hd-0.04]) {
       addBoxMesh(m, px, bH*0.5, pz, 0.072, bH, 0.072, pineCol, mLacq);
@@ -3102,7 +3154,7 @@ function render3DLoop() {
     st.morphL += (tL - st.morphL) * 0.14;
     st.morphI += (tI - st.morphI) * 0.14;
 
-    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.tvMount}|${st.mirrorStyle}|${st.bunkLadder||'right'}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
+    const meshKey = `${arState.active?1:0}|${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.tvMount}|${st.mirrorStyle}|${st.bunkLadder||'right'}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
     if (meshKey !== lastMeshKey) {
       rebuildSofaSceneMesh(st);
       lastMeshKey = meshKey;
@@ -3112,11 +3164,11 @@ function render3DLoop() {
     const tw = Math.max(300, Math.round(c.clientWidth * devicePixelRatio)), th = Math.max(220, Math.round(c.clientHeight * devicePixelRatio));
     if (c.width !== tw || c.height !== th) { c.width = tw; c.height = th; gl.viewport(0, 0, tw, th); }
     const isNight = st.sunHour >= 18 ? 1.0 : 0.0;
-    gl.clearColor(isNight ? 0.08 : 0.96, isNight ? 0.075 : 0.955, isNight ? 0.07 : 0.94, 1.0);
+    if (arState.active) gl.clearColor(0, 0, 0, 0); else gl.clearColor(isNight ? 0.08 : 0.96, isNight ? 0.075 : 0.955, isNight ? 0.07 : 0.94, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     const dist = ({ wardrobe:5.35, bed:5.25, tv:4.45, vanity:3.65, bunk:5.15 }[st.scene] || 5.05) / st.zoom;
-    const ctrY = ({ wardrobe:1.12, tv:0.84, vanity:0.66, dining:0.56, bunk:0.86 }[st.scene] || 0.44);
+    const ctrY = (({ wardrobe:1.12, tv:0.84, vanity:0.66, dining:0.56, bunk:0.86 }[st.scene] || 0.44)) - (arState.active ? arState.offsetY : 0);
     const ctrZ = ({ wardrobe:-0.45, tv:-0.72, vanity:-0.36, bed:0.12 }[st.scene] || 0.14);
     const eye = [
       Math.sin(st.yaw) * Math.cos(st.pitch) * dist,
@@ -3995,6 +4047,11 @@ function openCompareModal() {
     </div>
     <table style="width:100%;border-collapse:collapse;font-size:12px;">
       ${rows.map(r => `<tr style="border-top:1px solid #EFECE6;"><td style="padding:9px 6px;color:#7C7770;width:82px;vertical-align:top;">${r[0]}</td><td style="padding:9px 6px;vertical-align:top;">${r[1]}</td><td style="padding:9px 6px;vertical-align:top;">${r[2]}</td></tr>`).join('')}
+        <tr style="border-top:1px solid #EFEBE4;">
+          <td style="padding:10px 6px;color:#7C7770;font-weight:600;">快速选定</td>
+          <td style="padding:10px 6px;text-align:center;"><button class="btn-champagne" style="padding:6px 10px;font-size:11px;" onclick="addToCart('${a.id}');closeModal('compareModal')">选这款加清单</button></td>
+          <td style="padding:10px 6px;text-align:center;"><button class="btn-dark" style="padding:6px 10px;font-size:11px;" onclick="addToCart('${b.id}');closeModal('compareModal')">选这款加清单</button></td>
+        </tr>
     </table>
   `;
   openModal('compareModal');
@@ -4198,6 +4255,7 @@ function renderPlan() {
   document.getElementById('sumOriginal').textContent = '¥' + q.original.toLocaleString();
   document.getElementById('sumDiscount').textContent = q.bestOff > 0 ? `− ¥${q.bestOff.toLocaleString()}（${q.bestLabel}）` : q.bestLabel;
   document.getElementById('sumFinal').textContent = '¥' + q.final.toLocaleString();
+  renderElevatorCheck();
 }
 
 function exportQuotePoster() {
@@ -4472,7 +4530,10 @@ function openAdminModal() {
             本地选图
             <input type="file" accept="image/*" style="display:none;" onchange="uploadAdminPhoto(${idx}, this)" />
           </label>
-          <div style="margin-top:3px;"><button type="button" style="font-size:10px;color:#181715;background:#F4EFE6;border:1px solid #DFC9A8;border-radius:6px;padding:1px 6px;" onclick="mapAdminProductTo3D(${idx})">映射3D</button></div>
+          <div style="margin-top:3px;display:flex;gap:3px;justify-content:center;">
+            <button type="button" style="font-size:10px;color:#181715;background:#F4EFE6;border:1px solid #DFC9A8;border-radius:6px;padding:1px 5px;" onclick="mapAdminProductTo3D(${idx})">映射3D</button>
+            <button type="button" style="font-size:10px;color:#B84233;background:#FFF3F1;border:1px solid #F0C4BD;border-radius:6px;padding:1px 5px;" onclick="deleteAdminProduct(${idx})">删</button>
+          </div>
         </div>
         <div style="display:grid;grid-template-columns:1.2fr 0.7fr 0.8fr;gap:6px;">
           <input class="input-box" style="padding:6px 8px;font-size:12px;" id="admPName_${idx}" value="${p.name}" />
@@ -4551,6 +4612,101 @@ function exportDataJson() {
 
 
 // ==================== 3D SNAPSHOT PNG & CAD CUSTOM DIM / PNG EXPORT ====================
+
+// ==================== AR REAL-ROOM TRY-ON (TRANSPARENT WEBGL OVER USER PHOTO) ====================
+const arState = { active: false, bgUrl: '', bgImg: null, offsetY: -0.12 };
+
+function activateArRoom(url, label) {
+  const img = document.getElementById('arRoomBgImg');
+  img.onload = () => {
+    arState.active = true;
+    arState.bgUrl = url;
+    arState.bgImg = img;
+    img.classList.add('show');
+    document.getElementById('arOffsetWrap').style.display = 'inline-flex';
+    lastMeshKey = '';
+    wake3D();
+    showToast(`已进入 AR 实景试摆（${label}），可直接拖转/缩放 3D 家具并存图`);
+  };
+  img.src = url;
+}
+function onUploadArRoom(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => activateArRoom(r.result, '我家实景');
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function demoArRoom() {
+  activateArRoom(PHOTO_ASSETS.showroom_day || PHOTO_ASSETS.wardrobe_cream, '乐山实景样板间');
+}
+function setArOffsetY(val) {
+  arState.offsetY = parseFloat(val);
+  wake3D();
+}
+function clearArRoom() {
+  arState.active = false;
+  document.getElementById('arRoomBgImg').classList.remove('show');
+  document.getElementById('arOffsetWrap').style.display = 'none';
+  lastMeshKey = '';
+  wake3D();
+  showToast('已退出 AR 实景，切回纯白展厅');
+}
+
+// ==================== SMART BUDGET PLANNER + ELEVATOR FIT CHECK + CMS DELETE ====================
+function applySmartBudget(budget) {
+  cart = {};
+  const picks = budget <= 9000
+    ? ['p2','p4','p5','p5','p5','p5','p7','p11']
+    : (budget <= 15000 ? ['p1','p3','p4','p5','p5','p5','p5','p6','p7','p11','p11','p8']
+                       : ['p1','p3','p4','p5','p5','p5','p5','p5','p5','p12','p6','p7','p7','p11','p11','p9','p8']);
+  picks.forEach(id => { cart[id] = (cart[id] || 0) + 1; });
+  // Auto-claim best matching coupon for smooth checkout
+  if (claimedCoupons.size === 0) claimedCoupons.add(budget >= 18000 ? 'c3' : (budget >= 10000 ? 'c2' : 'c1'));
+  saveLocalState();
+  renderPlan();
+  showToast(`已按 ¥${budget.toLocaleString()} 预算配齐全屋方案并自动匹配礼券`);
+}
+
+function renderElevatorCheck() {
+  const box = document.getElementById('elevatorCheckList');
+  if (!box) return;
+  const dw = parseInt(document.getElementById('elDoorW')?.value, 10) || 90;
+  const dp = parseInt(document.getElementById('elDepth')?.value, 10) || 140;
+  const ht = parseInt(document.getElementById('elHeight')?.value, 10) || 218;
+  const diag = Math.round(Math.hypot(dp, ht));
+  const ids = Object.keys(cart).filter(k => cart[k] > 0);
+  const items = (ids.length ? ids.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean) : PRODUCTS.slice(0, 4));
+  const pkgDims = {
+    p1: { maxLen: 192, minW: 78, note: '分段拆包最长 192cm' },
+    p2: { maxLen: 222, minW: 82, note: '整装长 222cm 需核验轿厢高' },
+    p3: { maxLen: 202, minW: 48, note: '2m 电视柜平进/立进' },
+    p4: { maxLen: 138, minW: 82, note: '台面底架分体装' },
+    p6: { maxLen: 240, minW: 62, note: '2.4m 散装板件立进电梯' },
+    p7: { maxLen: 200, minW: 26, note: '床架拆装 + 1.8m床垫可微弯' },
+    p9: { maxLen: 200, minW: 45, note: '全拆装松木框架' }
+  };
+  box.innerHTML = items.map(p => {
+    const d = pkgDims[p.id] || { maxLen: 145, minW: 55, note: '常规小件包装' };
+    let cls = 'background:#EFFAF3;border:1px solid #C8EAD3;color:#1D6F42;', tag = '✓ 顺利直进电梯';
+    if (dw < d.minW) { cls = 'background:#FFF2F0;border:1px solid #F2C4BE;color:#B83B2B;'; tag = '✕ 门宽偏窄，需走步梯或改窄款'; }
+    else if (d.maxLen > diag) { cls = 'background:#FFF2F0;border:1px solid #F2C4BE;color:#B83B2B;'; tag = '✕ 超出斜角净高，建议换分段款'; }
+    else if (d.maxLen > ht) { cls = 'background:#FFF8EB;border:1px solid #F0D9B0;color:#8D5F1D;'; tag = '⚠ 需斜角抬入（斜长 ' + diag + 'cm 够进）'; }
+    return `<div style="${cls}border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;">
+      <div><strong>${p.name}</strong><div style="font-size:10px;opacity:.82;">${d.note}</div></div>
+      <span style="font-weight:700;white-space:nowrap;">${tag}</span>
+    </div>`;
+  }).join('');
+}
+
+function deleteAdminProduct(idx) {
+  if (PRODUCTS.length <= 2) { showToast('至少保留 2 款展厅展示商品'); return; }
+  const removed = PRODUCTS.splice(idx, 1)[0];
+  saveCmsState(); renderProducts(); renderPlan(); openAdminModal();
+  showToast(`已删除「${removed.name}」`);
+}
+
 function export3DSnapshot() {
   const srcCv = document.getElementById('sofa3dCanvas');
   if (!srcCv) return;
@@ -4561,6 +4717,9 @@ function export3DSnapshot() {
     out.width = W; out.height = H;
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    if (arState.active && arState.bgImg && arState.bgImg.complete) {
+      ctx.drawImage(arState.bgImg, 24, 24, W - 48, 660);
+    }
     ctx.drawImage(srcCv, 24, 24, W - 48, 660);
     ctx.strokeStyle = '#EAE6DF'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, W - 48, 660);
     const sc = SCENE_CONFIG[sofaState.scene];
@@ -4632,7 +4791,7 @@ const DEFAULT_STORE_BACKUP = JSON.parse(JSON.stringify(STORE));
 function saveLocalState() {
   try {
     localStorage.setItem('lf_cart_v1', JSON.stringify(cart));
-    localStorage.setItem('lf_coupons_v1', JSON.stringify(claimedCoupons));
+    localStorage.setItem('lf_coupons_v1', JSON.stringify(Array.from(claimedCoupons)));
   } catch (e) {}
 }
 function saveCmsState() {
@@ -4648,7 +4807,7 @@ function loadLocalState() {
     const savedCart = JSON.parse(localStorage.getItem('lf_cart_v1') || 'null');
     if (savedCart && typeof savedCart === 'object') Object.assign(cart, savedCart);
     const savedCp = JSON.parse(localStorage.getItem('lf_coupons_v1') || 'null');
-    if (Array.isArray(savedCp)) { claimedCoupons.length = 0; savedCp.forEach(x => claimedCoupons.push(x)); }
+    if (Array.isArray(savedCp)) { claimedCoupons.clear(); savedCp.forEach(x => claimedCoupons.add(x)); }
   } catch (e) {}
 }
 function addAdminNewProduct() {

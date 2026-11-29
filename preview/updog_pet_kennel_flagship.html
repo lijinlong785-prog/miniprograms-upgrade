@@ -515,11 +515,14 @@
             </div>
 
             <div class="ruler-3d-wrap" id="ruler3dWrap">
-              <canvas id="ruler3dCanvas"></canvas>
+              <img id="petArBgImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;pointer-events:none;" alt="" />
+              <canvas id="ruler3dCanvas" style="position:relative;z-index:2;"></canvas>
               <div class="ruler-hud">
                 <span class="tag-pill" style="background:rgba(255,255,255,0.9);">3D 立体实景比例尺 · 可手指拖转</span>
                 <div style="display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;">
                   <label class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;">传真狗映毛色<input type="file" id="petPhoto3dFile" accept="image/*" style="display:none;" onchange="onUploadDogCoat3D(this)" /></label>
+                  <label class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;">传客厅照看大小<input type="file" id="petArBgFile" accept="image/*" style="display:none;" onchange="onUploadPetArBg(this)" /></label>
+                  <button class="tag-pill" id="btnClearPetAr" style="display:none;background:#FFF0F3;color:#D94F6D;cursor:pointer;border:1px solid #FFC4D0;" onclick="clearPetArBg()">退实景</button>
                   <button class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="exportPet3DSnapshot()">存对比图</button>
                   <button class="tag-pill" id="btnPetOrbit" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="togglePetOrbit()">↻ 巡航</button>
                   <span class="tag-pill tag-pink" id="rulerHudDim">肩高 16cm vs 水瓶 22cm</span>
@@ -634,6 +637,51 @@
               </div>
             </div>
             <div style="margin-top:10px;padding:10px 12px;background:#FFF3F6;border-radius:12px;font-size:12px;color:#8D4657;" id="resFeedNote"></div>
+          </div>
+        </div>
+
+        <!-- First-Year Transparent Puppy Cost Calculator -->
+        <div class="sec">
+          <div class="sec-hd">
+            <div>
+              <div class="sec-title">第一年养宠透明账单计算器</div>
+              <div class="sec-sub">不藏隐形消费，帮新手算清每月狗粮、驱虫、美容与接狗必备装备</div>
+            </div>
+          </div>
+          <div class="cream-card" style="padding:15px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+              <div class="field" style="margin:0;">
+                <label>选择犬种</label>
+                <select class="inp" id="costBreed" onchange="calcPetCost()">
+                  <option value="teddy">泰迪熊犬（不掉毛·定期剪毛）</option>
+                  <option value="pom">博美犬（双层蓬松毛·梳理为主）</option>
+                  <option value="bichon">比熊犬（棉花糖圆头·美容讲究）</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;">
+                <label>洗护方式</label>
+                <select class="inp" id="costGroom" onchange="calcPetCost()">
+                  <option value="shop">门店精洗+造型（省心好看）</option>
+                  <option value="home">居家自洗+2个月修一次毛（省钱）</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+              <div style="background:#FFF8E8;border-radius:14px;padding:10px;text-align:center;">
+                <div style="font-size:11px;color:#9A765F;">接狗一次装备</div>
+                <div style="font-size:18px;font-weight:900;color:#5C4033;" id="costInit">¥460</div>
+              </div>
+              <div style="background:#FFF3F6;border-radius:14px;padding:10px;text-align:center;">
+                <div style="font-size:11px;color:#9A765F;">月均日常开销</div>
+                <div style="font-size:18px;font-weight:900;color:#FF6B8A;" id="costMonthly">¥245/月</div>
+              </div>
+              <div style="background:#EFFAF3;border-radius:14px;padding:10px;text-align:center;">
+                <div style="font-size:11px;color:#9A765F;">犬舍家长9折省</div>
+                <div style="font-size:18px;font-weight:900;color:#267A4B;" id="costSave">¥320/年</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:#6E5141;line-height:1.75;background:#FFFDF9;border:1px dashed #F0D9BA;border-radius:12px;padding:10px 12px;" id="costDetailText"></div>
+            <button class="btn-butter jelly" style="width:100%;margin-top:10px;padding:9px;" onclick="addStarterKitToBag()">一键将接狗新手必备装备加入购物袋 →</button>
           </div>
         </div>
 
@@ -1190,7 +1238,7 @@ function initPet3D() {
   cv.width = Math.max(300, Math.round(r.width * devicePixelRatio));
   cv.height = Math.max(220, Math.round(r.height * devicePixelRatio));
   if (!pgl) {
-    pgl = cv.getContext('webgl', { antialias: true, preserveDrawingBuffer: true });
+    pgl = cv.getContext('webgl', { antialias: true, alpha: true, preserveDrawingBuffer: true });
     if (!pgl) return;
     const mk = (t, s) => { const sh = pgl.createShader(t); pgl.shaderSource(sh, s); pgl.compileShader(sh); return sh; };
     pProg = pgl.createProgram();
@@ -1367,7 +1415,7 @@ function renderPet3DLoop() {
 
     const cw = Math.max(300, Math.round(pgl.canvas.clientWidth * devicePixelRatio)), ch = Math.max(220, Math.round(pgl.canvas.clientHeight * devicePixelRatio));
     if (pgl.canvas.width !== cw || pgl.canvas.height !== ch) { pgl.canvas.width = cw; pgl.canvas.height = ch; pgl.viewport(0, 0, cw, ch); }
-    pgl.clearColor(1.0, 0.976, 0.941, 1.0);
+    if (p3d.arActive) pgl.clearColor(0, 0, 0, 0); else pgl.clearColor(1.0, 0.976, 0.941, 1.0);
     pgl.clear(pgl.COLOR_BUFFER_BIT | pgl.DEPTH_BUFFER_BIT);
     const dist = 2.95;
     const eye = [Math.sin(p3d.yaw)*Math.cos(p3d.pitch)*dist, 0.34 + Math.sin(p3d.pitch)*dist, Math.cos(p3d.yaw)*Math.cos(p3d.pitch)*dist];
@@ -1525,6 +1573,10 @@ function openDogCompare() {
           ${picks.map(d => `<th style="padding:6px;text-align:center;"><img src="${d.cover}" style="width:72px;height:72px;border-radius:16px;object-fit:cover;margin:0 auto 5px;border:2px solid #FFE4AA;" /><div>${d.nickname}</div><div style="font-size:10px;color:#9A7865;">${d.code}</div></th>`).join('')}
         </tr>
         ${rows.map(([label, fn]) => `<tr style="border-top:1px solid #F4E6D0;"><td style="padding:9px 5px;color:#9A7865;font-weight:700;">${label}</td>${picks.map(d => `<td style="padding:9px 5px;text-align:center;">${fn(d)}</td>`).join('')}</tr>`).join('')}
+        <tr style="border-top:1px solid #F4E6D0;">
+          <td style="padding:9px 5px;color:#9A7865;font-weight:700;">视频选狗</td>
+          ${picks.map(d => `<td style="padding:9px 5px;text-align:center;"><button class="btn-berry jelly" style="padding:5px 10px;font-size:11px;" onclick="closeModal('dogCmpModal');bookVideoForDog('${d.id}')">约看它</button></td>`).join('')}
+        </tr>
       </table>
     </div>`;
   openModal('dogCmpModal');
@@ -1560,6 +1612,12 @@ function openDogDetail(id) {
         <div><strong>驱虫记录：</strong>${d.deworm}</div>
         <div><strong>父母档案：</strong>${d.parents}（父母均在舍可现场/视频看）</div>
         <div><strong>犬舍主理人评语：</strong>${d.why}</div>
+      </div>
+      <div style="margin-top:9px;padding-top:9px;border-top:1px dashed #EAD8BE;">
+        <div style="font-size:11px;font-weight:800;color:#8A5A2B;margin-bottom:5px;">专属免疫 &amp; 出门溜达倒计时日历</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;font-size:10px;text-align:center;">
+          ${buildVaccineSteps(d)}
+        </div>
       </div>
       <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;">
         <span class="tag-pill tag-mint">7天犬瘟细小退换合同</span>
@@ -1896,6 +1954,7 @@ function exportPet3DSnapshot() {
     const out = document.createElement('canvas'); out.width = W; out.height = H;
     const ctx = out.getContext('2d');
     ctx.fillStyle = '#FFFDF9'; ctx.fillRect(0, 0, W, H);
+    if (p3d.arActive && p3d.arImg && p3d.arImg.complete) ctx.drawImage(p3d.arImg, 24, 24, W - 48, 590);
     ctx.drawImage(src, 24, 24, W - 48, 590);
     ctx.strokeStyle = '#F2DEC0'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, W - 48, 590);
     ctx.fillStyle = '#FF6B8A'; ctx.font = '800 14px sans-serif';
@@ -1911,6 +1970,83 @@ function exportPet3DSnapshot() {
     openModal('certModal');
     showToast('高清 3D 成长体型对比图已生成');
   }, 60);
+}
+
+
+function onUploadPetArBg(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const img = document.getElementById('petArBgImg');
+    img.onload = () => {
+      p3d.arActive = true; p3d.arImg = img; p3d.dirty = true;
+      img.style.display = 'block';
+      document.getElementById('btnClearPetAr').style.display = 'inline-block';
+      showToast('已切入客厅实景背景，拖动月龄看狗狗在你家的真实大小！');
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+  input.value = '';
+}
+function clearPetArBg() {
+  p3d.arActive = false; p3d.dirty = true;
+  document.getElementById('petArBgImg').style.display = 'none';
+  document.getElementById('btnClearPetAr').style.display = 'none';
+}
+
+function buildVaccineSteps(d) {
+  const done = Number(d.doses || 1);
+  const steps = [
+    { n:'第1针四联', ok: done >= 1, sub:'45天首免' },
+    { n:'第2针加强', ok: done >= 2, sub:'隔21天' },
+    { n:'第3针+狂犬', ok: done >= 3, sub:'免疫齐全' },
+    { n:'出门溜达',   ok: done >= 3, sub:'满针+7天' }
+  ];
+  return steps.map(s => `<div style="padding:5px 3px;border-radius:8px;background:${s.ok?'#EAF8EF':'#FFF5E4'};color:${s.ok?'#1F7444':'#9A6A3A'};border:1px solid ${s.ok?'#C5EBD2':'#F0DEC0'};">
+    <div style="font-weight:800;">${s.ok?'✓ ':'○ '}${s.n}</div>
+    <div style="font-size:9px;opacity:.85;">${s.sub}</div>
+  </div>`).join('');
+}
+
+function calcPetCost() {
+  const b = document.getElementById('costBreed')?.value || 'teddy';
+  const g = document.getElementById('costGroom')?.value || 'shop';
+  const foodMap = { teddy: 105, pom: 95, bichon: 120 };
+  const groomMap = {
+    shop: { teddy: 120, pom: 85, bichon: 140 },
+    home: { teddy: 45,  pom: 30, bichon: 55  }
+  };
+  const food = foodMap[b] || 105;
+  const groom = groomMap[g][b] || 100;
+  const deworm = 35;
+  const monthly = food + groom + deworm;
+  const initKit = 420;
+  const saveYr = Math.round((food + 40) * 12 * 0.1 + 120);
+  if (document.getElementById('costInit')) {
+    document.getElementById('costInit').textContent = '¥' + initKit;
+    document.getElementById('costMonthly').textContent = '¥' + monthly + '/月';
+    document.getElementById('costSave').textContent = '¥' + saveYr + '/年';
+    document.getElementById('costDetailText').innerHTML =
+      `<strong>明细参考：</strong>进口幼犬粮约 ¥${food}/月 + 体内外驱虫约 ¥${deworm}/月 + 洗护修毛约 ¥${groom}/月。<br/>` +
+      `<span style="color:#D94F6D;">犬舍实话：</span>接狗首月仅需买笼子、食盆、尿垫和过渡粮（约 ¥${initKit}），千万别听网店忽悠买一堆保健品！`;
+  }
+}
+
+function addStarterKitToBag() {
+  ['g1', 'g2', 'g5', 'g7'].forEach(id => { bag[id] = (bag[id] || 0) + 1; });
+  savePetBagState();
+  renderShop();
+  switchTab('shop');
+  showToast('已将新手接狗必备 4 件套加入购物袋！');
+}
+
+function deleteOwnerDog(idx) {
+  if (DOGS.length <= 2) { showToast('至少保留 2 只犬舍展示宝宝'); return; }
+  const rm = DOGS.splice(idx, 1)[0];
+  savePetCmsState(); renderDogs(); renderVisitDogs(); openOwnerAdmin();
+  showToast(`已移除「${rm.nickname}」`);
 }
 
 function addOwnerNewDog() {
@@ -1989,6 +2125,7 @@ function openOwnerAdmin() {
             本地换图
             <input type="file" accept="image/*" style="display:none;" onchange="uploadDogPhoto(${idx},this)" />
           </label>
+          <div style="margin-top:3px;"><button type="button" style="font-size:10px;color:#C2415E;background:#FFF0F3;border:1px solid #FFC4D0;border-radius:6px;padding:1px 6px;" onclick="deleteOwnerDog(${idx})">删除</button></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 0.8fr;gap:6px;">
           <input class="inp" style="padding:6px 8px;font-size:12px;" id="oNick_${idx}" value="${d.nickname}" />
@@ -2075,6 +2212,7 @@ window.addEventListener('DOMContentLoaded', () => {
   updateRuler(3);
   renderDogs();
   calcFeeding();
+  calcPetCost();
   renderSevenDays();
   renderShop();
   renderVisitDogs();

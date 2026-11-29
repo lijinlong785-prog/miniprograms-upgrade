@@ -3,37 +3,91 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>林峰家私 & UP唐犬舍 · 旗舰交互预览导航</title>
+<title>林峰家私 &amp; UP唐犬舍 · 旗舰微信小程序交互预览与源码中心</title>
 <style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: #FAF9F6; color: #181715; margin: 0; padding: 40px 20px; }
-  .wrap { max-width: 820px; margin: 0 auto; }
-  h1 { font-size: 26px; font-weight: 700; margin-bottom: 8px; }
-  p.sub { color: #7C7770; margin-bottom: 28px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-  .card { background: #FFFFFF; border: 1px solid #EAE6DF; border-radius: 20px; padding: 24px; text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; display: block; }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
-  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+    background: #FAF9F6; color: #181715; padding: 42px 20px 64px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  .eyebrow { font-size: 11px; letter-spacing: 2px; color: #B88A52; font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 10px; }
+  p.sub { color: #6B665F; font-size: 14px; line-height: 1.7; max-width: 720px; margin-bottom: 30px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 22px; }
+  .card {
+    background: #FFFFFF; border: 1px solid #EAE6DF; border-radius: 22px; padding: 26px;
+    transition: transform .22s, box-shadow .22s; display: flex; flex-direction: column;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 18px 42px rgba(24,23,21,0.08); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 600; padding: 4px 11px; border-radius: 999px; margin-bottom: 12px; width: fit-content; }
   .t1 { background: #FAF5EC; color: #B88A52; border: 1px solid #E5D4BA; }
   .t2 { background: #FFE8EE; color: #D94F6D; border: 1px solid #FFC4D0; }
-  h2 { font-size: 20px; margin: 0 0 8px; }
-  .desc { font-size: 13px; color: #6B665F; line-height: 1.6; }
+  h2 { font-size: 21px; margin: 0 0 10px; letter-spacing: -0.3px; }
+  .feat-list { list-style: none; display: grid; gap: 7px; margin: 6px 0 22px; font-size: 13px; color: #54504A; line-height: 1.55; }
+  .feat-list li::before { content: "· "; color: #B88A52; font-weight: 900; }
+  .pet-card .feat-list li::before { color: #FF6B8A; }
+  .actions { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    flex: 1; text-align: center; padding: 11px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: opacity .18s; white-space: nowrap;
+  }
+  .btn:hover { opacity: 0.9; }
+  .btn-gold { background: #181715; color: #FFFFFF; }
+  .btn-pink { background: linear-gradient(135deg, #FF7E98, #FF6284); color: #FFFFFF; }
+  .btn-outline { background: #FAF9F6; color: #3D3A35; border: 1px solid #E2DDD4; }
+  .foot-bar {
+    margin-top: 28px; padding: 16px 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #EAE6DF;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    font-size: 12px; color: #6B665F;
+  }
+  .foot-bar code { background: #F5F3EE; padding: 3px 7px; border-radius: 6px; color: #181715; font-family: monospace; }
 </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>微信小程序旗舰升级交付总览</h1>
-    <p class="sub">点下方任意卡片即可直接体验离线高清摄影交互预览；源码与压缩包位于同仓库目录。</p>
+    <div class="eyebrow">FLAGSHIP NATIVE WECHAT MINIPROGRAMS · SHOWROOM SUITE</div>
+    <h1>林峰家私 &amp; UP唐犬舍 · 旗舰重构交付中心</h1>
+    <p class="sub">两套 100% 原生微信小程序（保留原 <code>project.config.json</code> 与 <code>appid</code>，零第三方框架依赖）+ 离线可玩旗舰级 WebGL 3D HTML 预览。点击下方直接体验或下载微信开发者工具导入包。</p>
+
     <div class="grid">
-      <a class="card" href="./preview/linfeng_furniture_flagship.html">
-        <span class="tag t1">纯白米兰画廊 · 实体展厅</span>
-        <h2>林峰家私 · 旗舰展厅预览 →</h2>
-        <div class="desc">5600K/2800K 日夜对比幕布 · 360° 3D 软包沙发定制舱 · X光/2.2×微距透视 · CAD 激光测距沙盘 · PNG 报价海报 · 店主换图改价后台</div>
-      </a>
-      <a class="card" href="./preview/updog_pet_kennel_flagship.html">
+      <div class="card">
+        <span class="tag t1">纯白米兰画廊 · 乐山实体家具展厅</span>
+        <h2>林峰家私 · 全屋旗舰展厅</h2>
+        <ul class="feat-list">
+          <li><strong>7 大全屋 WebGL 3D 定制舱</strong>：沙发 / 主卧大床+床头柜 / 3D开门到顶衣柜 / 伸缩岩板餐桌 / 悬浮电视柜 / 发光梳妆台 / 儿童上下床</li>
+          <li><strong>实物图直出 3D 贴图 + AR 实景试摆</strong>：传面料/木纹小样秒生成三向无缝 3D 贴图；传我家客厅照直接透明试摆并一键存 PNG</li>
+          <li><strong>4 大品类零卡顿 GPU X光透视镜</strong>：沙发 / 弹簧床垫 / 到顶衣柜五金 / 12mm 岩板 1:1 实景对齐 CT 解剖</li>
+          <li><strong>全屋 3 空间 CAD 沙盘 + 电梯入户计算器</strong>：客/卧/餐自由拖拽+90°旋转+自定义实测尺寸+导平面图 PNG</li>
+          <li><strong>全屋预算智能配单 + 店主持久化 CMS</strong>：本地记忆 / 上新家具 / 导入导出 <code>data.json</code> 免审核更新</li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-gold" href="./preview/linfeng_furniture_flagship.html">立即体验旗舰预览 →</a>
+          <a class="btn btn-outline" href="./dist/B_furniture_upgraded.zip" download>下载小程序源码 zip</a>
+        </div>
+      </div>
+
+      <div class="card pet-card">
         <span class="tag t2">奶油甜品治愈 · 三大明星犬种</span>
-        <h2>UP唐犬舍 · 奶油萌宠预览 →</h2>
-        <div class="desc">泰迪/博美/比熊 3D 倾角明星卡 · 2–12个月体型对比尺 · 10秒测梦中情犬 · 电子疫苗 PNG 档案卡 · 科学喂食计算器 · 1对1视频选狗排期</div>
-      </a>
+        <h2>UP唐犬舍 · 奶油萌宠展厅</h2>
+        <ul class="feat-list">
+          <li><strong>三大主打犬种 3D 倾角明星卡</strong>：泰迪熊犬 / 纯白博美 / 棉花糖比熊，摸摸头撒娇气泡与爱心飘散动效</li>
+          <li><strong>WebGL 3D 成长体型对比台（2–12个月）</strong>：哑光毛绒 3D 宝宝 + 550ml 水瓶 &amp; 14寸电脑实比例参照 + 传真狗图映毛色 + AR 客厅看大小</li>
+          <li><strong>10 秒测梦中情犬 + 宝宝横评 &amp; 搜索</strong>：多只横评直达视频预约，电子疫苗溯源卡自带免疫/出门倒计时日历与 PNG 导出</li>
+          <li><strong>科学喂食计算器 + 第一年养宠透明账单</strong>：精准克数计算 + 月均开销透明测算 + 新手接狗装备一键加袋</li>
+          <li><strong>犬舍主理人持久化 CMS</strong>：换真狗实拍图 / 改价 / 标已售 / 上新宝宝 / 导入导出 <code>dogs.json</code></li>
+        </ul>
+        <div class="actions">
+          <a class="btn btn-pink" href="./preview/updog_pet_kennel_flagship.html">立即体验萌宠预览 →</a>
+          <a class="btn btn-outline" href="./dist/A_pet_kennel_upgraded.zip" download>下载小程序源码 zip</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="foot-bar">
+      <span>源码目录：<code>./linfeng_furniture/</code> &amp; <code>./updog_pet_kennel/</code>（已通过 JS / JSON / WXML / SHA-256 校验）</span>
+      <a href="https://github.com/lijinlong785-prog/miniprograms-upgrade" style="color:#B88A52;font-weight:600;text-decoration:none;">查看 GitHub 仓库 →</a>
     </div>
   </div>
 </body>

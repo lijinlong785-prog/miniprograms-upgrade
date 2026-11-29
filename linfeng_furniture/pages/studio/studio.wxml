@@ -14,11 +14,19 @@
         <view class="chip {{scene === 'dining' ? 'on' : ''}}" data-s="dining" bindtap="setScene">岩板餐桌</view>
         <view class="chip {{scene === 'tv' ? 'on' : ''}}" data-s="tv" bindtap="setScene">悬浮电视柜</view>
         <view class="chip {{scene === 'vanity' ? 'on' : ''}}" data-s="vanity" bindtap="setScene">奶油梳妆台</view>
+        <view class="chip {{scene === 'bunk' ? 'on' : ''}}" data-s="bunk" bindtap="setScene">儿童上下床</view>
       </view>
     </view>
 
     <view class="cv-box">
       <canvas type="2d" id="sofa3d" class="cv" bindtouchstart="on3dStart" bindtouchmove="on3dMove"></canvas>
+    </view>
+
+    <view class="ctrl-sec" style="padding-top:10rpx;padding-bottom:10rpx;">
+      <view class="chip-row">
+        <view class="chip on" bindtap="uploadRoomBg">AR 试摆：传我家客厅/卧室照</view>
+        <view class="chip" wx:if="{{roomBgPath}}" bindtap="clearRoomBg">退出实景背景</view>
+      </view>
     </view>
 
     <view class="ctrl-sec">

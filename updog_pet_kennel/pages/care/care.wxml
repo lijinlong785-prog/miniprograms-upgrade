@@ -41,6 +41,17 @@
     <view class="tip" style="margin-top:16rpx;margin-bottom:0;">{{feedNote}}</view>
   </view>
 
+  <!-- First-Year Transparent Puppy Cost Card -->
+  <view class="sec-hd"><view class="sec-t">新手养宠透明账单参考</view></view>
+  <view class="card">
+    <view class="calc-grid" style="margin-top:0;">
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">首月必备装备</view><view class="c-v" style="color:#5C4033;">¥420</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">月均粮+驱虫+洗</view><view class="c-v">¥245/月</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">家长9折年省</view><view class="c-v" style="color:#267A4B;">¥320+</view></view>
+    </view>
+    <view class="tip" style="margin-top:14rpx;margin-bottom:0;">犬舍实话：接狗首月仅需备笼子、食盆、尿垫和过渡粮，千万别盲买一堆智商税保健品！</view>
+  </view>
+
   <!-- 7-Day New Puppy Guide -->
   <view class="sec-hd"><view class="sec-t">接狗回家 7 天观察期指南</view></view>
   <view class="d-step" wx:for="{{guide}}" wx:key="d">
