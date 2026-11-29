@@ -38,10 +38,13 @@
       <view style="font-size:23rpx;color:#B88A52;font-weight:600;">乐山本地买家真实口碑</view>
       <view style="font-size:24rpx;color:#3D3A35;margin-top:6rpx;">{{p.review}}</view>
     </view>
+    <view style="margin-top:20rpx;">
+      <view class="btn-ghost" style="text-align:center;border-color:#B88A52;color:#8D6534;" bindtap="go3dScene">在全屋 3D 定制舱立体看这款 →</view>
+    </view>
   </view>
 
   <view class="bar-foot">
     <view class="btn-ghost" style="flex:1;" bindtap="addPlan">加入方案清单</view>
-    <view class="btn-gold" style="flex:1;" bindtap="bookItem">预约到店试坐</view>
+    <view class="btn-gold" style="flex:1;" bindtap="bookItem">预约到店体验</view>
   </view>
 </view>

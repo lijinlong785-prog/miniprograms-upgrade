@@ -715,6 +715,14 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="18" height="3" rx="1"/><path d="M6 12v7M18 12v7M10 12l-2 7M14 12l2 7"/></svg>
               餐厅 · 伸缩岩板餐桌
             </button>
+            <button class="scene-tab" data-scene="tv" onclick="setStudioScene('tv',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="10" rx="1.5"/><rect x="2" y="16" width="20" height="4" rx="1"/></svg>
+              客厅 · 悬浮电视柜
+            </button>
+            <button class="scene-tab" data-scene="vanity" onclick="setStudioScene('vanity',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><rect x="3" y="13" width="18" height="4" rx="1"/><path d="M5 17v4M19 17v4"/></svg>
+              卧室 · 奶油梳妆台
+            </button>
           </div>
 
           <div class="cabin-layout">
@@ -865,10 +873,14 @@
               <div class="sec-title">全屋可拖拽 CAD 平面图沙盘 · 毫米激光测距</div>
               <div class="sec-desc">切换客厅 / 主卧（含床头柜+衣柜开门预警）/ 餐厅，拖动家具实测过道净宽</div>
             </div>
-            <button class="btn-champagne" style="padding:8px 14px;font-size:12px;" onclick="aiGoldenLayout()">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              AI 一键黄金排版
-            </button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-outline" style="padding:7px 11px;font-size:12px;" onclick="rotateSelectedCad()">↻ 旋转选中 90°</button>
+              <button class="btn-outline" style="padding:7px 11px;font-size:12px;" onclick="addCadRoomToPlan()">+ 导入房间清单</button>
+              <button class="btn-champagne" style="padding:7px 13px;font-size:12px;" onclick="aiGoldenLayout()">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                AI 黄金排版
+              </button>
+            </div>
           </div>
 
           <div class="scene-switch-bar" id="cadRoomBar">
@@ -1363,13 +1375,13 @@ const PACKAGES = [
     items:['p2','p4','p5','p5','p5','p5','p7','p10'],
     desc:'2.2m奶油直排沙发 + 岩板伸缩餐桌 + 4把餐椅 + 1.8m软包床含垫 + 岩板圆茶几',
     saveText:'套配省心价 · 叠加到店券更划算' },
-  { id:'pkg2', tag:'120㎡ 改善三居 · 旗舰现货套', title:'全屋高定 11 件套（展厅最热门配置）',
-    items:['p1','p3','p4','p5','p5','p5','p5','p6','p7','p8'],
-    desc:'2.8m科技布L型沙发 + 2m电视柜茶几 + 1.8m伸缩岩板桌 + 4把餐椅 + 到顶衣柜 + 1.8m主卧套 + 两用斗柜',
+  { id:'pkg2', tag:'120㎡ 改善三居 · 旗舰现货套', title:'全屋高定 13 件套（含双床头柜 · 最热门）',
+    items:['p1','p3','p4','p5','p5','p5','p5','p6','p7','p11','p11','p8'],
+    desc:'2.8m科技布L型沙发 + 2m电视柜茶几 + 1.8m岩板桌配4椅 + 到顶衣柜 + 1.8m主卧床含垫 + 双岩板床头柜 + 梳妆斗柜',
     saveText:'含乐山市中区免费送货安装 + 免费量尺' },
-  { id:'pkg3', tag:'140㎡ 宽厅四居 · 全屋臻选套', title:'二胎改善全屋 14 件套（分车精装交付）',
-    items:['p1','p3','p4','p5','p5','p5','p5','p5','p5','p6','p7','p7','p9','p8'],
-    desc:'L型旗舰沙发 + 岩板视听组 + 1.8m餐桌配6椅 + 到顶衣柜 + 双主卧软包床 + 儿童上下床 + 斗柜',
+  { id:'pkg3', tag:'140㎡ 宽厅四居 · 全屋臻选套', title:'二胎改善全屋 17 件套（含餐边柜与双床头柜）',
+    items:['p1','p3','p4','p5','p5','p5','p5','p5','p5','p12','p6','p7','p7','p11','p11','p9','p8'],
+    desc:'L型旗舰沙发 + 岩板视听组 + 1.8m餐桌配6椅 + 1.4m岩板餐边柜 + 到顶衣柜 + 双主卧床 + 双床头柜 + 儿童床 + 梳妆台',
     saveText:'尊享满 18,000 减 1,500 大额礼券' }
 ];
 
@@ -1542,7 +1554,7 @@ const sofaState = {
   yaw: 0.34, pitch: 0.32, targetYaw: 0.34, targetPitch: 0.32,
   zoom: 1.0, targetZoom: 1.0,
   form: 'lshape', fabric: 'cream', wall: 'white', floor: 'oak', rug: 'ivory', table: 'round',
-  nightstand: 'float', doorMode: 'glass', stoneTop: 'carrara', chairCount: '6',
+  nightstand: 'float', doorMode: 'glass', stoneTop: 'carrara', chairCount: '6', tvMount: 'float', mirrorStyle: 'round',
   sunHour: 14.5, morphL: 1.0, morphI: 0.0, morphBed: 0.5, morphDoor: 0.0, morphDining: 0.5
 };
 
@@ -1598,6 +1610,28 @@ const SCENE_CONFIG = {
       d16: { label:'1.6m 舒适 6 人位',  dim:'1600 × 850 × 750 mm', price:'¥2,760 桌+6椅', priceNum:2760 },
       d18: { label:'1.8m 展开宴客位',   dim:'1800 × 850 × 750 mm', price:'¥2,960 桌+6椅', priceNum:2960 }
     }
+  },
+  tv: {
+    name: '悬浮岩板电视柜', cat: '客厅', imgKey: 'tv_console',
+    formTitle: '电视柜宽度与大屏适配', fabricTitle: '5 款肤感柜体配色',
+    sunTitle: '全天太阳光影 (18:00 后柜底悬浮灯带自动亮起)',
+    defaultForm: 't20',
+    forms: {
+      t18: { label:'1.8m 紧凑客厅款', dim:'1800 × 400 × 380 mm', price:'¥1,580 起', priceNum:1580 },
+      t20: { label:'2.0m 标准现货款', dim:'2000 × 400 × 400 mm', price:'¥1,780 起', priceNum:1780 },
+      t24: { label:'2.4m 旗舰大横厅', dim:'2400 × 420 × 400 mm', price:'¥2,180 起', priceNum:2180 }
+    }
+  },
+  vanity: {
+    name: '奶油梳妆台+斗柜', cat: '卧室', imgKey: 'wardrobe_cream',
+    formTitle: '梳妆台伸缩规格', fabricTitle: '5 款肤感台面与妆凳色',
+    sunTitle: '全天太阳光影 (18:00 后美妆镜 LED 环灯自动亮起)',
+    defaultForm: 'v12',
+    forms: {
+      v10: { label:'1.0m 小卧室翻盖款', dim:'1000 × 400 × 780 mm', price:'¥880 起', priceNum:880 },
+      v12: { label:'1.2m 侧斗柜伸缩款', dim:'1200 × 420 × 780 mm', price:'¥1,280 起', priceNum:1280 },
+      v14: { label:'1.4m 旗舰六斗柜套', dim:'1400 × 450 × 780 mm', price:'¥1,580 起', priceNum:1580 }
+    }
   }
 };
 
@@ -1646,7 +1680,7 @@ function renderStudioControls() {
     rightC.innerHTML = [
       ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
     ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
-  } else {
+  } else if (sofaState.scene === 'dining') {
     leftT.textContent = '岩板台面材质';
     leftC.innerHTML = [
       ['carrara','卡拉拉亮光白'],['travertine','奶油哑光洞石']
@@ -1655,6 +1689,24 @@ function renderStudioControls() {
     rightC.innerHTML = [
       ['4','4把软包椅'],['6','6把软包椅']
     ].map(([k,n]) => `<button class="chip ${sofaState.chairCount===k?'active':''}" onclick="setSofaOpt('chairCount','${k}',this)">${n}</button>`).join('');
+  } else if (sofaState.scene === 'tv') {
+    leftT.textContent = '安装形态';
+    leftC.innerHTML = [
+      ['float','壁挂悬浮+灯带'],['floor','落地金属短脚']
+    ].map(([k,n]) => `<button class="chip ${sofaState.tvMount===k?'active':''}" onclick="setSofaOpt('tvMount','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '台面材质';
+    rightC.innerHTML = [
+      ['carrara','卡拉拉白岩板'],['travertine','奶油哑光洞石']
+    ].map(([k,n]) => `<button class="chip ${sofaState.stoneTop===k?'active':''}" onclick="setSofaOpt('stoneTop','${k}',this)">${n}</button>`).join('');
+  } else {
+    leftT.textContent = '智能美妆镜款式';
+    leftC.innerHTML = [
+      ['round','LED环形圆镜'],['arch','奶油拱形云朵镜']
+    ].map(([k,n]) => `<button class="chip ${sofaState.mirrorStyle===k?'active':''}" onclick="setSofaOpt('mirrorStyle','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '配套地毯';
+    rightC.innerHTML = [
+      ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
+    ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
   }
 }
 
@@ -1666,6 +1718,8 @@ function setStudioScene(scene, btn) {
   if (scene === 'bed')      { sofaState.targetYaw = -0.36; sofaState.targetPitch = 0.34; sofaState.targetZoom = 0.96; }
   if (scene === 'wardrobe') { sofaState.targetYaw = -0.28; sofaState.targetPitch = 0.20; sofaState.targetZoom = 0.92; }
   if (scene === 'dining')   { sofaState.targetYaw = 0.42;  sofaState.targetPitch = 0.36; sofaState.targetZoom = 1.02; }
+  if (scene === 'tv')       { sofaState.targetYaw = -0.26; sofaState.targetPitch = 0.22; sofaState.targetZoom = 1.04; }
+  if (scene === 'vanity')   { sofaState.targetYaw = 0.30;  sofaState.targetPitch = 0.26; sofaState.targetZoom = 1.12; }
   document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%';
   document.querySelectorAll('#studioCatBar .scene-tab').forEach(b => b.classList.toggle('active', b.dataset.scene === scene));
   renderStudioControls();
@@ -1748,7 +1802,7 @@ function onSunSlide(val) {
   const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
   const str = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
   document.getElementById('sunTimeReadout').textContent = str;
-  const nightTxt = { sofa:'落地灯已亮', bed:'床头灯已亮', wardrobe:'柜内灯带已亮', dining:'餐厅吊灯已亮' }[sofaState.scene] || '晚间灯已亮';
+  const nightTxt = { sofa:'落地灯已亮', bed:'床头灯已亮', wardrobe:'柜内灯带已亮', dining:'餐厅吊灯已亮', tv:'悬浮灯带已亮', vanity:'美妆环灯已亮' }[sofaState.scene] || '晚间灯已亮';
   const mood = h < 10 ? '清晨日光' : h < 15.5 ? '午后自然光' : h < 18 ? '黄金夕阳' : nightTxt;
   document.getElementById('hudSunLabel').textContent = `${str} · ${mood}`;
 }
@@ -1855,10 +1909,16 @@ float sceneFloorShadow(vec2 sp) {
     // Floor-to-ceiling Wardrobe footprint
     vec2 dW = max(abs(sp - vec2(0.0, -0.82)) - vec2(hw * 1.0, 0.36), 0.0);
     return smoothstep(0.0, 0.52, length(dW));
-  } else {
-    // Dining table + chairs
+  } else if (uSceneType == 3) {
     vec2 dT = max(abs(sp - vec2(0.0, 0.0)) - vec2(hw * 0.94, 0.56), 0.0);
     return smoothstep(0.0, 0.58, length(dT));
+  } else if (uSceneType == 4) {
+    vec2 dTV = max(abs(sp - vec2(0.0, -0.88)) - vec2(hw * 0.98, 0.24), 0.0);
+    return smoothstep(0.0, 0.44, length(dTV));
+  } else {
+    vec2 dV = max(abs(sp - vec2(0.0, -0.58)) - vec2(hw * 0.96, 0.30), 0.0);
+    vec2 dSt = max(abs(sp - vec2(-0.18, 0.14)) - vec2(0.22, 0.22), 0.0);
+    return min(smoothstep(0.0, 0.40, length(dV)), smoothstep(0.0, 0.32, length(dSt)));
   }
 }
 
@@ -2208,7 +2268,7 @@ function rebuildSofaSceneMesh(st) {
   const mGlass = [8, 0.14, 0.45, 0.95];
 
   // Architectural Room Floor & Back Wall
-  const wallZ = st.scene === 'wardrobe' ? -1.16 : -2.1;
+  const wallZ = (st.scene === 'wardrobe' || st.scene === 'tv' || st.scene === 'vanity') ? -1.16 : -2.1;
   addQuadMesh(m, [-6.5, 0, wallZ], [6.5, 0, wallZ], [6.5, 0, 5.5], [-6.5, 0, 5.5], [0, 1, 0], [230,220,205], mFloor);
   addQuadMesh(m, [-6.5, 0, wallZ], [-6.5, 4.4, wallZ], [6.5, 4.4, wallZ], [6.5, 0, wallZ], [0, 0, 1], [248,246,242], mWall);
 
@@ -2424,7 +2484,7 @@ function rebuildSofaSceneMesh(st) {
     lamp2 = [bLastX, 1.20, cz + 0.45];
   }
 
-  else {
+  else if (st.scene === 'dining') {
     // DINING ROOM: Extendable 12mm Sintered-Stone Dining Table + 4/6 Curved Soft Chairs + Linear Pendant!
     const tblW = st.form === 'd13' ? 1.48 : (st.form === 'd18' ? 2.02 : 1.76);
     const tblD = 0.88, hw = tblW * 0.5;
@@ -2477,6 +2537,103 @@ function rebuildSofaSceneMesh(st) {
     lamp2 = [ 0.45, 1.65, 0.0];
   }
 
+  else if (st.scene === 'tv') {
+    // LIVING ROOM: Floating/Grounded 12mm Sintered-Stone TV Console + Under-Cabinet LED Wash + 85" Ultra-Thin TV!
+    const tvW = st.form === 't18' ? 1.84 : (st.form === 't24' ? 2.48 : 2.12);
+    const hw = tvW * 0.5, cz = -0.88, isFloat = st.tvMount === 'float';
+    const bodyY = isFloat ? 0.34 : 0.25, bodyH = 0.32;
+    halfW = hw;
+    addQuadMesh(m, [-hw-0.45, 0.008, -0.35], [hw+0.45, 0.008, -0.35], [hw+0.45, 0.008, 1.45], [-hw-0.45, 0.008, 1.45], [0,1,0], [245,242,236], mRug);
+    // Main Console Carcass + 4 Segmented Drawer Fronts with Champagne Pulls
+    addSuperellipsoidMesh(m, { cx:0, cy:bodyY, cz, rx:hw, ry:bodyH*0.5, rz:0.22, e1:0.20, e2:0.22, segU:24, segV:8, col:fab, matVec:mLacq });
+    const topCol = st.stoneTop === 'carrara' ? stoneCol : travCol;
+    const topMat = st.stoneTop === 'carrara' ? mStone : mTrav;
+    addSuperellipsoidMesh(m, { cx:0, cy:bodyY + bodyH*0.5 + 0.012, cz, rx:hw+0.01, ry:0.016, rz:0.228, e1:0.18, e2:0.20, segU:24, segV:6, col:topCol, matVec:topMat });
+    const dN = 4, dW = (tvW - 0.08) / dN;
+    for (let i = 0; i < dN; i++) {
+      const dx = -hw + 0.04 + dW*(i + 0.5);
+      addBoxMesh(m, dx, bodyY, cz + 0.222, dW - 0.014, bodyH - 0.036, 0.016, fab, mLacq);
+      addBoxMesh(m, dx, bodyY + 0.06, cz + 0.236, dW*0.36, 0.013, 0.014, brassCol, mBrass);
+    }
+    if (isFloat) {
+      // Glowing 2800K LED Floating Wash Strip underneath console!
+      addBoxMesh(m, 0, bodyY - bodyH*0.5 - 0.008, cz + 0.04, tvW * 0.90, 0.014, 0.03, [255,236,195], mGlow);
+    } else {
+      for (const lx of [-hw+0.18, -hw*0.32, hw*0.32, hw-0.18]) {
+        addLatheMesh(m, { cx:lx, cy:0, cz:cz-0.12, profile:[[0.014,0],[0.018,0.10]], seg:8, col:brassCol, matVec:mBrass });
+        addLatheMesh(m, { cx:lx, cy:0, cz:cz+0.12, profile:[[0.014,0],[0.018,0.10]], seg:8, col:brassCol, matVec:mBrass });
+      }
+    }
+    // Wall-Mounted Ultra-Thin 75"/85" Architectural Smart TV above Console
+    const scrW = Math.min(1.88, tvW * 0.78), scrH = scrW * 0.56;
+    const tvCy = 1.24;
+    addBoxMesh(m, 0, tvCy, -1.11, scrW + 0.032, scrH + 0.032, 0.032, steelCol, mSteel);
+    addBoxMesh(m, 0, tvCy, -1.092, scrW, scrH, 0.012, [24,26,30], [2, 0.10, 0.45, 0.96]);
+    // Ambient architectural gallery silhouette inside screen
+    addQuadMesh(m, [-scrW*0.46, tvCy-scrH*0.42, -1.084], [-scrW*0.46, tvCy+scrH*0.42, -1.084], [scrW*0.46, tvCy+scrH*0.42, -1.084], [scrW*0.46, tvCy-scrH*0.42, -1.084], [0,0,1], [42,46,52], [1,0.3,0.1,0.95]);
+    // Styling Props on Console: Ribbed Vase + Stacked Design Books + Sculptural Floor Planter
+    const topY = bodyY + bodyH*0.5 + 0.026;
+    addLatheMesh(m, { cx:-hw+0.26, cy:topY, cz:cz+0.02, seg:20, col:vaseCol, matVec:mTrav, profile:[[0.05,0],[0.078,0.06],[0.06,0.12],[0.072,0.18],[0.042,0.25],[0.046,0.28]] });
+    addSuperellipsoidMesh(m, { cx:hw-0.30, cy:topY+0.016, cz:cz+0.02, rx:0.15, ry:0.016, rz:0.11, e1:0.18, e2:0.18, rotY:-0.15, segU:12, segV:6, col:[46,44,42], matVec:[1,0.55,0.05,0.98] });
+    addSuperellipsoidMesh(m, { cx:hw-0.29, cy:topY+0.042, cz:cz+0.02, rx:0.13, ry:0.013, rz:0.095, e1:0.18, e2:0.18, rotY:-0.05, segU:12, segV:6, col:[238,230,216], matVec:[1,0.65,0.02,1.0] });
+    // Floor Ceramic Sculptural Vase on Right
+    addLatheMesh(m, { cx:hw+0.34, cy:0, cz:-0.82, seg:22, col:travCol, matVec:mTrav, profile:[[0.12,0],[0.18,0.18],[0.15,0.38],[0.11,0.52],[0.12,0.58]] });
+    lamp1 = [-hw*0.5, bodyY - 0.18, cz + 0.12];
+    lamp2 = [ hw*0.5, bodyY - 0.18, cz + 0.12];
+  }
+
+  else {
+    // BEDROOM: Cream Sintered-Stone Dressing Vanity + Side 3-Drawer Chest + Glowing LED Mirror + Bouclé Petal Stool!
+    const vW = st.form === 'v10' ? 1.08 : (st.form === 'v14' ? 1.54 : 1.32);
+    const hw = vW * 0.5, cz = -0.68, deskY = 0.76;
+    halfW = hw;
+    addQuadMesh(m, [-1.45, 0.008, -0.35], [1.45, 0.008, -0.35], [1.45, 0.008, 1.30], [-1.45, 0.008, 1.30], [0,1,0], [245,242,236], mRug);
+    // Main Vanity Desk Body + 12mm Sintered Stone Top + 2 Shallow Cosmetic Drawers
+    const deskW = st.form === 'v10' ? vW : vW * 0.74;
+    const deskCx = st.form === 'v10' ? 0 : -vW * 0.13;
+    addSuperellipsoidMesh(m, { cx:deskCx, cy:deskY-0.075, cz, rx:deskW*0.5, ry:0.075, rz:0.22, e1:0.24, e2:0.24, segU:22, segV:8, col:fab, matVec:mLacq });
+    addSuperellipsoidMesh(m, { cx:deskCx, cy:deskY+0.010, cz, rx:deskW*0.5+0.01, ry:0.015, rz:0.226, e1:0.20, e2:0.20, segU:22, segV:6, col:stoneCol, matVec:mStone });
+    addBoxMesh(m, deskCx - deskW*0.24, deskY-0.075, cz+0.226, 0.12, 0.012, 0.014, brassCol, mBrass);
+    addBoxMesh(m, deskCx + deskW*0.24, deskY-0.075, cz+0.226, 0.12, 0.012, 0.014, brassCol, mBrass);
+    // Slender Champagne Brass Legs on Left (and Right if 1.0m)
+    const legXList = st.form === 'v10' ? [-hw+0.08, hw-0.08] : [deskCx - deskW*0.44];
+    for (const lx of legXList) {
+      addTubeMesh(m, [[lx, 0, cz-0.14], [lx, deskY-0.14, cz-0.14]], 0.016, 8, brassCol, mBrass);
+      addTubeMesh(m, [[lx, 0, cz+0.14], [lx, deskY-0.14, cz+0.14]], 0.016, 8, brassCol, mBrass);
+    }
+    // Companion Side 3-Drawer Chest (斗柜) on Right for 1.2m / 1.4m
+    if (st.form !== 'v10') {
+      const chW = st.form === 'v14' ? 0.56 : 0.44;
+      const chX = hw - chW*0.5;
+      addSuperellipsoidMesh(m, { cx:chX, cy:0.34, cz:cz+0.02, rx:chW*0.5, ry:0.31, rz:0.23, e1:0.22, e2:0.24, segU:20, segV:10, col:fab, matVec:mLacq });
+      addSuperellipsoidMesh(m, { cx:chX, cy:0.66, cz:cz+0.02, rx:chW*0.5+0.008, ry:0.014, rz:0.236, e1:0.20, e2:0.20, segU:18, segV:6, col:stoneCol, matVec:mStone });
+      for (let d = 0; d < 3; d++) addBoxMesh(m, chX, 0.17 + d*0.18, cz+0.258, 0.14, 0.013, 0.016, brassCol, mBrass);
+    }
+    // Glowing Smart LED Makeup Mirror (Round Halo OR Arched Cloud Mirror)
+    const mirX = deskCx, mirY = deskY + 0.34, mirZ = cz - 0.10;
+    addBoxMesh(m, mirX, deskY + 0.06, mirZ, 0.18, 0.08, 0.06, brassCol, mBrass); // mirror stand
+    if (st.mirrorStyle === 'round') {
+      // Glowing halo ring + mirror glass disc
+      addSuperellipsoidMesh(m, { cx:mirX, cy:mirY, cz:mirZ-0.01, rx:0.275, ry:0.275, rz:0.018, e1:0.95, e2:0.95, segU:28, segV:10, col:[255,242,210], matVec:mGlow });
+      addSuperellipsoidMesh(m, { cx:mirX, cy:mirY, cz:mirZ+0.004, rx:0.245, ry:0.245, rz:0.014, e1:0.95, e2:0.95, segU:28, segV:10, col:[226,232,238], matVec:[2,0.08,0.88,1.0] });
+    } else {
+      // Cream Arched Cloud Mirror with LED Backlight Halo
+      addSuperellipsoidMesh(m, { cx:mirX, cy:mirY+0.03, cz:mirZ-0.01, rx:0.26, ry:0.32, rz:0.02, e1:0.45, e2:0.45, segU:24, segV:10, col:[255,242,210], matVec:mGlow });
+      addSuperellipsoidMesh(m, { cx:mirX, cy:mirY+0.03, cz:mirZ+0.005, rx:0.23, ry:0.29, rz:0.015, e1:0.45, e2:0.45, segU:24, segV:10, col:[226,232,238], matVec:[2,0.08,0.88,1.0] });
+    }
+    // Desktop Perfume Bottles & Jewelry Tray
+    addLatheMesh(m, { cx:deskCx - deskW*0.30, cy:deskY+0.024, cz:cz+0.03, seg:16, col:brassCol, matVec:mBrass, profile:[[0.034,0],[0.036,0.075],[0.016,0.095],[0.020,0.115]] });
+    addLatheMesh(m, { cx:deskCx + deskW*0.28, cy:deskY+0.024, cz:cz+0.04, seg:18, col:vaseCol, matVec:mTrav, profile:[[0.075,0],[0.085,0.018]] });
+    // Sculpted Bouclé Petal Vanity Stool in Front of Desk!
+    const stX = deskCx, stZ = 0.06;
+    for (const sx of [-0.14, 0.14]) for (const sz of [-0.14, 0.14])
+      addTubeMesh(m, [[stX+sx, 0, stZ+sz], [stX+sx*0.85, 0.42, stZ+sz*0.85]], 0.015, 8, brassCol, mBrass);
+    addSuperellipsoidMesh(m, { cx:stX, cy:0.44, cz:stZ, rx:0.22, ry:0.075, rz:0.22, e1:0.55, e2:0.55, segU:20, segV:10, col:pillowCol, matVec:mFab });
+    addSuperellipsoidMesh(m, { cx:stX, cy:0.60, cz:stZ+0.19, rx:0.23, ry:0.12, rz:0.06, e1:0.62, e2:0.52, segU:18, segV:10, col:pillowCol, matVec:mFab });
+    lamp1 = [mirX, mirY, mirZ + 0.18];
+    lamp2 = [mirX, mirY + 0.12, mirZ + 0.25];
+  }
+
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.norm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.col), gl.DYNAMIC_DRAW);
@@ -2515,7 +2672,7 @@ function render3DLoop() {
     st.morphL += (tL - st.morphL) * 0.14;
     st.morphI += (tI - st.morphI) * 0.14;
 
-    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
+    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.tvMount}|${st.mirrorStyle}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
     if (meshKey !== lastMeshKey) {
       rebuildSofaSceneMesh(st);
       lastMeshKey = meshKey;
@@ -2528,9 +2685,9 @@ function render3DLoop() {
     gl.clearColor(isNight ? 0.08 : 0.96, isNight ? 0.075 : 0.955, isNight ? 0.07 : 0.94, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const dist = (st.scene === 'wardrobe' ? 5.35 : (st.scene === 'bed' ? 5.25 : 5.05)) / st.zoom;
-    const ctrY = st.scene === 'wardrobe' ? 1.12 : (st.scene === 'dining' ? 0.56 : 0.44);
-    const ctrZ = st.scene === 'wardrobe' ? -0.45 : (st.scene === 'bed' ? 0.12 : 0.14);
+    const dist = ({ wardrobe:5.35, bed:5.25, tv:4.45, vanity:3.65 }[st.scene] || 5.05) / st.zoom;
+    const ctrY = ({ wardrobe:1.12, tv:0.84, vanity:0.66, dining:0.56 }[st.scene] || 0.44);
+    const ctrZ = ({ wardrobe:-0.45, tv:-0.72, vanity:-0.36, bed:0.12 }[st.scene] || 0.14);
     const eye = [
       Math.sin(st.yaw) * Math.cos(st.pitch) * dist,
       ctrY + 0.14 + Math.sin(st.pitch) * dist,
@@ -2547,7 +2704,7 @@ function render3DLoop() {
     const isGolden = (st.sunHour < 9.5 || st.sunHour > 16.0) && !isNight;
     const sunColor = isNight ? [0.22, 0.25, 0.34] : (isGolden ? [1.0, 0.84, 0.64] : [1.0, 0.985, 0.955]);
     const sunPower = isNight ? 0.18 : (isGolden ? 0.88 : 0.96);
-    const sceneIdx = { sofa:0, bed:1, wardrobe:2, dining:3 }[st.scene] || 0;
+    const sceneIdx = { sofa:0, bed:1, wardrobe:2, dining:3, tv:4, vanity:5 }[st.scene] || 0;
 
     gl.useProgram(glProg);
     gl.uniformMatrix4fv(glLoc.uMVP, false, mvp);
@@ -3013,7 +3170,7 @@ let cadCanvas, cadCtx, cadW, cadH;
 let cadRoomType = 'living'; // 'living' | 'bedroom' | 'dining'
 let roomDim = { w: 5200, h: 3800 };
 let cadItems = [];
-let dragCadItem = null, dragOff = { x:0, y:0 };
+let dragCadItem = null, selectedCadItem = null, dragOff = { x:0, y:0 };
 
 const CAD_ROOM_CONFIGS = {
   living: {
@@ -3048,7 +3205,8 @@ const CAD_ROOM_CONFIGS = {
         { id:'bed',  kind:'bed', label:'1.8m 软包大床', sub:'1900×2150', x:bx, y:120, w:bw, h:bl, color:'#F5F1E9', border:'#B88A52' },
         { id:'nsL',  kind:'ns',  label:'左床头柜', sub:`${nsW}×400`, x:Math.max(80, bx - nsW - 60), y:140, w:nsW, h:420, color:'#FFFFFF', border:'#B88A52' },
         { id:'nsR',  kind:'ns',  label:'右床头柜', sub:`${nsW}×400`, x:Math.min(rw - nsW - 80, bx + bw + 60), y:140, w:nsW, h:420, color:'#FFFFFF', border:'#B88A52' },
-        { id:'ward', kind:'ward',label:'到顶奶油衣柜', sub:`${wdW}×600`, x:Math.round((rw - wdW)/2), y:rh - 660, w:wdW, h:600, color:'#EAE6DD', border:'#5E5A54' }
+        { id:'ward', kind:'ward',label:'到顶奶油衣柜', sub:`${wdW}×600`, x:Math.round((rw - wdW)/2), y:rh - 660, w:wdW, h:600, color:'#EAE6DD', border:'#5E5A54' },
+        ...(rw >= 3800 ? [{ id:'van', kind:'box', label:'梳妆斗柜', sub:'1000×400', x:rw - 480, y:Math.round(rh*0.48), w:400, h:1000, color:'#FAF5EC', border:'#B88A52' }] : [])
       ];
     }
   },
@@ -3162,8 +3320,9 @@ function drawCad() {
   for (const it of cadItems) {
     const x = ox + it.x * scale, y = oy + it.y * scale, w = it.w * scale, h = it.h * scale;
     ctx.fillStyle = it.color;
-    ctx.strokeStyle = (dragCadItem === it) ? '#B88A52' : it.border;
-    ctx.lineWidth = (dragCadItem === it ? 2.4 : 1.5) * devicePixelRatio;
+    const isSel = (dragCadItem === it || selectedCadItem === it);
+    ctx.strokeStyle = isSel ? '#B88A52' : it.border;
+    ctx.lineWidth = (isSel ? 2.6 : 1.5) * devicePixelRatio;
     ctx.beginPath();
     if (it.round) {
       ctx.arc(x + w/2, y + h/2, w/2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -3265,6 +3424,32 @@ function drawCad() {
   }
 }
 
+
+function rotateSelectedCad() {
+  const it = selectedCadItem || cadItems[0];
+  if (!it) return;
+  const cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+  const nw = it.h, nh = it.w;
+  it.w = nw; it.h = nh;
+  it.x = Math.max(40, Math.min(roomDim.w - it.w - 40, cx - nw / 2));
+  it.y = Math.max(40, Math.min(roomDim.h - it.h - 40, cy - nh / 2));
+  drawCad();
+  showToast(`已将「${it.label}」旋转 90°`);
+}
+
+function addCadRoomToPlan() {
+  const map = {
+    living:  ['p1', 'p3'],
+    bedroom: ['p7', 'p11', 'p11', 'p6', 'p8'],
+    dining:  ['p4', 'p5', 'p5', 'p5', 'p5', 'p12']
+  };
+  const ids = map[cadRoomType] || ['p1'];
+  ids.forEach(id => { cart[id] = (cart[id] || 0) + 1; });
+  updatePlanBadge();
+  const roomNames = { living:'客厅全套', bedroom:'主卧全套（含双床头柜+衣柜）', dining:'餐厅全套（含餐边柜+餐椅）' };
+  showToast(`已将当前沙盘「${roomNames[cadRoomType]}」加入方案清单`);
+}
+
 (function initCadDrag(){
   const cv = document.getElementById('cadCanvas');
   const getMm = (e) => {
@@ -3277,7 +3462,7 @@ function drawCad() {
     for (let i = cadItems.length - 1; i >= 0; i--) {
       const it = cadItems[i];
       if (p.x >= it.x && p.x <= it.x + it.w && p.y >= it.y && p.y <= it.y + it.h) {
-        dragCadItem = it; dragOff = { x: p.x - it.x, y: p.y - it.y };
+        dragCadItem = it; selectedCadItem = it; dragOff = { x: p.x - it.x, y: p.y - it.y };
         cv.setPointerCapture(e.pointerId); drawCad(); break;
       }
     }
@@ -3377,6 +3562,20 @@ function openCompareModal() {
   openModal('compareModal');
 }
 
+
+function openProductIn3D(pid) {
+  const sceneMap = { p1:'sofa', p2:'sofa', p10:'sofa', p3:'tv', p4:'dining', p5:'dining', p12:'dining', p6:'wardrobe', p7:'bed', p9:'bed', p11:'bed', p8:'vanity' };
+  const sc = sceneMap[pid] || (pid.startsWith('custom_') ? pid.split('_')[1] : 'sofa');
+  closeModal('detailModal');
+  switchTab('home');
+  setStudioScene(SCENE_CONFIG[sc] ? sc : 'sofa');
+  setTimeout(() => {
+    const el = document.getElementById('sofa3dWrap');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    wake3D();
+  }, 120);
+}
+
 function openDetail(id) {
   const p = PRODUCTS.find(x => x.id === id);
   if (!p) return;
@@ -3440,9 +3639,15 @@ function openDetail(id) {
       </div>
     </div>
 
+    <div style="margin-bottom:10px;">
+      <button class="btn-gold-outline" style="width:100%;justify-content:center;padding:9px 12px;font-size:12px;" onclick="openProductIn3D('${p.id}')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        在全屋 360° 3D 定制舱立体查看此品类 →
+      </button>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <button class="btn-outline" onclick="addToCart('${p.id}');closeModal('detailModal')">加入全屋方案清单</button>
-      <button class="btn-champagne" onclick="bookSingle('${p.name}')">预约到店试坐这件</button>
+      <button class="btn-champagne" onclick="bookSingle('${p.name}')">预约到店体验这件</button>
     </div>
   `;
   openModal('detailModal');

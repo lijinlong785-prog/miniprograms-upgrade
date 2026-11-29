@@ -26,6 +26,16 @@ const SCENE_FORMS = {
     { k: 'd13', n: '1.35m 4人位', dim: '1350 × 800 × 750 mm · ¥2,380 套' },
     { k: 'd16', n: '1.6m 6人位',  dim: '1600 × 850 × 750 mm · ¥2,760 套' },
     { k: 'd18', n: '1.8m 宴客位', dim: '1800 × 850 × 750 mm · ¥2,960 套' }
+  ],
+  tv: [
+    { k: 't18', n: '1.8m 紧凑客厅', dim: '1800 × 400 × 380 mm · ¥1,580 起' },
+    { k: 't20', n: '2.0m 悬浮标准', dim: '2000 × 400 × 400 mm · ¥1,780 起' },
+    { k: 't24', n: '2.4m 大横厅款', dim: '2400 × 420 × 400 mm · ¥2,180 起' }
+  ],
+  vanity: [
+    { k: 'v10', n: '1.0m 小卧室翻盖', dim: '1000 × 400 × 780 mm · ¥880 起' },
+    { k: 'v12', n: '1.2m 侧斗柜伸缩', dim: '1200 × 420 × 780 mm · ¥1,280 起' },
+    { k: 'v14', n: '1.4m 旗舰六斗柜', dim: '1400 × 450 × 780 mm · ¥1,580 起' }
   ]
 }
 
@@ -47,6 +57,13 @@ Page({
     this.yaw = 0.36; this.pitch = 0.34
     this.setupCadRoom('living', false)
     if (q && q.mode === 'cad') this.setData({ mode: 'cad' })
+    if (q && q.scene && SCENE_FORMS[q.scene]) {
+      const opts = SCENE_FORMS[q.scene]
+      const def = opts[1] || opts[0]
+      this.yaw = q.scene === 'wardrobe' || q.scene === 'tv' ? -0.26 : 0.34
+      this.pitch = q.scene === 'wardrobe' ? 0.22 : 0.32
+      this.setData({ scene: q.scene, formOptions: opts, form: def.k, dimText: def.dim })
+    }
   },
 
   onReady() { this.initActiveCanvas() },
@@ -300,7 +317,7 @@ Page({
           if (!isGlass) this.addBox(faces, dx + (i % 2 === 0 ? dW * 0.36 : -dW * 0.36), 0.92, cz + 0.32, 0.024, 0.85, 0.024, brass, [248, 224, 175], lightDir, viewDir, isNight, lampPos)
         }
       }
-    } else {
+    } else if (this.data.scene === 'dining') {
       const tw = this.data.form === 'd13' ? 1.48 : (this.data.form === 'd18' ? 2.0 : 1.74)
       this.addBox(faces, 0, 0.36, 0, 0.72, 0.68, 0.42, [46, 44, 42], [95, 90, 86], lightDir, viewDir, isNight, lampPos)
       this.addCushion(faces, 0, 0.75, 0, tw * 0.5, 0.032, 0.44, 0.22, 0.24, [246, 244, 240], [255, 255, 255], lightDir, viewDir, isNight, lampPos, 0)
@@ -313,6 +330,20 @@ Page({
         this.addCushion(faces, px, 0.68,  0.78, 0.22, 0.17, 0.055, 0.48, 0.44, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos, -0.12)
       }
       this.addBox(faces, 0, 1.66, 0, tw * 0.72, 0.04, 0.06, isNight ? [255, 232, 178] : brass, [255, 245, 215], lightDir, viewDir, isNight, lampPos)
+    } else if (this.data.scene === 'tv') {
+      const tw = this.data.form === 't18' ? 1.85 : (this.data.form === 't24' ? 2.45 : 2.12), cz = -0.65
+      this.addBox(faces, 0, 0.34, cz, tw, 0.32, 0.42, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos)
+      this.addBox(faces, 0, 0.52, cz, tw + 0.02, 0.03, 0.44, [246, 244, 240], [255, 255, 255], lightDir, viewDir, isNight, lampPos)
+      if (isNight) this.addBox(faces, 0, 0.17, cz + 0.04, tw * 0.88, 0.02, 0.06, [255, 232, 176], [255, 246, 210], lightDir, viewDir, isNight, lampPos)
+      const sw = Math.min(1.82, tw * 0.78), sh = sw * 0.56
+      this.addBox(faces, 0, 1.24, -0.92, sw, sh, 0.04, [34, 36, 40], [76, 80, 88], lightDir, viewDir, isNight, lampPos)
+    } else {
+      const vw = this.data.form === 'v10' ? 1.10 : (this.data.form === 'v14' ? 1.52 : 1.32), cz = -0.55
+      this.addBox(faces, -0.15, 0.72, cz, vw * 0.76, 0.15, 0.42, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos)
+      this.addBox(faces, -0.15, 0.81, cz, vw * 0.78, 0.028, 0.44, [246, 244, 240], [255, 255, 255], lightDir, viewDir, isNight, lampPos)
+      if (this.data.form !== 'v10') this.addBox(faces, vw * 0.34, 0.36, cz, 0.44, 0.64, 0.44, fab.base, fab.hi, lightDir, viewDir, isNight, lampPos)
+      this.addCushion(faces, -0.15, 1.12, cz - 0.12, 0.27, 0.27, 0.025, 0.95, 0.95, isNight ? [255, 236, 186] : [224, 230, 236], [255, 252, 240], lightDir, viewDir, isNight, lampPos, 0)
+      this.addCushion(faces, -0.15, 0.44, 0.12, 0.22, 0.08, 0.22, 0.55, 0.55, pil, [255, 253, 249], lightDir, viewDir, isNight, lampPos, 0)
     }
 
     faces.sort((a, b) => b.depth - a.depth)
@@ -334,13 +365,15 @@ Page({
 
   // Whole-House 3-Room CAD Sandbox
   setupCadRoom(room, redraw) {
+    this.selItem = null
     if (room === 'bedroom') {
       this.roomW = 3900; this.roomH = 4000
       this.cadItems = [
         { id: 'bed',  label: '1.8m软包床', x: 1000, y: 120, w: 1900, h: 2150, fill: '#F5F1E9' },
         { id: 'nsL',  label: '左床头柜',   x: 420,  y: 140, w: 500,  h: 420,  fill: '#FFFFFF' },
         { id: 'nsR',  label: '右床头柜',   x: 2980, y: 140, w: 500,  h: 420,  fill: '#FFFFFF' },
-        { id: 'ward', label: '到顶衣柜',   x: 750,  y: 3340, w: 2400, h: 600, fill: '#EAE6DD' }
+        { id: 'ward', label: '到顶衣柜',   x: 750,  y: 3340, w: 2400, h: 600, fill: '#EAE6DD' },
+        { id: 'van',  label: '梳妆斗柜',   x: 3420, y: 1900, w: 400,  h: 1000, fill: '#FAF5EC' }
       ]
       this.setData({ cadRoom: 'bedroom', mLabel1: '床尾↔衣柜', mLabel2: '床侧↔墙面', mLabel3: '开门建议' }, () => { if (redraw) this.drawCad() })
     } else if (room === 'dining') {
@@ -378,7 +411,7 @@ Page({
 
     this.cadItems.forEach(it => {
       const x = t.ox + it.x * t.sc, y = t.oy + it.y * t.sc, w = it.w * t.sc, h = it.h * t.sc
-      ctx.fillStyle = it.fill; ctx.strokeStyle = '#B88A52'; ctx.lineWidth = 1.5
+      ctx.fillStyle = it.fill; ctx.strokeStyle = (this.selItem === it) ? '#181715' : '#B88A52'; ctx.lineWidth = (this.selItem === it) ? 2.4 : 1.5
       ctx.beginPath()
       if (it.round) ctx.arc(x + w / 2, y + h / 2, w / 2, 0, Math.PI * 2)
       else ctx.rect(x, y, w, h)
@@ -423,7 +456,7 @@ Page({
     const t = this.cadTrans()
     const x = (pt.x - t.ox) / t.sc, y = (pt.y - t.oy) / t.sc
     this.dragItem = this.cadItems.find(it => x >= it.x && x <= it.x + it.w && y >= it.y && y <= it.y + it.h) || null
-    if (this.dragItem) { this.doffX = x - this.dragItem.x; this.doffY = y - this.dragItem.y }
+    if (this.dragItem) { this.selItem = this.dragItem; this.doffX = x - this.dragItem.x; this.doffY = y - this.dragItem.y; this.drawCad() }
   },
   onCadMove(e) {
     if (!this.dragItem) return
@@ -436,6 +469,17 @@ Page({
     this.drawCad()
   },
   onCadEnd() { this.dragItem = null },
+  rotateCad() {
+    const it = this.selItem || this.cadItems[0]
+    if (!it) return
+    const cx = it.x + it.w / 2, cy = it.y + it.h / 2
+    const nw = it.h, nh = it.w
+    it.w = nw; it.h = nh
+    it.x = Math.max(50, Math.min(this.roomW - it.w - 50, cx - nw / 2))
+    it.y = Math.max(50, Math.min(this.roomH - it.h - 50, cy - nh / 2))
+    this.drawCad()
+    wx.showToast({ title: '已旋转 90°', icon: 'none' })
+  },
   goldenLayout() {
     this.setupCadRoom(this.data.cadRoom, true)
     wx.showToast({ title: '已按黄金过道自动排版', icon: 'none' })

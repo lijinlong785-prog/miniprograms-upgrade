@@ -13,6 +13,11 @@ Page({
     remote.addToCart(this.data.p.id)
     wx.showToast({ title: '已加入全屋方案清单', icon: 'none' })
   },
+  go3dScene() {
+    const map = { p1: 'sofa', p2: 'sofa', p10: 'sofa', p3: 'tv', p4: 'dining', p5: 'dining', p12: 'dining', p6: 'wardrobe', p7: 'bed', p9: 'bed', p11: 'bed', p8: 'vanity' }
+    const sc = map[this.data.p.id] || 'sofa'
+    wx.navigateTo({ url: '/pages/studio/studio?mode=3d&scene=' + sc })
+  },
   bookItem() {
     shop.go('/pages/visit/visit?want=' + encodeURIComponent(this.data.p.name))
   },

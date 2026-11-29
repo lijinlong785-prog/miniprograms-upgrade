@@ -12,6 +12,8 @@
         <view class="chip {{scene === 'bed' ? 'on' : ''}}" data-s="bed" bindtap="setScene">大床+床头柜</view>
         <view class="chip {{scene === 'wardrobe' ? 'on' : ''}}" data-s="wardrobe" bindtap="setScene">到顶衣柜</view>
         <view class="chip {{scene === 'dining' ? 'on' : ''}}" data-s="dining" bindtap="setScene">岩板餐桌</view>
+        <view class="chip {{scene === 'tv' ? 'on' : ''}}" data-s="tv" bindtap="setScene">悬浮电视柜</view>
+        <view class="chip {{scene === 'vanity' ? 'on' : ''}}" data-s="vanity" bindtap="setScene">奶油梳妆台</view>
       </view>
     </view>
 
@@ -94,8 +96,9 @@
       <view class="m-cell"><view class="m-k">{{mLabel2}}</view><view class="m-v {{d2Warn ? 'warn' : ''}}">{{d2}} mm</view></view>
       <view class="m-cell"><view class="m-k">{{mLabel3}}</view><view class="m-v">{{mVal3}}</view></view>
     </view>
-    <view class="ctrl-sec">
-      <view class="btn-gold" bindtap="goldenLayout">AI 一键黄金排版</view>
+    <view class="ctrl-sec" style="display:flex;gap:14rpx;">
+      <view class="btn-ghost" style="flex:1;text-align:center;" bindtap="rotateCad">↻ 旋转选中 90°</view>
+      <view class="btn-gold" style="flex:1;" bindtap="goldenLayout">AI 一键黄金排版</view>
     </view>
   </view>
 </view>
