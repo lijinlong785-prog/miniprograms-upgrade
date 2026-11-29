@@ -1906,7 +1906,7 @@ function exportPet3DSnapshot() {
     ctx.fillText(document.getElementById('metricReadout').textContent + `   ｜   微信 ${STORE.wechat}`, 32, 724);
     const url = out.toDataURL('image/png');
     document.getElementById('certPreviewImg').src = url;
-    const dl = document.getElementById('certDownloadLink');
+    const dl = document.getElementById('certDownloadA');
     dl.href = url; dl.download = `UP唐犬舍_3D体型对比_${rulerAge}个月.png`;
     openModal('certModal');
     showToast('高清 3D 成长体型对比图已生成');
