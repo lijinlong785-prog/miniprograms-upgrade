@@ -284,6 +284,31 @@
   .swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.14); flex-shrink: 0; }
   .sun-slider { width: 100%; accent-color: #B88A52; height: 4px; cursor: pointer; }
 
+  
+  .photo3d-card {
+    background: #FFFFFF; border: 1px solid #E6E0D6; border-radius: 12px; padding: 10px 11px;
+    margin-top: 8px;
+  }
+  .photo3d-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .photo3d-btn {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px;
+    font-size: 11px; font-weight: 600; background: #181715; color: #FFFFFF; cursor: pointer;
+    border: 1px solid #181715; transition: all .18s;
+  }
+  .photo3d-btn:hover { background: #B88A52; border-color: #B88A52; }
+  .photo3d-btn.ghost { background: #FAF6F0; color: #8C6333; border-color: #DFC9A8; }
+  .photo3d-btn.ghost:hover { background: #F2E8D8; }
+  .photo3d-active-strip {
+    display: none; margin-top: 9px; padding-top: 9px; border-top: 1px dashed #EAE4DA;
+  }
+  .photo3d-active-strip.show { display: block; }
+  .photo3d-preview-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .photo3d-thumb { width: 42px; height: 42px; border-radius: 8px; object-fit: cover; border: 1px solid #E6E0D6; flex-shrink: 0; }
+  .photo3d-hex-pill {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-family: monospace;
+    background: #F7F5F0; border: 1px solid #E6E0D6; border-radius: 999px; padding: 2px 8px; color: #3D3A35;
+  }
+
   .scene-switch-bar {
     display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px;
     scrollbar-width: none;
@@ -768,6 +793,46 @@
                   <button class="chip" onclick="setSofaOpt('fabric','mist',this)"><span class="swatch-dot" style="background:#C5C7C4"></span>雾灰</button>
                   <button class="chip" onclick="setSofaOpt('fabric','caramel',this)"><span class="swatch-dot" style="background:#B5835A"></span>焦糖</button>
                   <button class="chip" onclick="setSofaOpt('fabric','moss',this)"><span class="swatch-dot" style="background:#7A8474"></span>苔藓</button>
+                </div>
+
+                <!-- Scheme 1: Real Showroom Photo -> 3D Texture & Dominant Color Engine -->
+                <div class="photo3d-card" id="photo3dCard">
+                  <div class="photo3d-hd">
+                    <span style="font-size:11px;font-weight:600;color:#181715;">实物图直出 3D 贴图（零等待）</span>
+                    <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                      <label class="photo3d-btn" for="photo3dFile">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                        上传实物图映射 3D
+                      </label>
+                      <input type="file" id="photo3dFile" accept="image/*" style="display:none;" onchange="onUploadPhotoTo3D(this)" />
+                      <button type="button" class="photo3d-btn ghost" onclick="demoRealPhotoTo3D()">用展厅实拍试玩</button>
+                    </div>
+                  </div>
+                  <div class="photo3d-active-strip" id="photo3dStrip">
+                    <div class="photo3d-preview-row">
+                      <img id="photo3dOrigThumb" class="photo3d-thumb" style="cursor:crosshair;width:52px;height:52px;" title="点击图片任意位置精准采样家具局部" onclick="onTapPhotoSample(event)" alt="原图" />
+                      <img id="photo3dTileThumb" class="photo3d-thumb" alt="无缝贴图" title="自动生成的无缝3D贴图块" />
+                      <div style="flex:1;min-width:0;">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span style="font-size:11px;font-weight:600;color:#181715;" id="photo3dSourceName">已提取实拍材质</span>
+                          <span class="photo3d-hex-pill"><span class="swatch-dot" id="photo3dHexDot" style="width:9px;height:9px;"></span><span id="photo3dHexText">#EFEAE0</span></span>
+                        </div>
+                        <div style="font-size:10px;color:#868078;margin-top:2px;" id="photo3dModeHint">点左侧缩略图可精准取色/取纹路</div>
+                      </div>
+                      <button type="button" class="btn-ghost-sm" style="padding:3px 8px;font-size:10px;" onclick="clearPhoto3D()">清除</button>
+                    </div>
+                    <div class="chip-row" style="margin-bottom:6px;">
+                      <button type="button" class="chip active" id="p3dModeTex" style="padding:3px 9px;font-size:11px;" onclick="setPhoto3DRenderMode('tex')">真实纹路贴图(小样)</button>
+                      <button type="button" class="chip" id="p3dModeColor" style="padding:3px 9px;font-size:11px;" onclick="setPhoto3DRenderMode('color')">实拍主色+微肌理(全景)</button>
+                      <button type="button" class="chip active" id="p3dTargetMain" style="padding:3px 9px;font-size:11px;" onclick="setPhoto3DTarget(0,this)">贴到软包/柜门</button>
+                      <button type="button" class="chip" id="p3dTargetStone" style="padding:3px 9px;font-size:11px;" onclick="setPhoto3DTarget(1,this)">贴到岩板/台面</button>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px;font-size:10px;color:#7C7770;">
+                      <span>纹路缩放</span>
+                      <input type="range" min="0.55" max="2.8" step="0.05" value="1.25" class="sun-slider" id="p3dScaleSlider" oninput="setPhoto3DScale(this.value)" style="flex:1;" />
+                      <span id="p3dScaleVal" style="color:#B88A52;min-width:28px;text-align:right;">1.25×</span>
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -1749,7 +1814,7 @@ function addCustomSofaToPlan() {
       desc: `根据您在全屋 3D 定制舱实时选定的「${sc.name} · ${m.label} · ${f.name}」生成。`,
       honest: '支持展厅现场对比色卡与实物工艺确认后再下定，绝不色差盲买。',
       custom: '支持上门复尺与个性化配置微调', elevator: '分体安全包装 · 常规电梯顺利入户',
-      review: '展厅全屋 3D 定制热门配置。', img: PHOTO_ASSETS[sc.imgKey] || PHOTO_ASSETS.sofa_hero || ''
+      review: '展厅全屋 3D 定制热门配置。', img: (photo3dState.active && photo3dState.origUrl) ? photo3dState.origUrl : (PHOTO_ASSETS[sc.imgKey] || PHOTO_ASSETS.sofa_hero || '')
     });
   }
   cart[cid] = (cart[cid] || 0) + 1;
@@ -1771,6 +1836,240 @@ function adjustZoom(d) {
   sofaState.targetZoom = Math.max(0.75, Math.min(1.42, sofaState.targetZoom + d));
   document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%'; wake3D();
 }
+
+// ==================== SCHEME 1: REAL PHYSICAL PHOTO -> 3D TEXTURE & COLOR ENGINE ====================
+const photo3dState = {
+  active: false,
+  origUrl: '',
+  tileUrl: '',
+  sourceName: '',
+  renderMode: 'tex',
+  sampleU: 0.50,
+  sampleV: 0.58,
+  target: 0,
+  scale: 1.25,
+  hex: '#EFEAE0',
+  rgb: [238, 233, 223],
+  demoIdx: 0,
+  _autoMode: true
+};
+
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
+function uploadTileCanvasToWebGL(cv) {
+  if (!gl || !glBuffers || !glBuffers.customTex) return;
+  gl.bindTexture(gl.TEXTURE_2D, glBuffers.customTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+}
+
+function processRealPhotoTo3D(dataUrl, label = '门店实物实拍') {
+  const img = new Image();
+  img.onload = () => {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    const frac = 0.44;
+    const cw = Math.max(28, Math.round(Math.min(iw, ih) * frac));
+    const sx = Math.max(0, Math.min(iw - cw, Math.round(iw * photo3dState.sampleU - cw * 0.5)));
+    const sy = Math.max(0, Math.min(ih - cw, Math.round(ih * photo3dState.sampleV - cw * 0.5)));
+
+    // Extract cropped patch & compute outlier-filtered dominant RGB color
+    const patch = document.createElement('canvas');
+    patch.width = 128; patch.height = 128;
+    const pctx = patch.getContext('2d');
+    pctx.drawImage(img, sx, sy, cw, cw, 0, 0, 128, 128);
+    const id = pctx.getImageData(0, 0, 128, 128);
+    const px = id.data;
+    let sumR = 0, sumG = 0, sumB = 0, wSum = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], g = px[i+1], b = px[i+2];
+      const lum = r*0.299 + g*0.587 + b*0.114;
+      // Down-weight pure bright wall glares & deep shadow crevices
+      const w = (lum > 246 || lum < 18) ? 0.12 : 1.0;
+      sumR += r * w; sumG += g * w; sumB += b * w; wSum += w;
+    }
+    const avgR = Math.round(sumR / Math.max(1, wSum));
+    const avgG = Math.round(sumG / Math.max(1, wSum));
+    const avgB = Math.round(sumB / Math.max(1, wSum));
+    let varSum = 0;
+    const avgLum = avgR*0.299 + avgG*0.587 + avgB*0.114;
+    for (let i = 0; i < px.length; i += 16) {
+      const l = px[i]*0.299 + px[i+1]*0.587 + px[i+2]*0.114;
+      varSum += (l - avgLum) * (l - avgLum);
+    }
+    const stdLum = Math.sqrt(varSum / (px.length / 16));
+    if (photo3dState._autoMode !== false) {
+      photo3dState.renderMode = (stdLum > 30) ? 'color' : 'tex';
+    }
+    photo3dState._autoMode = true;
+
+    // Gently reduce uneven lighting vignette on patch so 3D dynamic sunlight looks natural
+    for (let y = 0; y < 128; y++) {
+      for (let x = 0; x < 128; x++) {
+        const idx = (y*128 + x) * 4;
+        const dx = (x - 64) / 64, dy = (y - 64) / 64;
+        const edgeFade = Math.min(1, Math.hypot(dx, dy));
+        const pull = 0.16 * edgeFade * edgeFade;
+        px[idx]   = Math.round(px[idx]   * (1 - pull) + avgR * pull);
+        px[idx+1] = Math.round(px[idx+1] * (1 - pull) + avgG * pull);
+        px[idx+2] = Math.round(px[idx+2] * (1 - pull) + avgB * pull);
+      }
+    }
+    pctx.putImageData(id, 0, 0);
+
+    // Bake 256x256 2x2 Mirror-Seamless Power-of-Two WebGL Texture (zero seam lines!)
+    const tile = document.createElement('canvas');
+    tile.width = 256; tile.height = 256;
+    const tctx = tile.getContext('2d');
+    tctx.drawImage(patch, 0, 0, 128, 128);
+    tctx.save(); tctx.translate(256, 0); tctx.scale(-1, 1); tctx.drawImage(patch, 0, 0, 128, 128); tctx.restore();
+    tctx.save(); tctx.translate(0, 256); tctx.scale(1, -1); tctx.drawImage(patch, 0, 0, 128, 128); tctx.restore();
+    tctx.save(); tctx.translate(256, 256); tctx.scale(-1, -1); tctx.drawImage(patch, 0, 0, 128, 128); tctx.restore();
+
+    uploadTileCanvasToWebGL(tile);
+
+    photo3dState.active = true;
+    photo3dState.origUrl = dataUrl;
+    photo3dState.tileUrl = tile.toDataURL('image/jpeg', 0.85);
+    photo3dState.sourceName = label;
+    photo3dState.rgb = [avgR, avgG, avgB];
+    photo3dState.hex = rgbToHex(avgR, avgG, avgB);
+
+    FABRICS.custom = {
+      name: `实拍定制 (${photo3dState.hex})`,
+      base: [avgR, avgG, avgB],
+      hi: [Math.min(255, avgR+26), Math.min(255, avgG+24), Math.min(255, avgB+20)],
+      sh: [Math.max(0, avgR-52), Math.max(0, avgG-50), Math.max(0, avgB-46)]
+    };
+    if (photo3dState.target === 0) {
+      sofaState.fabric = 'custom';
+      document.querySelectorAll('#fabricChips .chip').forEach(c => c.classList.remove('active'));
+      document.getElementById('fabricNameLabel').textContent = FABRICS.custom.name;
+    }
+
+    document.getElementById('photo3dOrigThumb').src = dataUrl;
+    document.getElementById('photo3dTileThumb').src = photo3dState.tileUrl;
+    document.getElementById('photo3dSourceName').textContent = label;
+    document.getElementById('photo3dHexDot').style.background = photo3dState.hex;
+    document.getElementById('photo3dHexText').textContent = photo3dState.hex;
+    document.getElementById('photo3dStrip').classList.add('show');
+    document.getElementById('p3dModeTex').classList.toggle('active', photo3dState.renderMode === 'tex');
+    document.getElementById('p3dModeColor').classList.toggle('active', photo3dState.renderMode === 'color');
+    document.getElementById('photo3dModeHint').textContent = photo3dState.renderMode === 'tex'
+      ? '已启用三向无缝真实纹路贴图 · 点左侧缩略图可重选采样区'
+      : '识别为全景实拍，已自动提取纯正主色+微肌理（点左侧图可精准取色）';
+
+    lastMeshKey = '';
+    wake3D();
+    showToast(`已将「${label}」实拍纹路与主色 ${photo3dState.hex} 映射到 3D 模型`);
+  };
+  img.src = dataUrl;
+}
+
+function onUploadPhotoTo3D(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const cleanName = (file.name || '门店实拍图').replace(/\.[^.]+$/, '').slice(0, 14);
+    photo3dState.sampleU = 0.50; photo3dState.sampleV = 0.58; photo3dState._autoMode = true; processRealPhotoTo3D(e.target.result, `实拍 · ${cleanName}`);
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function demoRealPhotoTo3D() {
+  const demos = [
+    { key: 'sofa_cream',     name: '实拍 · 奶霜羊羔绒肌理', target: 0 },
+    { key: 'bed_soft',       name: '实拍 · 温暖原木/亚麻纹', target: 0 },
+    { key: 'tv_console',     name: '实拍 · 鱼骨橡木/岩板纹', target: 1 }
+  ];
+  const d = demos[photo3dState.demoIdx % demos.length];
+  photo3dState.demoIdx++;
+  photo3dState.target = d.target;
+  document.getElementById('p3dTargetMain').classList.toggle('active', d.target === 0);
+  document.getElementById('p3dTargetStone').classList.toggle('active', d.target === 1);
+  processRealPhotoTo3D(PHOTO_ASSETS[d.key] || PHOTO_ASSETS.sofa_cream, d.name);
+}
+
+function setPhoto3DRenderMode(mode) {
+  photo3dState.renderMode = mode;
+  photo3dState._autoMode = false;
+  document.getElementById('p3dModeTex').classList.toggle('active', mode === 'tex');
+  document.getElementById('p3dModeColor').classList.toggle('active', mode === 'color');
+  document.getElementById('photo3dModeHint').textContent = mode === 'tex'
+    ? '已启用三向无缝真实纹路贴图 · 点左侧缩略图可重选采样区'
+    : '已启用实拍主色 + 微绒肌理（点左侧图可精准取色）';
+  wake3D();
+}
+function onTapPhotoSample(e) {
+  if (!photo3dState.origUrl) return;
+  const r = e.target.getBoundingClientRect();
+  photo3dState.sampleU = Math.max(0.15, Math.min(0.85, (e.clientX - r.left) / r.width));
+  photo3dState.sampleV = Math.max(0.15, Math.min(0.85, (e.clientY - r.top) / r.height));
+  photo3dState._autoMode = false;
+  processRealPhotoTo3D(photo3dState.origUrl, photo3dState.sourceName);
+}
+
+function setPhoto3DTarget(tgt, btn) {
+  photo3dState.target = tgt;
+  document.getElementById('p3dTargetMain').classList.toggle('active', tgt === 0);
+  document.getElementById('p3dTargetStone').classList.toggle('active', tgt === 1);
+  if (tgt === 0 && FABRICS.custom) {
+    sofaState.fabric = 'custom';
+    document.querySelectorAll('#fabricChips .chip').forEach(c => c.classList.remove('active'));
+    document.getElementById('fabricNameLabel').textContent = FABRICS.custom.name;
+  } else if (tgt === 1 && sofaState.fabric === 'custom') {
+    sofaState.fabric = 'cream';
+    const firstChip = document.querySelector('#fabricChips .chip');
+    if (firstChip) firstChip.classList.add('active');
+    document.getElementById('fabricNameLabel').textContent = FABRICS.cream.name;
+  }
+  lastMeshKey = '';
+  wake3D();
+}
+
+function setPhoto3DScale(val) {
+  photo3dState.scale = parseFloat(val);
+  document.getElementById('p3dScaleVal').textContent = photo3dState.scale.toFixed(2) + '×';
+  wake3D();
+}
+
+function clearPhoto3D() {
+  photo3dState.active = false;
+  if (sofaState.fabric === 'custom') sofaState.fabric = 'cream';
+  document.getElementById('photo3dStrip').classList.remove('show');
+  const chips = document.querySelectorAll('#fabricChips .chip');
+  chips.forEach((c, i) => c.classList.toggle('active', i === 0));
+  document.getElementById('fabricNameLabel').textContent = FABRICS.cream.name;
+  lastMeshKey = '';
+  wake3D();
+  showToast('已恢复展厅预设高定色卡');
+}
+
+function mapAdminProductTo3D(idx) {
+  const p = PRODUCTS[idx];
+  if (!p) return;
+  closeModal('adminModal');
+  switchTab('home');
+  const sceneMap = { p1:'sofa', p2:'sofa', p10:'sofa', p3:'tv', p4:'dining', p5:'dining', p12:'dining', p6:'wardrobe', p7:'bed', p9:'bed', p11:'bed', p8:'vanity' };
+  setStudioScene(sceneMap[p.id] || 'sofa');
+  photo3dState.target = (p.id === 'p4' || p.id === 'p10') ? 1 : 0;
+  document.getElementById('p3dTargetMain').classList.toggle('active', photo3dState.target === 0);
+  document.getElementById('p3dTargetStone').classList.toggle('active', photo3dState.target === 1);
+  processRealPhotoTo3D(p.img, `后台实拍 · ${p.name.slice(0,10)}`);
+  setTimeout(() => {
+    const el = document.getElementById('sofa3dWrap');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 150);
+}
+
 function setSofaOpt(key, val, btn) {
   sofaState[key] = val;
   if (btn) {
@@ -1791,6 +2090,10 @@ function setSofaOpt(key, val, btn) {
     }
   }
   if (key === 'fabric') {
+    if (photo3dState.active && photo3dState.target === 0) {
+      photo3dState.active = false;
+      document.getElementById('photo3dStrip').classList.remove('show');
+    }
     document.getElementById('fabricNameLabel').textContent = FABRICS[val].name;
   }
   lastMeshKey = '';
@@ -1864,8 +2167,21 @@ uniform vec3 uLampPos2;
 uniform int uFloorType;
 uniform int uWallType;
 uniform int uRugType;
-uniform int uSceneType; // 0=sofa, 1=bed, 2=wardrobe, 3=dining
+uniform int uSceneType; // 0=sofa, 1=bed, 2=wardrobe, 3=dining, 4=tv, 5=vanity
 uniform vec3 uSofaBounds;
+uniform sampler2D uCustomTex;
+uniform float uHasCustomTex;
+uniform int uCustomTarget;
+uniform float uCustomTexScale;
+
+vec3 triPlanarSample(sampler2D tex, vec3 p, vec3 n, float sc) {
+  vec3 w = pow(abs(n), vec3(4.0));
+  w /= max(w.x + w.y + w.z, 0.0001);
+  vec3 cx = texture2D(tex, p.zy * sc).rgb;
+  vec3 cy = texture2D(tex, p.xz * sc).rgb;
+  vec3 cz = texture2D(tex, p.xy * sc).rgb;
+  return cx * w.x + cy * w.y + cz * w.z;
+}
 
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 float noise2(vec2 p) {
@@ -2011,6 +2327,24 @@ void main() {
     ao *= mix(0.50, 1.0, sceneFloorShadow(vPos.xz - shOff));
   }
 
+  // Scheme 1: Real Physical Showroom Photo Tri-Planar Texture & Micro-Normal Mapping!
+  if (uHasCustomTex > 0.5) {
+    bool hitMain  = (uCustomTarget == 0 && (matId == 0 || matId == 7));
+    bool hitStone = (uCustomTarget == 1 && matId == 1);
+    if (hitMain || hitStone) {
+      vec3 tCol = triPlanarSample(uCustomTex, vPos, N, uCustomTexScale);
+      vec3 tDx  = triPlanarSample(uCustomTex, vPos + vec3(0.015, 0.0, 0.0), N, uCustomTexScale);
+      vec3 tDy  = triPlanarSample(uCustomTex, vPos + vec3(0.0, 0.015, 0.0), N, uCustomTexScale);
+      float lum0 = dot(tCol, vec3(0.299, 0.587, 0.114));
+      float dLx  = dot(tDx,  vec3(0.299, 0.587, 0.114)) - lum0;
+      float dLy  = dot(tDy,  vec3(0.299, 0.587, 0.114)) - lum0;
+      N = normalize(N + vec3(dLx * 1.4, dLy * 1.4, (dLx - dLy) * 0.7));
+      // Blend real photo texture faithfully while keeping subtle architectural cushion/accent tonal variation
+      float blendW = hitStone ? 0.92 : 0.88;
+      base = mix(base, tCol, blendW);
+    }
+  }
+
   float hemi = 0.5 + 0.5 * N.y;
   vec3 skyCol = mix(vec3(0.86, 0.89, 0.94), vec3(0.28, 0.22, 0.17), uIsNight);
   vec3 gndCol = mix(vec3(0.76, 0.68, 0.58), vec3(0.32, 0.23, 0.15), uIsNight);
@@ -2078,12 +2412,18 @@ function initWebGL3D() {
   gl.useProgram(glProg);
 
   ['aPos','aNorm','aCol','aMat'].forEach(n => glLoc[n] = gl.getAttribLocation(glProg, n));
-  ['uMVP','uCamPos','uSunDir','uSunColor','uSunPower','uIsNight','uLampPos','uLampPos2','uFloorType','uWallType','uRugType','uSceneType','uSofaBounds']
+  ['uMVP','uCamPos','uSunDir','uSunColor','uSunPower','uIsNight','uLampPos','uLampPos2','uFloorType','uWallType','uRugType','uSceneType','uSofaBounds','uCustomTex','uHasCustomTex','uCustomTarget','uCustomTexScale']
     .forEach(n => glLoc[n] = gl.getUniformLocation(glProg, n));
 
   gl.enable(gl.DEPTH_TEST);
   gl.depthFunc(gl.LEQUAL);
-  glBuffers = { pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), idx: gl.createBuffer(), count: 0 };
+  glBuffers = { pos: gl.createBuffer(), norm: gl.createBuffer(), col: gl.createBuffer(), mat: gl.createBuffer(), idx: gl.createBuffer(), count: 0, customTex: gl.createTexture() };
+  gl.bindTexture(gl.TEXTURE_2D, glBuffers.customTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([238,233,223,255]));
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 }
 
 function mat4Persp(fovy, aspect, near, far) {
@@ -2720,6 +3060,12 @@ function render3DLoop() {
     gl.uniform1i(glLoc.uRugType, st.rug === 'ivory' ? 0 : (st.rug === 'geo' ? 1 : 2));
     gl.uniform1i(glLoc.uSceneType, sceneIdx);
     gl.uniform3f(glLoc.uSofaBounds, glBuffers.halfW || 1.4, st.morphL, st.morphI);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, glBuffers.customTex);
+    gl.uniform1i(glLoc.uCustomTex, 0);
+    gl.uniform1f(glLoc.uHasCustomTex, (photo3dState.active && photo3dState.renderMode === 'tex') ? 1.0 : 0.0);
+    gl.uniform1i(glLoc.uCustomTarget, photo3dState.target);
+    gl.uniform1f(glLoc.uCustomTexScale, photo3dState.scale);
 
     const bindAttr = (buf, loc, size) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -4026,6 +4372,7 @@ function openAdminModal() {
             本地选图
             <input type="file" accept="image/*" style="display:none;" onchange="uploadAdminPhoto(${idx}, this)" />
           </label>
+          <div style="margin-top:3px;"><button type="button" style="font-size:10px;color:#181715;background:#F4EFE6;border:1px solid #DFC9A8;border-radius:6px;padding:1px 6px;" onclick="mapAdminProductTo3D(${idx})">映射3D</button></div>
         </div>
         <div style="display:grid;grid-template-columns:1.2fr 0.7fr 0.8fr;gap:6px;">
           <input class="input-box" style="padding:6px 8px;font-size:12px;" id="admPName_${idx}" value="${p.name}" />
@@ -4084,6 +4431,7 @@ function exportDataJson() {
   const payload = {
     updatedAt: new Date().toISOString(),
     store: STORE,
+    custom3dMaterial: photo3dState.active ? { name: photo3dState.sourceName, hex: photo3dState.hex, target: photo3dState.target, scale: photo3dState.scale } : null,
     products: PRODUCTS.map(p => ({
       id: p.id, name: p.name, cat: p.cat, series: p.series,
       material: p.material, size: p.size, price: p.price, priceNum: p.priceNum,

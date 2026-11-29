@@ -39,13 +39,22 @@
     </view>
 
     <view class="ctrl-sec">
-      <view class="ctrl-lb"><text>5 种高定配色实时换色</text></view>
+      <view class="ctrl-lb"><text>5 种高定配色 · 支持上传实物图映射 3D</text></view>
       <view class="chip-row">
         <view class="chip {{fabric === 'cream' ? 'on' : ''}}" data-k="fabric" data-v="cream" bindtap="setOpt">奶霜柔光</view>
         <view class="chip {{fabric === 'oat' ? 'on' : ''}}" data-k="fabric" data-v="oat" bindtap="setOpt">燕麦奶咖</view>
         <view class="chip {{fabric === 'mist' ? 'on' : ''}}" data-k="fabric" data-v="mist" bindtap="setOpt">雾灰雅韵</view>
         <view class="chip {{fabric === 'caramel' ? 'on' : ''}}" data-k="fabric" data-v="caramel" bindtap="setOpt">焦糖胡桃</view>
         <view class="chip {{fabric === 'moss' ? 'on' : ''}}" data-k="fabric" data-v="moss" bindtap="setOpt">苔藓鼠尾草</view>
+        <view class="chip {{fabric === 'custom' ? 'on' : ''}}" style="border-color:#B88A52;color:#8D6534;font-weight:600;" bindtap="uploadPhotoTo3d">+ 传实物图映射 3D</view>
+      </view>
+      <view wx:if="{{customPhoto}}" style="margin-top:14rpx;padding:14rpx;background:#FAF6F0;border:1rpx solid #E5D6BF;border-radius:14rpx;display:flex;align-items:center;gap:14rpx;">
+        <image src="{{customPhoto}}" mode="aspectFill" style="width:76rpx;height:76rpx;border-radius:10rpx;flex-shrink:0;" />
+        <view style="flex:1;">
+          <view style="font-size:23rpx;font-weight:600;color:#181715;">已提取实物主色 {{customHex}}</view>
+          <view style="font-size:20rpx;color:#7C7770;margin-top:4rpx;">已过滤背景墙并同步应用到当前 3D 模型</view>
+        </view>
+        <view class="chip" style="padding:6rpx 16rpx;font-size:20rpx;" bindtap="clearCustomPhoto">恢复</view>
       </view>
     </view>
 

@@ -26,7 +26,10 @@
           <image class="adm-img" src="{{item.img}}" mode="aspectFill" data-i="{{index}}" bindtap="pickLocalPhoto" />
           <view style="flex:1;">
             <view style="font-size:26rpx;font-weight:600;">{{item.name}}</view>
-            <view style="font-size:21rpx;color:#B88A52;margin-top:4rpx;" data-i="{{index}}" bindtap="pickLocalPhoto">点左侧缩略图可本地选实拍图预览</view>
+            <view style="display:flex;gap:16rpx;margin-top:6rpx;">
+              <text style="font-size:21rpx;color:#B88A52;" data-i="{{index}}" bindtap="pickLocalPhoto">换本地实拍图</text>
+              <text style="font-size:21rpx;color:#181715;text-decoration:underline;" data-i="{{index}}" bindtap="mapTo3d">映射到 3D 舱看配色 →</text>
+            </view>
           </view>
         </view>
         <view style="display:flex;gap:10rpx;margin-bottom:10rpx;">

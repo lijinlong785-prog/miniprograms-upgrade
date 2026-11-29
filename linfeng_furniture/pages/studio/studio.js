@@ -46,6 +46,7 @@ Page({
   data: {
     mode: '3d', scene: 'sofa', cam: 'angle', form: 'lshape', fabric: 'cream',
     wall: 'white', floor: 'oak', table: 'round', doorMode: 'glass',
+    customPhoto: '', customHex: '',
     formOptions: SCENE_FORMS.sofa,
     sunHour: 14, sunLabel: '14:00 日光', dimText: SCENE_FORMS.sofa[1].dim,
     cadRoom: 'living',
@@ -64,9 +65,19 @@ Page({
       this.pitch = q.scene === 'wardrobe' ? 0.22 : 0.32
       this.setData({ scene: q.scene, formOptions: opts, form: def.k, dimText: def.dim })
     }
+    if (q && q.photo) {
+      this.pendingPhoto = decodeURIComponent(q.photo)
+    }
   },
 
-  onReady() { this.initActiveCanvas() },
+  onReady() {
+    this.initActiveCanvas()
+    if (this.pendingPhoto) {
+      const p = this.pendingPhoto
+      this.pendingPhoto = ''
+      setTimeout(() => this.extractPhotoColor(p), 220)
+    }
+  },
 
   setMode(e) {
     const m = e.currentTarget.dataset.m
@@ -93,6 +104,7 @@ Page({
       const ctx = canvas.getContext('2d')
       ctx.scale(dpr, dpr)
       if (this.data.mode === '3d') {
+        this.canvas3d = canvas
         this.ctx3d = ctx; this.w3d = res[0].width; this.h3d = res[0].height
         this.draw3d()
       } else {
@@ -100,6 +112,52 @@ Page({
         this.drawCad()
       }
     })
+  },
+
+  uploadPhotoTo3d() {
+    wx.chooseMedia({
+      count: 1, mediaType: ['image'], sourceType: ['album', 'camera'],
+      success: (res) => {
+        const p = res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath
+        if (p) this.extractPhotoColor(p)
+      }
+    })
+  },
+
+  extractPhotoColor(imgPath) {
+    const applyRgb = (r, g, b) => {
+      const hex = '#' + [r, g, b].map(v => clamp255(v).toString(16).padStart(2, '0')).join('').toUpperCase()
+      FABRICS.custom = { base: [r, g, b], hi: [clamp255(r + 28), clamp255(g + 26), clamp255(b + 22)] }
+      this.setData({ fabric: 'custom', customPhoto: imgPath, customHex: hex }, () => this.draw3d())
+      wx.showToast({ title: '已提取实物色 ' + hex + ' 映射到 3D', icon: 'none' })
+    }
+    try {
+      const off = wx.createOffscreenCanvas({ type: '2d', width: 64, height: 64 })
+      const octx = off.getContext('2d')
+      const img = off.createImage()
+      img.onload = () => {
+        const sw = Math.max(16, Math.round(img.width * 0.48))
+        const sh = Math.max(16, Math.round(img.height * 0.48))
+        octx.drawImage(img, Math.round((img.width - sw) * 0.5), Math.round((img.height - sh) * 0.52), sw, sh, 0, 0, 64, 64)
+        const data = octx.getImageData(0, 0, 64, 64).data
+        let sr = 0, sg = 0, sb = 0, ws = 0
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2]
+          const lum = r * 0.299 + g * 0.587 + b * 0.114
+          const w = (lum > 246 || lum < 18) ? 0.12 : 1.0
+          sr += r * w; sg += g * w; sb += b * w; ws += w
+        }
+        applyRgb(Math.round(sr / Math.max(1, ws)), Math.round(sg / Math.max(1, ws)), Math.round(sb / Math.max(1, ws)))
+      }
+      img.onerror = () => applyRgb(210, 194, 174)
+      img.src = imgPath
+    } catch (e) {
+      applyRgb(210, 194, 174)
+    }
+  },
+
+  clearCustomPhoto() {
+    this.setData({ fabric: 'cream', customPhoto: '', customHex: '' }, () => this.draw3d())
   },
 
   setCam(e) {
@@ -115,6 +173,7 @@ Page({
   setOpt(e) {
     const k = e.currentTarget.dataset.k, v = e.currentTarget.dataset.v
     const upd = {}; upd[k] = v
+    if (k === 'fabric' && v !== 'custom') { upd.customPhoto = ''; upd.customHex = '' }
     if (k === 'form') {
       const f = (SCENE_FORMS[this.data.scene] || []).find(x => x.k === v)
       if (f) upd.dimText = f.dim
