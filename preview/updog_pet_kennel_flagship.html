@@ -518,7 +518,12 @@
               <canvas id="ruler3dCanvas"></canvas>
               <div class="ruler-hud">
                 <span class="tag-pill" style="background:rgba(255,255,255,0.9);">3D 立体实景比例尺 · 可手指拖转</span>
-                <div style="display:flex;gap:6px;pointer-events:auto;"><button class="tag-pill" id="btnPetOrbit" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="togglePetOrbit()">↻ 360° 巡航</button><span class="tag-pill tag-pink" id="rulerHudDim">肩高 16cm vs 水瓶 22cm</span></div>
+                <div style="display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;">
+                  <label class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;">传真狗映毛色<input type="file" id="petPhoto3dFile" accept="image/*" style="display:none;" onchange="onUploadDogCoat3D(this)" /></label>
+                  <button class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="exportPet3DSnapshot()">存对比图</button>
+                  <button class="tag-pill" id="btnPetOrbit" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="togglePetOrbit()">↻ 巡航</button>
+                  <span class="tag-pill tag-pink" id="rulerHudDim">肩高 16cm vs 水瓶 22cm</span>
+                </div>
               </div>
               <div class="ruler-pup-pip">
                 <img id="rulerPupImg" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" />
@@ -566,6 +571,9 @@
             <button class="btn-berry jelly" onclick="openDogCompare()">横评对比 (<span id="dogCmpCnt">0</span>)</button>
           </div>
 
+          <div style="margin-bottom:10px;">
+            <input type="text" class="inp" id="dogSearchInput" placeholder="搜宝宝编号 / 昵称 / 毛色（如：UP-T01、奶咖、纯白）" oninput="renderDogs()" />
+          </div>
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
             <div class="chip-row" id="breedFilterRow">
               <button class="chip active" onclick="setBreedFilter('全部',this)">全部品种</button>
@@ -1097,6 +1105,7 @@ const RULER_DATA = {
 };
 function setRulerBreed(key, btn) {
   rulerBreed = key;
+  if (btn) { p3d.customCoat = null; p3d.customName = ''; }
   document.querySelectorAll('#rulerBreedChips .chip').forEach(c => c.classList.remove('active'));
   if (btn) btn.classList.add('active');
   updateRuler(rulerAge);
@@ -1120,7 +1129,7 @@ function updateRuler(ageVal) {
 
 // ==================== WEBGL 3D GROWTH SCALE TURNTABLE STAGE ====================
 let pgl = null, pProg = null, pLoc = {}, pBuf = null, pMeshKey = '';
-const p3d = { yaw: 0.36, targetYaw: 0.36, pitch: 0.28, targetPitch: 0.28, cm: 16, breed: 'teddy', dirty: true, autoOrbit: false };
+const p3d = { yaw: 0.36, targetYaw: 0.36, pitch: 0.28, targetPitch: 0.28, cm: 16, breed: 'teddy', dirty: true, autoOrbit: false, customCoat: null, customName: '' };
 function togglePetOrbit(){ p3d.autoOrbit = !p3d.autoOrbit; p3d.dirty = true; const b = document.getElementById('btnPetOrbit'); if(b){ b.style.background = p3d.autoOrbit ? '#FF7E98' : 'rgba(255,255,255,0.95)'; b.style.color = p3d.autoOrbit ? '#FFF' : '#8A5A2B'; } }
 
 const P_VS = `
@@ -1276,8 +1285,8 @@ function rebuildPet3D() {
   // 2. Sculpted Plush 3D Puppy Figurine (accurately scaled to shoulder height p3d.cm!)
   const px = -0.52;
   const H = p3d.cm * sc; // exact shoulder height in world units
-  const coat = p3d.breed === 'teddy' ? [222, 166, 118] : (p3d.breed === 'pom' ? [252, 248, 240] : [255, 253, 250]);
-  const earCol = p3d.breed === 'teddy' ? [196, 134, 86] : [245, 238, 228];
+  const coat = p3d.customCoat || (p3d.breed === 'teddy' ? [222, 166, 118] : (p3d.breed === 'pom' ? [252, 248, 240] : [255, 253, 250]));
+  const earCol = p3d.customCoat ? [Math.max(0, coat[0]-22), Math.max(0, coat[1]-20), Math.max(0, coat[2]-18)] : (p3d.breed === 'teddy' ? [196, 134, 86] : [245, 238, 228]);
   const noseCol = [48, 36, 32];
   // 4 fluffy paws/legs
   const legH = H * 0.48, legR = H * 0.14;
@@ -1347,13 +1356,13 @@ function rebuildPet3D() {
 function renderPet3DLoop() {
   if (pgl) {
     const moving = Math.abs(p3d.targetYaw - p3d.yaw) > 0.0008 || Math.abs(p3d.targetPitch - p3d.pitch) > 0.0008;
-    const key0 = `${p3d.breed}|${p3d.cm}`;
+    const key0 = `${p3d.breed}|${p3d.cm}|${p3d.customCoat?p3d.customCoat.join(','):'d'}`;
     if (p3d.autoOrbit) { p3d.targetYaw += 0.009; }
     if (!moving && !p3d.dirty && !p3d.autoOrbit && key0 === pMeshKey) { requestAnimationFrame(renderPet3DLoop); return; }
     p3d.dirty = false;
     p3d.yaw += (p3d.targetYaw - p3d.yaw) * 0.14;
     p3d.pitch += (p3d.targetPitch - p3d.pitch) * 0.14;
-    const key = `${p3d.breed}|${p3d.cm}`;
+    const key = `${p3d.breed}|${p3d.cm}|${p3d.customCoat?p3d.customCoat.join(','):'d'}`;
     if (key !== pMeshKey) { rebuildPet3D(); pMeshKey = key; }
 
     const cw = Math.max(300, Math.round(pgl.canvas.clientWidth * devicePixelRatio)), ch = Math.max(220, Math.round(pgl.canvas.clientHeight * devicePixelRatio));
@@ -1452,9 +1461,11 @@ function toggleOnlyAvail() {
   renderDogs();
 }
 function renderDogs() {
+  const kw = (document.getElementById('dogSearchInput')?.value || '').trim().toLowerCase();
   const list = DOGS.filter(d => {
     if (breedFilter !== '全部' && d.breed !== breedFilter) return false;
     if (onlyAvail && d.status !== '在售') return false;
+    if (kw && !`${d.code} ${d.nickname} ${d.breed} ${d.color} ${d.why}`.toLowerCase().includes(kw)) return false;
     return true;
   });
   document.getElementById('dogListGrid').innerHTML = list.map(d => {
@@ -1557,6 +1568,11 @@ function openDogDetail(id) {
       </div>
     </div>
 
+    <div style="margin-bottom:10px;">
+      <button class="btn-cream jelly" style="width:100%;justify-content:center;padding:9px;font-size:12.5px;" onclick="viewDogIn3DRuler('${d.id}')">
+        在 3D 成年体型台看「${d.nickname}」长大比例 →
+      </button>
+    </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
       <button class="btn-butter jelly" onclick="exportPuppyCard('${d.id}')">导出高清 PNG 档案卡</button>
       <button class="btn-berry jelly" style="justify-content:center;" onclick="bookVideoForDog('${d.id}')">约微信视频看这只</button>
@@ -1683,6 +1699,7 @@ function toggleMemberDiscount() {
 function addBag(id, delta) {
   bag[id] = Math.max(0, (bag[id] || 0) + delta);
   if (bag[id] === 0) delete bag[id];
+  savePetBagState();
   renderShop();
 }
 function renderShop() {
@@ -1794,6 +1811,152 @@ function kennelAction(t) {
 }
 
 // ==================== OWNER CMS ADMIN (EDIT DOGS / MARK SOLD / EXPORT dogs.json) ====================
+
+// ==================== PET PHOTO-TO-3D COAT + SNAPSHOT + LOCALSTORAGE + CMS ADD/IMPORT ====================
+const DEFAULT_DOGS_BACKUP = JSON.parse(JSON.stringify(DOGS));
+const DEFAULT_PET_STORE_BACKUP = JSON.parse(JSON.stringify(STORE));
+
+function savePetCmsState() {
+  try { localStorage.setItem('updog_cms_v1', JSON.stringify({ store: STORE, dogs: DOGS })); } catch (e) {}
+}
+function savePetBagState() {
+  try { localStorage.setItem('updog_bag_v1', JSON.stringify(bag)); } catch (e) {}
+}
+function loadPetLocalState() {
+  try {
+    const cms = JSON.parse(localStorage.getItem('updog_cms_v1') || 'null');
+    if (cms && cms.store) Object.assign(STORE, cms.store);
+    if (cms && Array.isArray(cms.dogs) && cms.dogs.length) DOGS = cms.dogs;
+    const sb = JSON.parse(localStorage.getItem('updog_bag_v1') || 'null');
+    if (sb && typeof sb === 'object') { Object.keys(bag).forEach(k => delete bag[k]); Object.assign(bag, sb); }
+  } catch (e) {}
+}
+
+function extractDogCoatColor(srcUrl, label, breedKey) {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    const ctx = c.getContext('2d');
+    const cw = Math.max(16, Math.round(Math.min(img.width, img.height) * 0.44));
+    ctx.drawImage(img, Math.round((img.width - cw)*0.5), Math.round((img.height - cw)*0.48), cw, cw, 0, 0, 48, 48);
+    const px = ctx.getImageData(0, 0, 48, 48).data;
+    let sr = 0, sg = 0, sb = 0, ws = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const r = px[i], g = px[i+1], b = px[i+2], lum = r*0.299 + g*0.587 + b*0.114;
+      const w = (lum > 248 || lum < 24) ? 0.12 : 1.0;
+      sr += r*w; sg += g*w; sb += b*w; ws += w;
+    }
+    p3d.customCoat = [Math.round(sr/Math.max(1,ws)), Math.round(sg/Math.max(1,ws)), Math.round(sb/Math.max(1,ws))];
+    p3d.customName = label;
+    if (breedKey) {
+      rulerBreed = breedKey;
+      document.querySelectorAll('#rulerBreedChips .chip').forEach((el, i) => {
+        el.classList.toggle('active', ['teddy','pom','bichon'][i] === breedKey);
+      });
+    }
+    p3d.dirty = true;
+    updateRuler(rulerAge);
+    const pip = document.getElementById('rulerPupImg');
+    if (pip) pip.src = srcUrl;
+    const lbl = document.getElementById('rulerPupLabel');
+    if (lbl) lbl.textContent = `${label} · 肩高 ${p3d.cm}cm`;
+    showToast(`已提取「${label}」真实毛色映射到 3D 宝宝模型`);
+  };
+  img.src = srcUrl;
+}
+
+function onUploadDogCoat3D(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => extractDogCoatColor(r.result, '实拍宝宝', null);
+  r.readAsDataURL(f);
+  input.value = '';
+}
+
+function viewDogIn3DRuler(id) {
+  const d = DOGS.find(x => x.id === id);
+  if (!d) return;
+  closeModal('dogDetailModal');
+  switchTab('home');
+  const bKey = d.breed.includes('博美') ? 'pom' : (d.breed.includes('比熊') ? 'bichon' : 'teddy');
+  extractDogCoatColor(d.cover, `${d.breed} · ${d.nickname}`, bKey);
+  setTimeout(() => {
+    const el = document.getElementById('ruler3dWrap');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 140);
+}
+
+function exportPet3DSnapshot() {
+  const src = document.getElementById('ruler3dCanvas');
+  if (!src) return;
+  p3d.dirty = true;
+  setTimeout(() => {
+    const W = 900, H = 760;
+    const out = document.createElement('canvas'); out.width = W; out.height = H;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#FFFDF9'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(src, 24, 24, W - 48, 590);
+    ctx.strokeStyle = '#F2DEC0'; ctx.lineWidth = 3; ctx.strokeRect(24, 24, W - 48, 590);
+    ctx.fillStyle = '#FF6B8A'; ctx.font = '800 14px sans-serif';
+    ctx.fillText('UP唐犬舍 · 3D 成长体型对比图（含550ml水瓶 & 14寸电脑参照）', 32, 654);
+    ctx.fillStyle = '#5C4033'; ctx.font = '900 24px sans-serif';
+    ctx.fillText(document.getElementById('rulerPupLabel').textContent + '  ·  ' + document.getElementById('ageReadout').textContent, 32, 692);
+    ctx.fillStyle = '#8D6C5A'; ctx.font = '15px sans-serif';
+    ctx.fillText(document.getElementById('metricReadout').textContent + `   ｜   微信 ${STORE.wechat}`, 32, 724);
+    const url = out.toDataURL('image/png');
+    document.getElementById('certPreviewImg').src = url;
+    const dl = document.getElementById('certDownloadLink');
+    dl.href = url; dl.download = `UP唐犬舍_3D体型对比_${rulerAge}个月.png`;
+    openModal('certModal');
+    showToast('高清 3D 成长体型对比图已生成');
+  }, 60);
+}
+
+function addOwnerNewDog() {
+  const idx = DOGS.length + 1;
+  DOGS.unshift({
+    id: 'd' + Date.now(), code: 'UP-NEW-' + String(idx).padStart(2, '0'),
+    breed: '泰迪', nickname: '新窝奶油宝', sex: '妹妹', born: '2026-09-01',
+    age: '2.5个月', weight: '1.1kg', color: '奶咖/香槟', vaccine: '已打1针英特威四联',
+    doses: 1, deworm: '体内外驱虫已完成', parents: '爸爸2.4kg / 妈妈2.6kg',
+    price: '2,680', status: '在售', soldAt: '', why: '新窝刚断奶干饭很香，毛量厚实。',
+    cover: PET_ASSETS.teddy_1 || ''
+  });
+  savePetCmsState();
+  openOwnerAdmin();
+  showToast('已新增一只新窝宝宝，请直接编辑资料与换真狗照');
+}
+
+function importDogsJsonFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (obj.store) Object.assign(STORE, obj.store);
+      if (Array.isArray(obj.dogs) && obj.dogs.length) {
+        DOGS = obj.dogs.map(d => Object.assign({}, d, {
+          cover: d.cover && !d.cover.startsWith('/images/') ? d.cover : (PET_ASSETS[d.breed==='博美'?'pom_1':d.breed==='比熊'?'bichon_1':'teddy_1'] || PET_ASSETS.teddy_1)
+        }));
+      }
+      savePetCmsState(); renderDogs(); renderVisitDogs(); openOwnerAdmin();
+      showToast(`已导入 dogs.json（共 ${DOGS.length} 只宝宝）`);
+    } catch (e) { showToast('JSON 文件格式有误'); }
+  };
+  r.readAsText(f);
+  input.value = '';
+}
+
+function resetPetFactoryCms() {
+  localStorage.removeItem('updog_cms_v1');
+  Object.assign(STORE, JSON.parse(JSON.stringify(DEFAULT_PET_STORE_BACKUP)));
+  DOGS = JSON.parse(JSON.stringify(DEFAULT_DOGS_BACKUP));
+  renderDogs(); renderVisitDogs(); openOwnerAdmin();
+  showToast('已恢复犬舍出厂默认数据');
+}
+
 function openOwnerAdmin() {
   document.getElementById('ownerAdminBody').innerHTML = `
     <div class="cream-card" style="padding:13px;background:#FFF9EC;margin-bottom:12px;">
@@ -1810,7 +1973,14 @@ function openOwnerAdmin() {
       </div>
     </div>
 
-    <div style="font-size:13px;font-weight:800;margin-bottom:8px;">2. 批量换真狗实拍图 · 改参考价 · 一键标已售</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="font-size:13px;font-weight:800;">2. 批量换真狗图 · 改价 · 标已售（自动记忆本地修改）</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="chip active" style="padding:4px 10px;font-size:11px;" onclick="addOwnerNewDog()">+ 上新宝宝</button>
+        <label class="chip" style="padding:4px 10px;font-size:11px;cursor:pointer;">导入 dogs.json<input type="file" accept=".json" style="display:none;" onchange="importDogsJsonFile(this)" /></label>
+        <button type="button" class="chip" style="padding:4px 10px;font-size:11px;" onclick="resetPetFactoryCms()">恢复默认</button>
+      </div>
+    </div>
     ${DOGS.map((d, idx) => `
       <div class="cream-card" style="padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:68px 1fr;gap:10px;align-items:center;">
         <div style="text-align:center;">
@@ -1869,9 +2039,10 @@ function applyOwnerChanges() {
   document.getElementById('wxStoreName').textContent = STORE.name;
   document.getElementById('kStoreName').textContent = STORE.name + ' · 乐山五通桥实体舍';
   document.getElementById('kStoreAddr').textContent = STORE.addr;
+  savePetCmsState();
   renderDogs();
   renderVisitDogs();
-  showToast('犬舍照片、价格与在售状态已同步更新');
+  showToast('犬舍照片、价格与在售状态已同步更新（已自动本地记忆）');
   closeModal('ownerAdminModal');
 }
 
@@ -1898,6 +2069,7 @@ function exportDogsJson() {
 
 // ==================== BOOT ====================
 window.addEventListener('DOMContentLoaded', () => {
+  loadPetLocalState();
   document.getElementById('heroPetImg').src = PET_ASSETS.hero || '';
   renderStarBreeds();
   updateRuler(3);

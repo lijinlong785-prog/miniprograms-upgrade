@@ -43,6 +43,20 @@ Page({
     const sc = map[p.id] || 'sofa'
     wx.navigateTo({ url: '/pages/studio/studio?mode=3d&scene=' + sc + '&photo=' + encodeURIComponent(p.img) })
   },
+  addNewProd() {
+    const list = this.data.products.slice()
+    const id = 'p' + (list.length + 1)
+    list.unshift({
+      id: id, name: '门店新到现货家具', cat: '客厅', series: '门店上新',
+      material: '展厅严选环保主材', size: '标准尺寸（支持代订微调）',
+      price: '1,980', stock: '现货 2 件', lead: '现货 · 今天下单明天送',
+      desc: '门店最新摆场现货，欢迎到乐山展厅亲自体验实物做工。',
+      honest: '支持展厅明码验货，乐山市中区满 ¥3,000 免费送装。',
+      custom: '支持颜色与尺寸代订微调', img: '/images/v4/sofa_cream.jpg', big: '/images/v4/sofa_cream.jpg', photo: ''
+    })
+    this.setData({ products: list })
+    wx.showToast({ title: '已新增单品，请修改并保存', icon: 'none' })
+  },
   saveLocal() {
     remote.setRemoteUrl(this.data.remoteUrl)
     remote.saveOverride({ updatedAt: new Date().toISOString(), store: this.data.store, products: this.data.products })

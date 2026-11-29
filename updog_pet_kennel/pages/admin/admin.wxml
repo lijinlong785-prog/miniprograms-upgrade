@@ -10,6 +10,11 @@
     </view>
   </view>
 
+  <view style="display:flex;justify-content:space-between;align-items:center;margin:18rpx 0 12rpx;">
+    <text style="font-size:26rpx;font-weight:800;">犬舍宝宝列表（共 {{dogs.length}} 只）</text>
+    <view class="chip on" bindtap="addNewDog">+ 上新一只宝宝</view>
+  </view>
+
   <view class="arow" wx:for="{{dogs}}" wx:key="id">
     <view class="atop">
       <image class="aimg" src="{{item.cover}}" mode="aspectFill" data-i="{{index}}" bindtap="pickPhoto" />

@@ -36,6 +36,20 @@ Page({
       }
     })
   },
+  addNewDog() {
+    const list = this.data.dogs.slice()
+    const n = list.length + 1
+    list.unshift({
+      id: 'd' + Date.now(), code: 'UP-NEW-' + (n < 10 ? '0' + n : n),
+      breed: '泰迪', nickname: '新窝奶油宝', sex: '妹妹', born: '2026-09-01',
+      age: '2.5个月', weight: '1.1kg', color: '奶咖香槟', vaccine: '已打1针英特威四联',
+      doses: 1, deworm: '体内外驱虫已完成', parents: '父母均在舍可视频看',
+      price: '2,680', status: '在售', soldAt: '', why: '新窝断奶干饭香，毛量厚实。',
+      cover: '/images/dog_teddy.png'
+    })
+    this.setData({ dogs: list })
+    wx.showToast({ title: '已上新宝宝，请改资料并保存', icon: 'none' })
+  },
   saveLocal() {
     api.setRemoteUrl(this.data.remoteUrl)
     api.saveOverride({ updatedAt: new Date().toISOString(), store: this.data.store, dogs: this.data.dogs })

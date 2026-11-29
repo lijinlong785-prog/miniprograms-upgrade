@@ -748,6 +748,10 @@
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><rect x="3" y="13" width="18" height="4" rx="1"/><path d="M5 17v4M19 17v4"/></svg>
               卧室 · 奶油梳妆台
             </button>
+            <button class="scene-tab" data-scene="bunk" onclick="setStudioScene('bunk',this)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 3v18M20 3v18M4 8h16M4 16h16M16 8v13"/></svg>
+              儿童房 · 松木上下床
+            </button>
           </div>
 
           <div class="cabin-layout">
@@ -765,6 +769,7 @@
                     <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">细节特写</button>
                     <button class="cam-btn" data-cam="top" onclick="setCamera('top',this)">俯视格局</button>
                     <button class="cam-btn" id="btnAutoOrbit3D" onclick="toggleSofaOrbit()">↻ 巡航</button>
+                    <button class="cam-btn" onclick="export3DSnapshot()" title="保存当前3D效果图发微信给家人">存效果图</button>
                   </div>
                   <div class="zoom-group">
                     <button class="zoom-btn" onclick="adjustZoom(-0.12)">−</button>
@@ -954,7 +959,17 @@
             <button class="scene-tab" data-room="dining" onclick="setCadRoom('dining',this)">餐厅沙盘（伸缩餐桌/餐边柜）</button>
           </div>
 
-          <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;" id="cadPresetRow"></div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;" id="cadPresetRow"></div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;background:#F7F6F3;border:1px solid #EAE6DF;border-radius:10px;padding:7px 10px;font-size:11px;color:#54504A;">
+            <span style="font-weight:600;color:#181715;">自定义实测户型：</span>
+            <span>面宽</span>
+            <input type="number" id="cadCustomW" value="5200" min="2200" max="9000" step="100" style="width:68px;padding:3px 6px;border:1px solid #DCD6CC;border-radius:6px;font-size:11px;background:#FFF;" />
+            <span>× 进深</span>
+            <input type="number" id="cadCustomH" value="3800" min="2200" max="8000" step="100" style="width:68px;padding:3px 6px;border:1px solid #DCD6CC;border-radius:6px;font-size:11px;background:#FFF;" />
+            <span>mm</span>
+            <button type="button" class="chip" style="padding:3px 10px;font-size:11px;" onclick="applyCustomCadDim()">应用尺寸</button>
+            <button type="button" class="chip active" style="padding:3px 10px;font-size:11px;margin-left:auto;" onclick="exportCadPng()">导出高清平面图 PNG</button>
+          </div>
 
           <div class="cad-canvas-wrap">
             <canvas id="cadCanvas"></canvas>
@@ -1697,6 +1712,17 @@ const SCENE_CONFIG = {
       v12: { label:'1.2m 侧斗柜伸缩款', dim:'1200 × 420 × 780 mm', price:'¥1,280 起', priceNum:1280 },
       v14: { label:'1.4m 旗舰六斗柜套', dim:'1400 × 450 × 780 mm', price:'¥1,580 起', priceNum:1580 }
     }
+  },
+  bunk: {
+    name: '芬兰松木儿童上下床', cat: '儿童房', imgKey: 'bed_white',
+    formTitle: '儿童上下床规格与拖床', fabricTitle: '5 款儿童床品配色',
+    sunTitle: '全天太阳光影 (18:00 后护眼云朵小夜灯自动亮起)',
+    defaultForm: 'k12',
+    forms: {
+      k10: { label:'1.0m 小儿童房上下床', dim:'2000 × 1050 × 1780 mm', price:'¥2,380 含垫', priceNum:2380 },
+      k12: { label:'1.2m 标准二胎上下床', dim:'2000 × 1250 × 1800 mm', price:'¥2,680 含垫', priceNum:2680 },
+      k15: { label:'1.5m 上下床+下铺拖床', dim:'2000 × 1500 × 1800 mm', price:'¥3,280 全套', priceNum:3280 }
+    }
   }
 };
 
@@ -1763,12 +1789,21 @@ function renderStudioControls() {
     rightC.innerHTML = [
       ['carrara','卡拉拉白岩板'],['travertine','奶油哑光洞石']
     ].map(([k,n]) => `<button class="chip ${sofaState.stoneTop===k?'active':''}" onclick="setSofaOpt('stoneTop','${k}',this)">${n}</button>`).join('');
-  } else {
+  } else if (sofaState.scene === 'vanity') {
     leftT.textContent = '智能美妆镜款式';
     leftC.innerHTML = [
       ['round','LED环形圆镜'],['arch','奶油拱形云朵镜']
     ].map(([k,n]) => `<button class="chip ${sofaState.mirrorStyle===k?'active':''}" onclick="setSofaOpt('mirrorStyle','${k}',this)">${n}</button>`).join('');
     rightT.textContent = '配套地毯';
+    rightC.innerHTML = [
+      ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
+    ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
+  } else {
+    leftT.textContent = '爬梯方向';
+    leftC.innerHTML = [
+      ['right','右侧安全直梯'],['left','左侧安全直梯']
+    ].map(([k,n]) => `<button class="chip ${(sofaState.bunkLadder||'right')===k?'active':''}" onclick="setSofaOpt('bunkLadder','${k}',this)">${n}</button>`).join('');
+    rightT.textContent = '儿童房地毯';
     rightC.innerHTML = [
       ['ivory','米白短绒'],['geo','几何提花'],['sisal','剑麻编织']
     ].map(([k,n]) => `<button class="chip ${sofaState.rug===k?'active':''}" onclick="setSofaOpt('rug','${k}',this)">${n}</button>`).join('');
@@ -1785,6 +1820,7 @@ function setStudioScene(scene, btn) {
   if (scene === 'dining')   { sofaState.targetYaw = 0.42;  sofaState.targetPitch = 0.36; sofaState.targetZoom = 1.02; }
   if (scene === 'tv')       { sofaState.targetYaw = -0.26; sofaState.targetPitch = 0.22; sofaState.targetZoom = 1.04; }
   if (scene === 'vanity')   { sofaState.targetYaw = 0.30;  sofaState.targetPitch = 0.26; sofaState.targetZoom = 1.12; }
+  if (scene === 'bunk')     { sofaState.targetYaw = -0.44; sofaState.targetPitch = 0.26; sofaState.targetZoom = 0.94; }
   document.getElementById('zoomLabel').textContent = Math.round(sofaState.targetZoom * 100) + '%';
   document.querySelectorAll('#studioCatBar .scene-tab').forEach(b => b.classList.toggle('active', b.dataset.scene === scene));
   renderStudioControls();
@@ -2058,7 +2094,7 @@ function mapAdminProductTo3D(idx) {
   if (!p) return;
   closeModal('adminModal');
   switchTab('home');
-  const sceneMap = { p1:'sofa', p2:'sofa', p10:'sofa', p3:'tv', p4:'dining', p5:'dining', p12:'dining', p6:'wardrobe', p7:'bed', p9:'bed', p11:'bed', p8:'vanity' };
+  const sceneMap = { p1:'sofa', p2:'sofa', p10:'sofa', p3:'tv', p4:'dining', p5:'dining', p12:'dining', p6:'wardrobe', p7:'bed', p9:'bunk', p11:'bed', p8:'vanity' };
   setStudioScene(sceneMap[p.id] || 'sofa');
   photo3dState.target = (p.id === 'p4' || p.id === 'p10') ? 1 : 0;
   document.getElementById('p3dTargetMain').classList.toggle('active', photo3dState.target === 0);
@@ -2105,7 +2141,7 @@ function onSunSlide(val) {
   const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
   const str = String(hh).padStart(2,'0') + ':' + String(mm).padStart(2,'0');
   document.getElementById('sunTimeReadout').textContent = str;
-  const nightTxt = { sofa:'落地灯已亮', bed:'床头灯已亮', wardrobe:'柜内灯带已亮', dining:'餐厅吊灯已亮', tv:'悬浮灯带已亮', vanity:'美妆环灯已亮' }[sofaState.scene] || '晚间灯已亮';
+  const nightTxt = { sofa:'落地灯已亮', bed:'床头灯已亮', wardrobe:'柜内灯带已亮', dining:'餐厅吊灯已亮', tv:'悬浮灯带已亮', vanity:'美妆环灯已亮', bunk:'护眼小夜灯已亮' }[sofaState.scene] || '晚间灯已亮';
   const mood = h < 10 ? '清晨日光' : h < 15.5 ? '午后自然光' : h < 18 ? '黄金夕阳' : nightTxt;
   document.getElementById('hudSunLabel').textContent = `${str} · ${mood}`;
 }
@@ -2231,10 +2267,13 @@ float sceneFloorShadow(vec2 sp) {
   } else if (uSceneType == 4) {
     vec2 dTV = max(abs(sp - vec2(0.0, -0.88)) - vec2(hw * 0.98, 0.24), 0.0);
     return smoothstep(0.0, 0.44, length(dTV));
-  } else {
+  } else if (uSceneType == 5) {
     vec2 dV = max(abs(sp - vec2(0.0, -0.58)) - vec2(hw * 0.96, 0.30), 0.0);
     vec2 dSt = max(abs(sp - vec2(-0.18, 0.14)) - vec2(0.22, 0.22), 0.0);
     return min(smoothstep(0.0, 0.40, length(dV)), smoothstep(0.0, 0.32, length(dSt)));
+  } else {
+    vec2 dB = max(abs(sp - vec2(0.0, -0.20)) - vec2(hw * 0.96, 0.62), 0.0);
+    return smoothstep(0.0, 0.46, length(dB));
   }
 }
 
@@ -2922,7 +2961,7 @@ function rebuildSofaSceneMesh(st) {
     lamp2 = [ hw*0.5, bodyY - 0.18, cz + 0.12];
   }
 
-  else {
+  else if (st.scene === 'vanity') {
     // BEDROOM: Cream Sintered-Stone Dressing Vanity + Side 3-Drawer Chest + Glowing LED Mirror + Bouclé Petal Stool!
     const vW = st.form === 'v10' ? 1.08 : (st.form === 'v14' ? 1.54 : 1.32);
     const hw = vW * 0.5, cz = -0.68, deskY = 0.76;
@@ -2974,6 +3013,57 @@ function rebuildSofaSceneMesh(st) {
     lamp2 = [mirX, mirY + 0.12, mirZ + 0.25];
   }
 
+  else {
+    // KIDS ROOM: Solid Finnish Pine Double Bunk Bed + Safety Guardrails + Ladder + Optional Trundle + Cloud Nightlight!
+    const bLen = 2.02, bDep = st.form === 'k10' ? 1.04 : (st.form === 'k15' ? 1.38 : 1.18);
+    const hl = bLen * 0.5, hd = bDep * 0.5, cz = -0.20, bH = 1.76;
+    halfW = hl;
+    const pineCol = [226, 198, 158];
+    addQuadMesh(m, [-hl-0.65, 0.008, -1.05], [hl+0.65, 0.008, -1.05], [hl+0.65, 0.008, 1.35], [-hl-0.65, 0.008, 1.35], [0,1,0], [245,242,236], mRug);
+    // 4 Solid Pine Corner Posts
+    for (const px of [-hl+0.04, hl-0.04]) for (const pz of [cz-hd+0.04, cz+hd-0.04]) {
+      addBoxMesh(m, px, bH*0.5, pz, 0.072, bH, 0.072, pineCol, mLacq);
+    }
+    // Lower & Upper Pine Perimeter Rails
+    for (const ry of [0.34, 1.24]) {
+      addBoxMesh(m, 0, ry, cz - hd + 0.04, bLen, 0.13, 0.04, pineCol, mLacq);
+      addBoxMesh(m, 0, ry, cz + hd - 0.04, bLen, 0.13, 0.04, pineCol, mLacq);
+      addBoxMesh(m, -hl + 0.04, ry, cz, 0.04, 0.13, bDep, pineCol, mLacq);
+      addBoxMesh(m,  hl - 0.04, ry, cz, 0.04, 0.13, bDep, pineCol, mLacq);
+    }
+    // Upper Bunk Safety Guardrails (Front gap for ladder entry + Full Back & Sides)
+    const ladRight = (st.bunkLadder || 'right') === 'right';
+    addBoxMesh(m, 0, 1.56, cz - hd + 0.04, bLen, 0.05, 0.032, pineCol, mLacq);
+    addBoxMesh(m, 0, 1.42, cz - hd + 0.04, bLen, 0.04, 0.032, pineCol, mLacq);
+    addBoxMesh(m, ladRight ? -0.22 : 0.22, 1.56, cz + hd - 0.04, bLen*0.72, 0.05, 0.032, pineCol, mLacq);
+    addBoxMesh(m, ladRight ? -0.22 : 0.22, 1.42, cz + hd - 0.04, bLen*0.72, 0.04, 0.032, pineCol, mLacq);
+    for (const sx of [-hl+0.04, hl-0.04]) {
+      addBoxMesh(m, sx, 1.56, cz, 0.032, 0.05, bDep, pineCol, mLacq);
+      addBoxMesh(m, sx, 0.66, cz, 0.032, 0.05, bDep, pineCol, mLacq);
+    }
+    // Lower & Upper Mattresses + Bedding + Pillows
+    for (const my of [0.44, 1.34]) {
+      addSuperellipsoidMesh(m, { cx:0, cy:my, cz, rx:hl-0.07, ry:0.085, rz:hd-0.07, e1:0.32, e2:0.32, segU:22, segV:8, col:[248,246,242], matVec:mFab });
+      addSuperellipsoidMesh(m, { cx:0.18, cy:my+0.045, cz, rx:hl*0.72, ry:0.06, rz:hd-0.06, e1:0.40, e2:0.36, segU:20, segV:8, col:fab, matVec:mFab });
+      addSuperellipsoidMesh(m, { cx:-hl+0.30, cy:my+0.11, cz, rx:0.18, ry:0.075, rz:hd*0.58, e1:0.62, e2:0.55, segU:16, segV:8, col:pillowCol, matVec:mFab });
+    }
+    // Safety Ladder (Left or Right)
+    const lx = ladRight ? (hl - 0.28) : (-hl + 0.28);
+    const lz = cz + hd + 0.04;
+    addBoxMesh(m, lx - 0.16, 0.78, lz, 0.04, 1.56, 0.06, pineCol, mLacq);
+    addBoxMesh(m, lx + 0.16, 0.78, lz, 0.04, 1.56, 0.06, pineCol, mLacq);
+    for (let stp = 0; stp < 5; stp++) addBoxMesh(m, lx, 0.24 + stp*0.28, lz, 0.34, 0.034, 0.07, pineCol, mLacq);
+    // Optional Pull-out Trundle Bed on 1.5m Full Set
+    if (st.form === 'k15') {
+      addBoxMesh(m, 0, 0.12, cz + hd + 0.34, bLen*0.86, 0.18, 0.72, pineCol, mLacq);
+      addSuperellipsoidMesh(m, { cx:0, cy:0.24, cz:cz+hd+0.34, rx:hl*0.82, ry:0.06, rz:0.33, e1:0.34, e2:0.34, segU:18, segV:6, col:accentCol, matVec:mFab });
+    }
+    // Cute Glowing Warm Cloud Wall Nightlight beside Upper Bunk!
+    addSuperellipsoidMesh(m, { cx:-hl+0.42, cy:1.56, cz:cz-hd-0.02, rx:0.18, ry:0.11, rz:0.04, e1:0.85, e2:0.85, segU:18, segV:8, col:[255,242,206], matVec:mGlow });
+    lamp1 = [-hl+0.42, 1.50, cz-hd+0.25];
+    lamp2 = [0.0, 0.92, cz+0.20];
+  }
+
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.pos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.pos), gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.norm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.norm), gl.DYNAMIC_DRAW);
   gl.bindBuffer(gl.ARRAY_BUFFER, glBuffers.col); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.col), gl.DYNAMIC_DRAW);
@@ -3012,7 +3102,7 @@ function render3DLoop() {
     st.morphL += (tL - st.morphL) * 0.14;
     st.morphI += (tI - st.morphI) * 0.14;
 
-    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.tvMount}|${st.mirrorStyle}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
+    const meshKey = `${st.scene}|${st.fabric}|${st.form}|${st.table}|${st.nightstand}|${st.doorMode}|${st.stoneTop}|${st.chairCount}|${st.tvMount}|${st.mirrorStyle}|${st.bunkLadder||'right'}|${st.morphL.toFixed(2)}|${st.morphI.toFixed(2)}`;
     if (meshKey !== lastMeshKey) {
       rebuildSofaSceneMesh(st);
       lastMeshKey = meshKey;
@@ -3025,8 +3115,8 @@ function render3DLoop() {
     gl.clearColor(isNight ? 0.08 : 0.96, isNight ? 0.075 : 0.955, isNight ? 0.07 : 0.94, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const dist = ({ wardrobe:5.35, bed:5.25, tv:4.45, vanity:3.65 }[st.scene] || 5.05) / st.zoom;
-    const ctrY = ({ wardrobe:1.12, tv:0.84, vanity:0.66, dining:0.56 }[st.scene] || 0.44);
+    const dist = ({ wardrobe:5.35, bed:5.25, tv:4.45, vanity:3.65, bunk:5.15 }[st.scene] || 5.05) / st.zoom;
+    const ctrY = ({ wardrobe:1.12, tv:0.84, vanity:0.66, dining:0.56, bunk:0.86 }[st.scene] || 0.44);
     const ctrZ = ({ wardrobe:-0.45, tv:-0.72, vanity:-0.36, bed:0.12 }[st.scene] || 0.14);
     const eye = [
       Math.sin(st.yaw) * Math.cos(st.pitch) * dist,
@@ -3044,7 +3134,7 @@ function render3DLoop() {
     const isGolden = (st.sunHour < 9.5 || st.sunHour > 16.0) && !isNight;
     const sunColor = isNight ? [0.22, 0.25, 0.34] : (isGolden ? [1.0, 0.84, 0.64] : [1.0, 0.985, 0.955]);
     const sunPower = isNight ? 0.18 : (isGolden ? 0.88 : 0.96);
-    const sceneIdx = { sofa:0, bed:1, wardrobe:2, dining:3, tv:4, vanity:5 }[st.scene] || 0;
+    const sceneIdx = { sofa:0, bed:1, wardrobe:2, dining:3, tv:4, vanity:5, bunk:6 }[st.scene] || 0;
 
     gl.useProgram(glProg);
     gl.uniformMatrix4fv(glLoc.uMVP, false, mvp);
@@ -3587,6 +3677,8 @@ function setCadRoom(roomType, btn) {
   const defP = cfg.presets.find(p => p.def) || cfg.presets[0];
   roomDim = { w: defP.w, h: defP.h };
   cadItems = cfg.makeItems(roomDim.w, roomDim.h);
+  const cw = document.getElementById('cadCustomW'), ch = document.getElementById('cadCustomH');
+  if (cw) cw.value = roomDim.w; if (ch) ch.value = roomDim.h;
   drawCad();
 }
 
@@ -3596,7 +3688,7 @@ function setRoomPreset(key, btn) {
     btn.classList.add('active');
   }
   const p = CAD_ROOM_CONFIGS[cadRoomType].presets.find(x => x.key === key);
-  if (p) roomDim = { w: p.w, h: p.h };
+  if (p) { roomDim = { w: p.w, h: p.h }; const cw=document.getElementById('cadCustomW'), ch=document.getElementById('cadCustomH'); if(cw) cw.value=p.w; if(ch) ch.value=p.h; }
   aiGoldenLayout(false);
 }
 
@@ -4014,6 +4106,7 @@ function bookSingle(name) {
 // ==================== PLAN, CART, COUPONS, PNG POSTER EXPORT ====================
 function addToCart(id) {
   cart[id] = (cart[id] || 0) + 1;
+  saveLocalState();
   updatePlanBadge();
   showToast('已加入全屋方案清单');
 }
@@ -4022,7 +4115,7 @@ function changeQty(id, delta) {
   if (cart[id] <= 0) delete cart[id];
   renderPlan();
 }
-function clearCart() { cart = {}; renderPlan(); showToast('已清空清单'); }
+function clearCart() { cart = {}; saveLocalState(); renderPlan(); showToast('已清空清单'); }
 function loadPackage(pkgId) {
   const pkg = PACKAGES.find(x => x.id === pkgId);
   if (!pkg) return;
@@ -4362,7 +4455,14 @@ function openAdminModal() {
       </div>
     </div>
 
-    <div style="font-size:13px;font-weight:600;margin-bottom:8px;">2. 批量换门店实拍图 · 改价格 · 改现货状态</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+      <div style="font-size:13px;font-weight:600;">2. 批量换门店实拍图 · 改价格 · 上新管理（自动记忆本地修改）</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="chip active" style="padding:4px 10px;font-size:11px;" onclick="addAdminNewProduct()">+ 新增家具</button>
+        <label class="chip" style="padding:4px 10px;font-size:11px;cursor:pointer;">导入 data.json<input type="file" accept=".json" style="display:none;" onchange="importDataJsonFile(this)" /></label>
+        <button type="button" class="chip" style="padding:4px 10px;font-size:11px;" onclick="resetFactoryCms()">恢复默认</button>
+      </div>
+    </div>
     <div id="admProdRows">
       ${PRODUCTS.map((p, idx) => `
       <div class="hairline-card" style="padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:68px 1fr;gap:10px;align-items:center;">
@@ -4449,6 +4549,152 @@ function exportDataJson() {
   showToast('已导出 data.json（可直接上传对象存储远程同步小程序）');
 }
 
+
+// ==================== 3D SNAPSHOT PNG & CAD CUSTOM DIM / PNG EXPORT ====================
+function export3DSnapshot() {
+  const srcCv = document.getElementById('sofa3dCanvas');
+  if (!srcCv) return;
+  wake3D();
+  setTimeout(() => {
+    const W = 960, H = 820;
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(srcCv, 24, 24, W - 48, 660);
+    ctx.strokeStyle = '#EAE6DF'; ctx.lineWidth = 2; ctx.strokeRect(24, 24, W - 48, 660);
+    const sc = SCENE_CONFIG[sofaState.scene];
+    const fm = sc.forms[sofaState.form] || sc.forms[sc.defaultForm];
+    const fb = FABRICS[sofaState.fabric] || FABRICS.cream;
+    ctx.fillStyle = '#B88A52'; ctx.font = '600 13px sans-serif';
+    ctx.fillText('LINFENG GALLERY · 360° 3D BESPOKE PREVIEW', 32, 722);
+    ctx.fillStyle = '#181715'; ctx.font = '700 24px -apple-system, sans-serif';
+    ctx.fillText(`${sc.name} · ${fm.label}`, 32, 756);
+    ctx.fillStyle = '#6B665F'; ctx.font = '15px sans-serif';
+    ctx.fillText(`配色：${fb.name}   ｜   规格：${fm.dim}`, 32, 788);
+    ctx.fillStyle = '#B88A52'; ctx.font = '700 28px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(fm.price, W - 32, 758);
+    ctx.fillStyle = '#868078'; ctx.font = '13px sans-serif';
+    ctx.fillText(`${STORE.name} · ${STORE.addr}`, W - 32, 788);
+    const url = out.toDataURL('image/png');
+    document.getElementById('posterPreviewImg').src = url;
+    const dl = document.getElementById('posterDownloadLink');
+    dl.href = url; dl.download = `林峰家私_3D效果图_${sc.name}.png`;
+    openModal('posterModal');
+    showToast('高清 3D 效果图已生成，可保存发微信给家人');
+  }, 60);
+}
+
+function applyCustomCadDim() {
+  const w = Math.max(2200, Math.min(9000, parseInt(document.getElementById('cadCustomW').value, 10) || 5200));
+  const h = Math.max(2200, Math.min(8000, parseInt(document.getElementById('cadCustomH').value, 10) || 3800));
+  roomDim = { w, h };
+  document.querySelectorAll('#cadPresetRow .chip').forEach(c => c.classList.remove('active'));
+  aiGoldenLayout(false);
+  showToast(`已按实测户型 ${w}×${h} mm 重新排版测距`);
+}
+
+function exportCadPng() {
+  if (!cadCanvas) return;
+  drawCad();
+  const W = 960, H = 640;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+  ctx.drawImage(cadCanvas, 24, 58, W - 48, 460);
+  ctx.fillStyle = '#B88A52'; ctx.font = '600 12px monospace';
+  ctx.fillText('LINFENG CAD LASER BLUEPRINT', 28, 30);
+  ctx.fillStyle = '#181715'; ctx.font = '700 20px sans-serif';
+  const rName = { living:'客厅', bedroom:'主卧', dining:'餐厅' }[cadRoomType] || '客厅';
+  ctx.fillText(`${rName}平面排版图（面宽 ${roomDim.w} × 进深 ${roomDim.h} mm）`, 28, 50);
+  const m1 = document.getElementById('mLabel1').textContent + '：' + document.getElementById('mSofaTable').textContent;
+  const m2 = document.getElementById('mLabel2').textContent + '：' + document.getElementById('mTableTv').textContent;
+  const m3 = document.getElementById('mLabel3').textContent + '：' + document.getElementById('mViewDist').textContent;
+  ctx.fillStyle = '#3D3A35'; ctx.font = '600 14px sans-serif';
+  ctx.fillText(m1, 28, 555);
+  ctx.fillText(m2, 28, 582);
+  ctx.fillText(m3, 28, 609);
+  ctx.fillStyle = '#868078'; ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillText(`${STORE.name} · 免费上门复尺 ${STORE.tel}`, W - 28, 609);
+  const url = out.toDataURL('image/png');
+  document.getElementById('posterPreviewImg').src = url;
+  const dl = document.getElementById('posterDownloadLink');
+  dl.href = url; dl.download = `林峰家私_${rName}CAD平面图_${roomDim.w}x${roomDim.h}.png`;
+  openModal('posterModal');
+  showToast('高清 CAD 平面排版图已生成');
+}
+
+// ==================== LOCALSTORAGE PERSISTENCE + CMS ADD / IMPORT ====================
+const DEFAULT_PRODUCTS_BACKUP = JSON.parse(JSON.stringify(PRODUCTS));
+const DEFAULT_STORE_BACKUP = JSON.parse(JSON.stringify(STORE));
+
+function saveLocalState() {
+  try {
+    localStorage.setItem('lf_cart_v1', JSON.stringify(cart));
+    localStorage.setItem('lf_coupons_v1', JSON.stringify(claimedCoupons));
+  } catch (e) {}
+}
+function saveCmsState() {
+  try {
+    localStorage.setItem('lf_cms_v1', JSON.stringify({ store: STORE, products: PRODUCTS }));
+  } catch (e) {}
+}
+function loadLocalState() {
+  try {
+    const cms = JSON.parse(localStorage.getItem('lf_cms_v1') || 'null');
+    if (cms && cms.store) Object.assign(STORE, cms.store);
+    if (cms && Array.isArray(cms.products) && cms.products.length) PRODUCTS = cms.products;
+    const savedCart = JSON.parse(localStorage.getItem('lf_cart_v1') || 'null');
+    if (savedCart && typeof savedCart === 'object') Object.assign(cart, savedCart);
+    const savedCp = JSON.parse(localStorage.getItem('lf_coupons_v1') || 'null');
+    if (Array.isArray(savedCp)) { claimedCoupons.length = 0; savedCp.forEach(x => claimedCoupons.push(x)); }
+  } catch (e) {}
+}
+function addAdminNewProduct() {
+  const nextId = 'p' + (PRODUCTS.length + 1);
+  PRODUCTS.unshift({
+    id: nextId, name: '门店新到现货家具', cat: '客厅', series: '门店上新',
+    material: '展厅严选环保主材', size: '标准尺寸（支持代订微调）',
+    priceNum: 1980, price: '1,980', stock: '现货 2 件', lead: '现货 · 今天下单明天送',
+    desc: '门店最新摆场现货，欢迎到乐山展厅亲自体验实物做工。',
+    honest: '支持展厅明码验货，乐山市中区满 ¥3,000 免费送装。',
+    custom: '支持颜色与尺寸代订微调', elevator: '常规住宅电梯顺利入户',
+    review: '展厅最新上新现货。', img: PHOTO_ASSETS.sofa_cream || ''
+  });
+  saveCmsState();
+  openAdminModal();
+  showToast('已新增一条家具记录，请直接修改名称/价格/换图');
+}
+function importDataJsonFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const obj = JSON.parse(r.result);
+      if (obj.store) Object.assign(STORE, obj.store);
+      if (Array.isArray(obj.products) && obj.products.length) {
+        PRODUCTS = obj.products.map(p => Object.assign({
+          priceNum: parseInt(String(p.price||'0').replace(/[^0-9]/g,''), 10) || 0,
+          elevator: '常规住宅电梯顺利入户', review: '乐山实体展厅现货品质。'
+        }, p, { img: p.img && !p.img.startsWith('/images/') ? p.img : (PHOTO_ASSETS.sofa_cream || '') }));
+      }
+      saveCmsState(); syncStoreDom(); renderProducts(); renderPlan(); openAdminModal();
+      showToast(`已成功导入 data.json（共 ${PRODUCTS.length} 款家具）`);
+    } catch (e) { showToast('JSON 格式有误，请检查文件'); }
+  };
+  r.readAsText(file);
+  input.value = '';
+}
+function resetFactoryCms() {
+  localStorage.removeItem('lf_cms_v1');
+  Object.assign(STORE, JSON.parse(JSON.stringify(DEFAULT_STORE_BACKUP)));
+  PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS_BACKUP));
+  syncStoreDom(); renderProducts(); renderPlan(); openAdminModal();
+  showToast('已恢复展厅出厂默认数据');
+}
+
 function syncStoreDom() {
   document.getElementById('navStoreName').textContent = STORE.name;
   document.getElementById('stName').textContent = STORE.name + ' · 乐山实体展厅';
@@ -4458,6 +4704,7 @@ function syncStoreDom() {
 
 // ==================== BOOT ====================
 window.addEventListener('DOMContentLoaded', () => {
+  loadLocalState();
   document.getElementById('heroDayImg').src = PHOTO_ASSETS.showroom_day || '';
   document.getElementById('heroNightImg').src = PHOTO_ASSETS.showroom_night || '';
   renderStudioControls();

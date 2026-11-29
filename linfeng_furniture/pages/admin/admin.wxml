@@ -21,6 +21,10 @@
     </view>
 
     <view style="margin-top:22rpx;">
+      <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx;">
+        <text style="font-size:25rpx;font-weight:600;">在售展厅单品（共 {{products.length}} 款）</text>
+        <view class="btn-ghost" style="padding:8rpx 20rpx;font-size:22rpx;border-color:#B88A52;color:#8D6534;" bindtap="addNewProd">+ 新增一款家具</view>
+      </view>
       <view class="adm-row" wx:for="{{products}}" wx:key="id">
         <view class="adm-top">
           <image class="adm-img" src="{{item.img}}" mode="aspectFill" data-i="{{index}}" bindtap="pickLocalPhoto" />
