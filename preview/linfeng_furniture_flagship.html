@@ -2223,7 +2223,7 @@ function resize3D() {
   c.width = Math.max(320, Math.round(r.width * devicePixelRatio));
   c.height = Math.max(240, Math.round(r.height * devicePixelRatio));
   if (!gl) initWebGL3D();
-  if (gl) gl.viewport(0, 0, c.width, c.height); wake3D();
+  if (gl) { gl.viewport(0, 0, c.width, c.height); lastMeshKey = ''; wake3D(); }
 }
 
 function render3DLoop() {
@@ -2303,9 +2303,10 @@ function render3DLoop() {
 
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, glBuffers.idx);
     gl.drawElements(gl.TRIANGLES, glBuffers.count, gl.UNSIGNED_SHORT, 0);
+    requestAnimationFrame(render3DLoop);
+  } else {
+    gl3dRunning = false;
   }
-  wake3D();
-  requestAnimationFrame(tickXrayLoop);
 }
 
 // ==================== ZERO-LAG GPU-COMPOSITED 1:1 X-RAY & 2.2x OPTICAL MACRO ====================
