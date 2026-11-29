@@ -697,6 +697,7 @@
                     <button class="cam-btn" data-cam="angle" onclick="setCamera('angle',this)">45°斜侧</button>
                     <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">贵妃特写</button>
                     <button class="cam-btn" data-cam="top" onclick="setCamera('top',this)">俯视格局</button>
+                    <button class="cam-btn" id="btnAutoOrbit3D" onclick="toggleSofaOrbit()">↻ 巡航</button>
                   </div>
                   <div class="zoom-group">
                     <button class="zoom-btn" onclick="adjustZoom(-0.12)">−</button>
@@ -773,6 +774,9 @@
                 <div style="display:flex;justify-content:space-between;font-size:10px;color:#9B958D;margin-top:3px;">
                   <span>07:00 晨光</span><span>13:00 正午</span><span>18:00 落日亮灯</span><span>22:00 暖夜</span>
                 </div>
+              </div>
+              <div style="margin-top:12px;display:flex;gap:8px;">
+                <button class="btn-champagne" style="flex:1;padding:9px 12px;font-size:12px;" onclick="addCustomSofaToPlan()">将当前 3D 定制加入方案清单</button>
               </div>
             </div>
           </div>
@@ -1513,6 +1517,37 @@ const FORM_META = {
 };
 
 
+
+let sofaAutoOrbit = false;
+function toggleSofaOrbit() {
+  sofaAutoOrbit = !sofaAutoOrbit;
+  const b = document.getElementById('btnAutoOrbit3D');
+  if (b) b.classList.toggle('active', sofaAutoOrbit);
+  if (sofaAutoOrbit) wake3D();
+}
+function addCustomSofaToPlan() {
+  const m = FORM_META[sofaState.form];
+  const f = FABRICS[sofaState.fabric];
+  const priceMap = { straight: 2480, lshape: 3280, island: 4580 };
+  const cid = 'custom_' + sofaState.form + '_' + sofaState.fabric;
+  if (!PRODUCTS.find(p => p.id === cid)) {
+    PRODUCTS.unshift({
+      id: cid, name: `3D 定制 · ${m.label}（${f.name}）`, cat: '客厅', series: '3D高定定制',
+      material: `${f.name} + 45D高回弹海绵 + 烘干落叶松框架`, size: m.dim,
+      priceNum: priceMap[sofaState.form], price: priceMap[sofaState.form].toLocaleString(),
+      stock: '展厅同款现货/代订', lead: '常规色现货 · 改色约 12 天',
+      desc: `根据您在 3D 沙发舱实时选定的「${m.label} + ${f.name}」生成。`,
+      honest: '支持展厅现场对比面料色卡确认后再下定，绝不色差盲买。',
+      custom: '支持左右贵妃互换与尺寸微调', elevator: '分段包装常规电梯 100% 顺利入户',
+      review: '展厅 3D 定制热门配置。', img: PHOTO_ASSETS.sofa_hero || ''
+    });
+  }
+  cart[cid] = (cart[cid] || 0) + 1;
+  updatePlanBadge();
+  renderProducts();
+  showToast(`已将「${m.label} · ${f.name}」加入方案清单`);
+}
+
 function setCamera(preset, btn) {
   document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
@@ -1557,7 +1592,7 @@ function onSunSlide(val) {
   let down = false, lx = 0, ly = 0;
   wrap.addEventListener('pointerdown', e => {
     if (e.target.closest('button')) return;
-    down = true; lx = e.clientX; ly = e.clientY;
+    if (sofaAutoOrbit) toggleSofaOrbit(); down = true; lx = e.clientX; ly = e.clientY;
     wrap.setPointerCapture(e.pointerId);
   });
   wrap.addEventListener('pointermove', e => {
@@ -2140,6 +2175,11 @@ function rebuildSofaSceneMesh(st) {
     profile: [[0.058, 0], [0.086, 0.055], [0.066, 0.105], [0.082, 0.165], [0.055, 0.215], [0.042, 0.265], [0.048, 0.295]]
   });
 
+
+  // Stacked Milanese Architecture Hardcover Books on Coffee Table
+  addSuperellipsoidMesh(m, { cx: tblX - 0.14, cy: 0.376, cz: tblZ + 0.10, rx: 0.145, ry: 0.015, rz: 0.105, e1: 0.18, e2: 0.18, rotY: 0.22, segU: 14, segV: 6, col: [44, 42, 40], matVec: [1, 0.55, 0.05, 0.98] });
+  addSuperellipsoidMesh(m, { cx: tblX - 0.13, cy: 0.402, cz: tblZ + 0.09, rx: 0.125, ry: 0.013, rz: 0.092, e1: 0.18, e2: 0.18, rotY: 0.12, segU: 14, segV: 6, col: [236, 228, 214], matVec: [1, 0.65, 0.02, 1.0] });
+
   // 10. Sculptural Architectural Arc Floor Lamp (Travertine Base + Parabolic Tube + Saucer Shade + Emissive Diffuser!)
   const lbx = -hw - 0.52, lbz = -0.82;
   const lhx = -hw + 0.36, lhy = 1.38, lhz = -0.14;
@@ -2193,7 +2233,8 @@ function render3DLoop() {
                 || Math.abs(st.targetZoom - st.zoom) > 0.0008
                 || Math.abs((st.form==='lshape'||st.form==='island'?1:0) - st.morphL) > 0.002
                 || Math.abs((st.form==='island'?1:0) - st.morphI) > 0.002;
-    if (!moving && !gl3dDirty) { gl3dRunning = false; return; }
+    if (sofaAutoOrbit) { st.targetYaw += 0.007; }
+    if (!moving && !gl3dDirty && !sofaAutoOrbit) { gl3dRunning = false; return; }
     gl3dDirty = false;
     st.yaw += (st.targetYaw - st.yaw) * 0.14;
     st.pitch += (st.targetPitch - st.pitch) * 0.14;
