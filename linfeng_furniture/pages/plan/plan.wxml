@@ -1,7 +1,17 @@
 <view class="page">
   <view class="sec">
     <view class="eyebrow">WHOLE-HOUSE PACKAGES</view>
-    <view class="sec-title" style="margin-bottom:18rpx;">3 套全屋高性价比现货套餐</view>
+    <view class="sec-title" style="margin-bottom:14rpx;">按预算智能配全屋 & 现货套餐</view>
+
+    <view class="stone-box" style="margin-bottom:20rpx;">
+      <view style="font-size:25rpx;font-weight:600;">按预算一键智能配全屋（自动叠满减券）</view>
+      <view class="chip-row" style="margin-top:14rpx;">
+        <view class="chip {{budgetKey === '8k' ? 'on' : ''}}" data-b="8k" bindtap="applyBudget">¥8,000 轻享两居</view>
+        <view class="chip {{budgetKey === '14k' ? 'on' : ''}}" data-b="14k" bindtap="applyBudget">¥14,000 舒适三居</view>
+        <view class="chip {{budgetKey === '22k' ? 'on' : ''}}" data-b="22k" bindtap="applyBudget">¥22,000 改善四居</view>
+      </view>
+    </view>
+
     <view class="pkg" wx:for="{{packages}}" wx:key="id">
       <view style="display:flex;justify-content:space-between;align-items:center;">
         <text class="tag-gold">{{item.tag}}</text>
@@ -54,6 +64,33 @@
       <view style="display:flex;gap:14rpx;">
         <view class="btn-gold" style="flex:1;" bindtap="exportPoster">导出高清 PNG 海报</view>
         <view class="btn-dark" style="flex:1;" bindtap="goVisit">带清单预约</view>
+      </view>
+    </view>
+
+    <!-- Interactive Elevator & Doorway Fit Calculator -->
+    <view class="card" style="padding:24rpx;margin-top:20rpx;">
+      <view class="eyebrow">ELEVATOR & DOORWAY FIT CHECK</view>
+      <view style="font-size:28rpx;font-weight:600;margin-bottom:14rpx;">电梯 / 入户门能否顺利进屋自测</view>
+      <view style="display:flex;gap:12rpx;margin-bottom:16rpx;">
+        <view style="flex:1;">
+          <view style="font-size:21rpx;color:#7C7770;margin-bottom:6rpx;">电梯门宽 (cm)</view>
+          <input class="inp" type="number" value="{{elDoorW}}" data-k="elDoorW" bindinput="onElInput" />
+        </view>
+        <view style="flex:1;">
+          <view style="font-size:21rpx;color:#7C7770;margin-bottom:6rpx;">轿厢深 (cm)</view>
+          <input class="inp" type="number" value="{{elDepth}}" data-k="elDepth" bindinput="onElInput" />
+        </view>
+        <view style="flex:1;">
+          <view style="font-size:21rpx;color:#7C7770;margin-bottom:6rpx;">轿厢高 (cm)</view>
+          <input class="inp" type="number" value="{{elHeight}}" data-k="elHeight" bindinput="onElInput" />
+        </view>
+      </view>
+      <view wx:for="{{elChecks}}" wx:key="id" style="padding:14rpx 16rpx;border-radius:14rpx;margin-bottom:10rpx;border:1rpx solid {{item.bd}};background:{{item.bg}};display:flex;justify-content:space-between;align-items:center;gap:12rpx;">
+        <view style="flex:1;">
+          <view style="font-size:24rpx;font-weight:600;color:{{item.fg}};">{{item.name}}</view>
+          <view style="font-size:20rpx;color:{{item.fg}};opacity:0.85;">{{item.note}}</view>
+        </view>
+        <text style="font-size:21rpx;font-weight:700;color:{{item.fg}};">{{item.tag}}</text>
       </view>
     </view>
   </view>

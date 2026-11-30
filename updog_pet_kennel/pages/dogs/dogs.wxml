@@ -1,4 +1,5 @@
 <view class="wrap">
+  <input class="inp" style="margin-bottom:14rpx;" placeholder="搜索品种、昵称、编号或毛色（如：焦糖 / 博美）" value="{{kw}}" bindinput="onSearch" />
   <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18rpx;flex-wrap:wrap;gap:12rpx;">
     <view class="chip-row">
       <view class="chip {{breed === item ? 'on' : ''}}" wx:for="{{breeds}}" wx:key="*this" data-b="{{item}}" bindtap="setBreed">{{item}}</view>

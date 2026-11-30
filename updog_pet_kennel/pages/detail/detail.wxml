@@ -27,9 +27,22 @@
     </view>
   </view>
 
+  <view class="card">
+    <view style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14rpx;">
+      <text style="font-size:27rpx;font-weight:900;">免疫进度与出门遛弯解锁日历</text>
+      <text class="tag mint">{{unlockTip}}</text>
+    </view>
+    <view style="display:flex;gap:10rpx;">
+      <view wx:for="{{immuneSteps}}" wx:key="t" style="flex:1;padding:12rpx 8rpx;border-radius:14rpx;text-align:center;background:{{item.done ? '#EFFAF3' : '#FFF8EA'}};border:1rpx solid {{item.done ? '#C8EAD3' : '#F2DEC0'}};">
+        <view style="font-size:20rpx;font-weight:800;color:{{item.done ? '#267A4B' : '#9A7865'}};">{{item.done ? '已完成' : '待解锁'}}</view>
+        <view style="font-size:21rpx;font-weight:800;color:#5C4033;margin-top:4rpx;">{{item.t}}</view>
+      </view>
+    </view>
+  </view>
+
   <view style="display:flex;gap:14rpx;">
     <view class="btn-butter" hover-class="jelly-hover" style="flex:1;" bindtap="exportCert">导出 PNG 档案卡</view>
-    <view class="btn-pink" hover-class="jelly-hover" style="flex:1;" bindtap="bookVideo">约视频看这只</view>
+    <view class="btn-pink" hover-class="jelly-hover" style="flex:1;" bindtap="bookVideo">{{d.status === '已售' ? '看同窝其他在售' : '约视频看这只'}}</view>
   </view>
 
   <canvas type="2d" id="certCanvas" class="cert-cv"></canvas>

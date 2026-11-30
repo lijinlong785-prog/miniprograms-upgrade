@@ -1,18 +1,21 @@
 const api = require('../../utils/api.js')
 
 Page({
-  data: { breeds: ['全部', '泰迪', '博美', '比熊'], breed: '全部', onlyAvail: false, all: [], list: [], cmpIds: [], showCmp: false, cmpList: [] },
+  data: { breeds: ['全部', '泰迪', '博美', '比熊'], breed: '全部', kw: '', onlyAvail: false, all: [], list: [], cmpIds: [], showCmp: false, cmpList: [] },
   onLoad(q) {
     if (q && q.breed) this.setData({ breed: decodeURIComponent(q.breed) })
   },
   onShow() {
     api.getDogs().then(all => { this.setData({ all: all }, () => this.filter()) })
   },
+  onSearch(e) { this.setData({ kw: e.detail.value }, () => this.filter()) },
   filter() {
     const cmpIds = this.data.cmpIds
+    const kw = (this.data.kw || '').trim().toLowerCase()
     const list = this.data.all.filter(d => {
       if (this.data.breed !== '全部' && d.breed !== this.data.breed) return false
       if (this.data.onlyAvail && d.status !== '在售') return false
+      if (kw && ((d.breed || '') + (d.nickname || '') + (d.code || '') + (d.color || '')).toLowerCase().indexOf(kw) < 0) return false
       return true
     }).map(d => Object.assign({}, d, { isCmp: cmpIds.indexOf(d.id) >= 0 }))
     this.setData({ list: list })

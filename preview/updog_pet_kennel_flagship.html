@@ -517,16 +517,9 @@
             <div class="ruler-3d-wrap" id="ruler3dWrap">
               <img id="petArBgImg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;pointer-events:none;" alt="" />
               <canvas id="ruler3dCanvas" style="position:relative;z-index:2;"></canvas>
-              <div class="ruler-hud">
-                <span class="tag-pill" style="background:rgba(255,255,255,0.9);">3D 立体实景比例尺 · 可手指拖转</span>
-                <div style="display:flex;gap:5px;pointer-events:auto;flex-wrap:wrap;justify-content:flex-end;">
-                  <label class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;">传真狗映毛色<input type="file" id="petPhoto3dFile" accept="image/*" style="display:none;" onchange="onUploadDogCoat3D(this)" /></label>
-                  <label class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;">传客厅照看大小<input type="file" id="petArBgFile" accept="image/*" style="display:none;" onchange="onUploadPetArBg(this)" /></label>
-                  <button class="tag-pill" id="btnClearPetAr" style="display:none;background:#FFF0F3;color:#D94F6D;cursor:pointer;border:1px solid #FFC4D0;" onclick="clearPetArBg()">退实景</button>
-                  <button class="tag-pill" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="exportPet3DSnapshot()">存对比图</button>
-                  <button class="tag-pill" id="btnPetOrbit" style="background:rgba(255,255,255,0.95);cursor:pointer;border:1px solid #F2DEC0;" onclick="togglePetOrbit()">↻ 巡航</button>
-                  <span class="tag-pill tag-pink" id="rulerHudDim">肩高 16cm vs 水瓶 22cm</span>
-                </div>
+              <div class="ruler-hud" style="flex-wrap:nowrap;gap:6px;">
+                <span class="tag-pill" style="background:rgba(255,255,255,0.92);white-space:nowrap;flex-shrink:0;">3D 实景尺 · 拖转</span>
+                <span class="tag-pill tag-pink" id="rulerHudDim" style="white-space:nowrap;flex-shrink:0;">肩高 16cm vs 水瓶 22cm</span>
               </div>
               <div class="ruler-pup-pip">
                 <img id="rulerPupImg" style="width:42px;height:42px;border-radius:10px;object-fit:cover;" />
@@ -535,6 +528,14 @@
                   <div style="font-size:10px;color:#9A7865;">对照：550ml水瓶(22cm) · 14寸电脑(31cm)</div>
                 </div>
               </div>
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px;padding:8px 10px;background:#FFFDF7;border:1px solid #F2DEC0;border-radius:14px;">
+              <label class="tag-pill" style="background:#FFFFFF;cursor:pointer;border:1px solid #EBD3B0;white-space:nowrap;">传真狗映毛色<input type="file" id="petPhoto3dFile" accept="image/*" style="display:none;" onchange="onUploadDogCoat3D(this)" /></label>
+              <label class="tag-pill" style="background:#FFFFFF;cursor:pointer;border:1px solid #EBD3B0;white-space:nowrap;">传客厅照看大小<input type="file" id="petArBgFile" accept="image/*" style="display:none;" onchange="onUploadPetArBg(this)" /></label>
+              <button class="tag-pill" id="btnClearPetAr" style="display:none;background:#FFF0F3;color:#D94F6D;cursor:pointer;border:1px solid #FFC4D0;white-space:nowrap;" onclick="clearPetArBg()">退实景</button>
+              <button class="tag-pill" style="background:#FFFFFF;cursor:pointer;border:1px solid #EBD3B0;white-space:nowrap;" onclick="exportPet3DSnapshot()">存对比图</button>
+              <button class="tag-pill" id="btnPetOrbit" style="background:#FFFFFF;cursor:pointer;border:1px solid #EBD3B0;white-space:nowrap;margin-left:auto;" onclick="togglePetOrbit()">↻ 巡航</button>
             </div>
 
             <div style="margin-top:12px;">
@@ -607,9 +608,9 @@
               <div class="field" style="margin:0;">
                 <label>品种</label>
                 <select class="inp" id="calcBreed" onchange="calcFeeding()">
-                  <option value="泰迪">泰迪熊犬</option>
-                  <option value="博美">博美犬</option>
-                  <option value="比熊">比熊犬</option>
+                  <option value="泰迪">泰迪</option>
+                  <option value="博美">博美</option>
+                  <option value="比熊">比熊</option>
                 </select>
               </div>
               <div class="field" style="margin:0;">
@@ -653,16 +654,16 @@
               <div class="field" style="margin:0;">
                 <label>选择犬种</label>
                 <select class="inp" id="costBreed" onchange="calcPetCost()">
-                  <option value="teddy">泰迪熊犬（不掉毛·定期剪毛）</option>
-                  <option value="pom">博美犬（双层蓬松毛·梳理为主）</option>
-                  <option value="bichon">比熊犬（棉花糖圆头·美容讲究）</option>
+                  <option value="teddy">泰迪熊犬</option>
+                  <option value="pom">纯白博美</option>
+                  <option value="bichon">棉花糖比熊</option>
                 </select>
               </div>
               <div class="field" style="margin:0;">
                 <label>洗护方式</label>
                 <select class="inp" id="costGroom" onchange="calcPetCost()">
-                  <option value="shop">门店精洗+造型（省心好看）</option>
-                  <option value="home">居家自洗+2个月修一次毛（省钱）</option>
+                  <option value="shop">门店精洗+造型</option>
+                  <option value="home">居家自洗+偶修</option>
                 </select>
               </div>
             </div>
@@ -676,7 +677,7 @@
                 <div style="font-size:18px;font-weight:900;color:#FF6B8A;" id="costMonthly">¥245/月</div>
               </div>
               <div style="background:#EFFAF3;border-radius:14px;padding:10px;text-align:center;">
-                <div style="font-size:11px;color:#9A765F;">犬舍家长9折省</div>
+                <div style="font-size:11px;color:#9A765F;">家长9折年省</div>
                 <div style="font-size:18px;font-weight:900;color:#267A4B;" id="costSave">¥320/年</div>
               </div>
             </div>
@@ -1751,6 +1752,7 @@ function renderSevenDays() {
 function toggleMemberDiscount() {
   memberDiscount = !memberDiscount;
   document.getElementById('memberSwitch').classList.toggle('on', memberDiscount);
+  savePetBagState();
   renderShop();
   showToast(memberDiscount ? '已开启犬舍家长 9 折特权' : '已切换为非本店原价');
 }
@@ -1830,33 +1832,81 @@ function toggleWatchItem(item, btn) {
   else watchItems.add(item);
   btn.classList.toggle('active', watchItems.has(item));
 }
-function generateVideoTicket() {
-  const name = document.getElementById('vidName').value.trim() || '爱狗家长';
-  const wx = document.getElementById('vidWx').value.trim();
-  if (!wx) { showToast('请填写你的微信号，方便犬舍加你发视频'); return; }
-  const dog = DOGS.find(d => d.id === selectedVisitDog) || DOGS[0];
-  const code = 'UP-' + Math.floor(10000 + Math.random() * 90000);
-  const reqs = Array.from(watchItems).join(' / ') || '全景看娃';
-  const copyTxt = `UP唐犬舍 · 1对1视频选狗预约券(${code})\n想看宝宝：${dog.breed}·${dog.nickname}(${dog.code})\n视频时段：${selectedVideoSlot}\n重点查看：${reqs}\n家长称呼：${name}\n微信号：${wx}`;
+let lastPetVideoTicket = null;
+function renderVideoTicketCard(tk) {
+  if (!tk) return;
+  lastPetVideoTicket = tk;
+  const dog = DOGS.find(d => d.id === tk.dogId) || DOGS[0];
+  const copyTxt = `UP唐犬舍 · 1对1视频选狗预约券(${tk.code})\n想看宝宝：${tk.dogLabel}\n视频时段：${tk.slot}\n重点查看：${tk.reqs}\n家长称呼：${tk.name}\n微信号：${tk.wx}`;
   const box = document.getElementById('videoTicketBox');
   box.style.display = 'block';
   box.innerHTML = `
     <div class="cream-card" style="padding:16px;background:linear-gradient(135deg,#FFF8E4,#FFEBF0);border:2px solid #FFB4C2;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="tag-pill tag-pink">VIP 1对1 视频选狗预约券</span>
-        <span style="font-family:monospace;font-weight:800;color:#D94F6D;">${code}</span>
+        <span style="font-family:monospace;font-weight:800;color:#D94F6D;">${tk.code}</span>
       </div>
       <div style="display:flex;gap:11px;align-items:center;margin:10px 0;">
-        <img src="${dog.cover}" style="width:62px;height:62px;border-radius:14px;object-fit:cover;border:2px solid #FFFFFF;" />
+        <img src="${dog ? dog.cover : ''}" style="width:62px;height:62px;border-radius:14px;object-fit:cover;border:2px solid #FFFFFF;" />
         <div style="font-size:12.5px;line-height:1.7;">
-          <div><strong>预约宝宝：</strong>${dog.breed} · ${dog.nickname} (${dog.code})</div>
-          <div><strong>排期时段：</strong>${selectedVideoSlot}</div>
-          <div><strong>重点查看：</strong>${reqs}</div>
+          <div><strong>预约宝宝：</strong>${tk.dogLabel}</div>
+          <div><strong>排期时段：</strong>${tk.slot}</div>
+          <div><strong>重点查看：</strong>${tk.reqs}</div>
         </div>
       </div>
-      <button class="btn-butter jelly" style="width:100%;" onclick="copyText(${JSON.stringify(copyTxt).replace(/"/g,'&quot;')},'预约券已复制，粘贴发给犬舍微信即可！')">复制预约券发微信 (${STORE.wechat})</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-butter jelly" style="flex:1;white-space:nowrap;" onclick="copyText(${JSON.stringify(copyTxt).replace(/"/g,'&quot;')},'预约券已复制，粘贴发给犬舍微信即可！')">复制发微信 (${STORE.wechat})</button>
+        <button class="btn-cream jelly" style="padding:9px 12px;white-space:nowrap;" onclick="exportVideoTicketPng()">存预约券 PNG</button>
+      </div>
     </div>`;
-  showToast('已生成 1 对 1 视频选狗预约券！');
+}
+function generateVideoTicket() {
+  const name = document.getElementById('vidName').value.trim();
+  const wx = document.getElementById('vidWx').value.trim();
+  if (!name) { showToast('请先填写你的称呼（如：林小姐）'); return; }
+  if (!wx) { showToast('请填写你的微信号，方便犬舍加你发视频'); return; }
+  const dog = DOGS.find(d => d.id === selectedVisitDog && d.status === '在售') || DOGS.find(d => d.status === '在售') || DOGS[0];
+  const tk = {
+    code: 'UP-' + Math.floor(10000 + Math.random() * 90000),
+    dogId: dog.id,
+    dogLabel: `${dog.breed} · ${dog.nickname} (${dog.code})`,
+    slot: selectedVideoSlot,
+    reqs: Array.from(watchItems).join(' / ') || '全景看娃',
+    name, wx
+  };
+  try { localStorage.setItem('updog_vip_v1', JSON.stringify(tk)); } catch (e) {}
+  renderVideoTicketCard(tk);
+  showToast('已生成 1 对 1 视频选狗预约券（已本地留档）！');
+}
+function exportVideoTicketPng() {
+  if (!lastPetVideoTicket) return;
+  const tk = lastPetVideoTicket;
+  const c = document.createElement('canvas');
+  c.width = 820; c.height = 470;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, 820, 470);
+  ctx.strokeStyle = '#FFB4C2'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, 780, 430);
+  ctx.fillStyle = '#FFF3F6'; ctx.fillRect(22, 22, 776, 114);
+  ctx.fillStyle = '#D94F6D'; ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('UP TANG KENNEL · VIP 1-ON-1 VIDEO SELECTION PASS', 50, 62);
+  ctx.fillStyle = '#5C4033'; ctx.font = 'bold 30px sans-serif';
+  ctx.fillText(`1 对 1 视频选狗预约券 · ${tk.name}`, 50, 108, 520);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#D94F6D'; ctx.font = 'bold 24px monospace';
+  ctx.fillText(tk.code, 770, 106); ctx.textAlign = 'left';
+  ctx.fillStyle = '#5C4033'; ctx.font = '20px sans-serif';
+  ctx.fillText(`预约宝宝：${tk.dogLabel}`, 50, 192, 720);
+  ctx.fillText(`视频排期：${tk.slot}`, 50, 238, 720);
+  ctx.fillText(`重点环节：${tk.reqs}`, 50, 284, 720);
+  ctx.fillText(`联系微信：${tk.wx}`, 50, 330, 720);
+  ctx.strokeStyle = '#F2DEC0'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(50, 366); ctx.lineTo(770, 366); ctx.stroke();
+  ctx.fillStyle = '#8D6C5A'; ctx.font = '17px sans-serif';
+  ctx.fillText(`${STORE.name} · ${STORE.addr} · 犬舍微信：${STORE.wechat}`, 50, 412, 720);
+  const url = c.toDataURL('image/png');
+  document.getElementById('certPreviewImg').src = url;
+  const dl = document.getElementById('certDownloadA');
+  dl.href = url; dl.download = `UP唐犬舍_视频预约券_${tk.code}.png`;
+  openModal('certModal');
 }
 function copyText(txt, tip) {
   if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
@@ -1878,7 +1928,10 @@ function savePetCmsState() {
   try { localStorage.setItem('updog_cms_v1', JSON.stringify({ store: STORE, dogs: DOGS })); } catch (e) {}
 }
 function savePetBagState() {
-  try { localStorage.setItem('updog_bag_v1', JSON.stringify(bag)); } catch (e) {}
+  try {
+    localStorage.setItem('updog_bag_v1', JSON.stringify(bag));
+    localStorage.setItem('updog_member_v1', JSON.stringify(memberDiscount));
+  } catch (e) {}
 }
 function loadPetLocalState() {
   try {
@@ -1887,6 +1940,14 @@ function loadPetLocalState() {
     if (cms && Array.isArray(cms.dogs) && cms.dogs.length) DOGS = cms.dogs;
     const sb = JSON.parse(localStorage.getItem('updog_bag_v1') || 'null');
     if (sb && typeof sb === 'object') { Object.keys(bag).forEach(k => delete bag[k]); Object.assign(bag, sb); }
+    const sm = localStorage.getItem('updog_member_v1');
+    if (sm !== null) {
+      memberDiscount = JSON.parse(sm);
+      const sw = document.getElementById('memberSwitch');
+      if (sw) sw.classList.toggle('on', memberDiscount);
+    }
+    const sv = JSON.parse(localStorage.getItem('updog_vip_v1') || 'null');
+    if (sv && sv.code) renderVideoTicketCard(sv);
   } catch (e) {}
 }
 
@@ -2220,6 +2281,11 @@ window.addEventListener('DOMContentLoaded', () => {
   requestAnimationFrame(renderPet3DLoop);
 });
 window.addEventListener('resize', initPet3D);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-mask.open').forEach(m => m.classList.remove('open'));
+  }
+});
 </script>
 </body>
 </html>

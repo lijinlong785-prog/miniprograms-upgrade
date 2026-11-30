@@ -41,15 +41,27 @@
     <view class="tip" style="margin-top:16rpx;margin-bottom:0;">{{feedNote}}</view>
   </view>
 
-  <!-- First-Year Transparent Puppy Cost Card -->
-  <view class="sec-hd"><view class="sec-t">新手养宠透明账单参考</view></view>
+  <!-- First-Year Transparent Puppy Cost Calculator -->
+  <view class="sec-hd"><view class="sec-t">第一年养宠透明账单计算器</view></view>
   <view class="card">
-    <view class="calc-grid" style="margin-top:0;">
-      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">首月必备装备</view><view class="c-v" style="color:#5C4033;">¥420</view></view>
-      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">月均粮+驱虫+洗</view><view class="c-v">¥245/月</view></view>
-      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">家长9折年省</view><view class="c-v" style="color:#267A4B;">¥320+</view></view>
+    <view style="font-size:22rpx;color:#9A7865;margin-bottom:8rpx;">1. 选择犬种</view>
+    <view class="chip-row" style="margin-bottom:12rpx;">
+      <view class="chip {{costBreed === 'teddy' ? 'on' : ''}}" data-b="teddy" bindtap="setCostBreed">泰迪熊犬</view>
+      <view class="chip {{costBreed === 'pom' ? 'on' : ''}}" data-b="pom" bindtap="setCostBreed">纯白博美</view>
+      <view class="chip {{costBreed === 'bichon' ? 'on' : ''}}" data-b="bichon" bindtap="setCostBreed">棉花糖比熊</view>
     </view>
-    <view class="tip" style="margin-top:14rpx;margin-bottom:0;">犬舍实话：接狗首月仅需备笼子、食盆、尿垫和过渡粮，千万别盲买一堆智商税保健品！</view>
+    <view style="font-size:22rpx;color:#9A7865;margin-bottom:8rpx;">2. 选择洗护方式</view>
+    <view class="chip-row" style="margin-bottom:14rpx;">
+      <view class="chip {{costGroom === 'shop' ? 'pink-on' : ''}}" data-g="shop" bindtap="setCostGroom">门店精洗+造型</view>
+      <view class="chip {{costGroom === 'home' ? 'pink-on' : ''}}" data-g="home" bindtap="setCostGroom">居家自洗+偶修</view>
+    </view>
+    <view class="calc-grid" style="margin-top:0;">
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">首月必备装备</view><view class="c-v" style="color:#5C4033;">¥{{costInit}}</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">月均日常开销</view><view class="c-v">¥{{costMonthly}}/月</view></view>
+      <view class="c-cell"><view style="font-size:20rpx;color:#9A7865;">家长9折年省</view><view class="c-v" style="color:#267A4B;">¥{{costSave}}/年</view></view>
+    </view>
+    <view class="tip" style="margin-top:14rpx;margin-bottom:14rpx;">{{costNote}}</view>
+    <view class="btn-butter" hover-class="jelly-hover" bindtap="addStarterKit">一键将接狗新手必备加入购物袋 →</view>
   </view>
 
   <!-- 7-Day New Puppy Guide -->

@@ -8,6 +8,7 @@ Page({
   data: {
     step: 0, curQ: QS[0], scores: { 泰迪: 0, 博美: 0, 比熊: 0 }, quizDone: false, quizResult: '', quizWhy: '',
     breed: '泰迪', age: '3', weight: '1.8', dailyG: 76, meals: 4, perMeal: 19, feedNote: '',
+    costBreed: 'teddy', costGroom: 'shop', costInit: 420, costMonthly: 260, costSave: 294, costNote: '',
     guide: [
       { d: 'Day 1', t: '进门先围栏静养，千万别洗澡！', c: '刚换环境容易应激，准备清水和熟悉味道的小毯子。' },
       { d: 'Day 2', t: '少量多餐，温水泡软幼犬粮', c: '按犬舍同款粮每日 3–4 顿，温水泡 15 分钟至无硬芯。' },
@@ -16,7 +17,7 @@ Page({
       { d: 'Day 6-7', t: '核对下一针疫苗，稳过观察期', c: '三针做完满 7 天后再出门遛弯和洗澡最安全。' }
     ]
   },
-  onLoad() { this.calc() },
+  onLoad() { this.calc(); this.calcCost() },
   pickQuiz(e) {
     const opt = this.data.curQ.opts[Number(e.currentTarget.dataset.i)]
     const sc = Object.assign({}, this.data.scores)
@@ -46,5 +47,29 @@ Page({
     const perMeal = Math.round(dailyG / meals)
     const stage = age <= 3 ? '冠能幼犬离乳奶糕（温水泡软）' : (age <= 10 ? '皇家小型犬幼犬粮' : '渴望/爱肯拿成犬粮')
     this.setData({ dailyG: dailyG, meals: meals, perMeal: perMeal, feedNote: '建议每日饮水约 ' + Math.round(kg * 65) + 'ml，推荐主粮：' + stage })
+  },
+  setCostBreed(e) { this.setData({ costBreed: e.currentTarget.dataset.b }, () => this.calcCost()) },
+  setCostGroom(e) { this.setData({ costGroom: e.currentTarget.dataset.g }, () => this.calcCost()) },
+  calcCost() {
+    const map = {
+      teddy:  { init: 420, food: 105, deworm: 35, shop: 120, home: 45 },
+      pom:    { init: 400, food: 95,  deworm: 35, shop: 90,  home: 35 },
+      bichon: { init: 450, food: 110, deworm: 35, shop: 140, home: 55 }
+    }
+    const c = map[this.data.costBreed] || map.teddy
+    const groom = this.data.costGroom === 'shop' ? c.shop : c.home
+    const monthly = c.food + c.deworm + groom
+    const save = Math.round((c.food + c.deworm) * 12 * 0.1 + 126)
+    const note = '明细：进口幼犬粮约 ¥' + c.food + '/月 + 驱虫约 ¥' + c.deworm + '/月 + 洗护约 ¥' + groom + '/月。犬舍实话：首月仅需备围栏/食盆/尿垫和过渡粮，别买智商税！'
+    this.setData({ costInit: c.init, costMonthly: monthly, costSave: save, costNote: note })
+  },
+  addStarterKit() {
+    const bag = wx.getStorageSync('updog_bag') || {}
+    bag.g1 = (bag.g1 || 0) + 1
+    bag.g7 = (bag.g7 || 0) + 1
+    bag.g4 = (bag.g4 || 0) + 1
+    wx.setStorageSync('updog_bag', bag)
+    wx.showToast({ title: '已加入新手必备3件到零食袋', icon: 'none' })
+    setTimeout(() => wx.switchTab({ url: '/pages/shop/shop' }), 450)
   }
 })

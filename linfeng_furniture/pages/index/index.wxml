@@ -148,8 +148,10 @@
       <view class="chip-row" style="margin:18rpx 0;">
         <view class="chip" data-q="科技布耐猫抓吗？" bindtap="quickAsk">科技布耐猫抓？</view>
         <view class="chip" data-q="岩板餐桌会裂吗？" bindtap="quickAsk">岩板会裂吗？</view>
+        <view class="chip" data-q="大床和床头柜怎么配？" bindtap="quickAsk">床+床头柜？</view>
+        <view class="chip" data-q="衣柜平开门还是推拉门？" bindtap="quickAsk">衣柜怎么选？</view>
+        <view class="chip" data-q="沙发进得了电梯吗？" bindtap="quickAsk">能进电梯吗？</view>
         <view class="chip" data-q="乐山送货安装怎么收费？" bindtap="quickAsk">乐山送装收费？</view>
-        <view class="chip" data-q="能改尺寸代订吗？" bindtap="quickAsk">能改尺寸吗？</view>
       </view>
       <view style="display:flex;gap:14rpx;">
         <view class="btn-ghost" style="flex:1;" bindtap="copyWx">复制老板微信</view>

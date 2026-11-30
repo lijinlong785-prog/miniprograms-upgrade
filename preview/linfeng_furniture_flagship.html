@@ -41,11 +41,12 @@
   .studio-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .mode-pill {
     display: inline-flex; background: #F5F4F0; border: 1px solid #E8E4DC;
-    border-radius: 999px; padding: 3px;
+    border-radius: 999px; padding: 3px; flex-shrink: 0; white-space: nowrap;
   }
   .mode-btn {
-    padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+    padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
     color: #6B665F; transition: all .22s ease; display: flex; align-items: center; gap: 5px;
+    white-space: nowrap; flex-shrink: 0;
   }
   .mode-btn.active { background: #FFFFFF; color: #181715; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
   .btn-gold-outline {
@@ -165,7 +166,7 @@
     font-size: 10px; letter-spacing: 2.2px; text-transform: uppercase;
     color: #B88A52; font-weight: 600; margin-bottom: 4px;
   }
-  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px 12px; margin-bottom: 16px; flex-wrap: wrap; }
   .sec-title { font-size: 20px; font-weight: 600; color: #181715; letter-spacing: -0.2px; }
   .sec-desc { font-size: 12px; color: #7C7770; margin-top: 4px; }
   .hairline-card {
@@ -245,33 +246,37 @@
   .ar-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; padding: 8px 10px; background: #FAF6F0; border: 1px solid #E8D9C2; border-radius: 12px; font-size: 11px; }
 
   .hud-top-left {
-    position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 3;
+    position: absolute; top: 10px; left: 10px; right: 112px; display: flex; gap: 5px; flex-wrap: wrap; z-index: 3; pointer-events: none;
   }
   .hud-badge {
-    background: rgba(255,255,255,0.9); backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
     border: 1px solid #EAE6DF; border-radius: 999px;
-    padding: 4px 10px; font-size: 11px; color: #181715; font-weight: 500;
+    padding: 3px 9px; font-size: 10.5px; color: #181715; font-weight: 500; white-space: nowrap;
   }
   .hud-bottom {
-    position: absolute; left: 10px; right: 10px; bottom: 10px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 3;
-    flex-wrap: wrap;
+    position: absolute; left: 8px; right: 8px; bottom: 8px;
+    display: flex; align-items: center; justify-content: center; gap: 6px; z-index: 3;
   }
   .cam-group {
-    display: inline-flex; gap: 4px; background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+    display: inline-flex; flex-wrap: nowrap; gap: 3px; background: rgba(255,255,255,0.94); backdrop-filter: blur(8px);
     padding: 3px; border-radius: 999px; border: 1px solid #EAE6DF;
+    max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   }
+  .cam-group::-webkit-scrollbar { display: none; }
   .cam-btn {
-    padding: 4px 9px; border-radius: 999px; font-size: 11px; color: #6B665F; transition: all .18s;
+    padding: 4px 8px; border-radius: 999px; font-size: 10.5px; color: #54504A; transition: all .18s;
+    white-space: nowrap; flex-shrink: 0;
   }
   .cam-btn.active { background: #181715; color: #FFFFFF; }
   .zoom-group {
-    display: inline-flex; align-items: center; gap: 4px;
-    background: rgba(255,255,255,0.92); border: 1px solid #EAE6DF; border-radius: 999px; padding: 3px 6px;
+    position: absolute; top: 10px; right: 10px; z-index: 4;
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(8px);
+    border: 1px solid #EAE6DF; border-radius: 999px; padding: 2px 5px;
   }
   .zoom-btn {
-    width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 14px; color: #181715;
+    width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #181715;
   }
   .zoom-btn:hover { background: #F0ECE5; }
 
@@ -726,7 +731,7 @@
               <div class="sec-title">全屋 360° 实时 3D 定制舱</div>
               <div class="sec-desc">客厅沙发 · 主卧大床与床头柜 · 到顶奶油衣柜 · 伸缩岩板餐桌 — 拖转/换色/变形/全天光影</div>
             </div>
-            <span class="wx-brand-tag" id="cabinPriceTag">¥3,280 起</span>
+            <span class="wx-brand-tag" id="cabinPriceTag" style="white-space:nowrap;flex-shrink:0;">¥3,280 起</span>
           </div>
 
           <div class="scene-switch-bar" id="studioCatBar">
@@ -769,19 +774,19 @@
                   <span class="hud-badge" id="hudFormLabel">2.8m L型贵妃位</span>
                   <span class="hud-badge" id="hudSunLabel">14:30 · 午后暖阳</span>
                 </div>
+                <div class="zoom-group">
+                  <button class="zoom-btn" onclick="adjustZoom(-0.12)">−</button>
+                  <span style="font-size:10.5px;color:#6B665F;min-width:32px;text-align:center;" id="zoomLabel">100%</span>
+                  <button class="zoom-btn" onclick="adjustZoom(0.12)">+</button>
+                </div>
                 <div class="hud-bottom">
                   <div class="cam-group">
-                    <button class="cam-btn active" data-cam="front" onclick="setCamera('front',this)">正面全景</button>
+                    <button class="cam-btn active" data-cam="front" onclick="setCamera('front',this)">正面</button>
                     <button class="cam-btn" data-cam="angle" onclick="setCamera('angle',this)">45°斜侧</button>
-                    <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">细节特写</button>
-                    <button class="cam-btn" data-cam="top" onclick="setCamera('top',this)">俯视格局</button>
+                    <button class="cam-btn" data-cam="chaise" onclick="setCamera('chaise',this)">细节</button>
+                    <button class="cam-btn" data-cam="top" onclick="setCamera('top',this)">俯视</button>
                     <button class="cam-btn" id="btnAutoOrbit3D" onclick="toggleSofaOrbit()">↻ 巡航</button>
                     <button class="cam-btn" onclick="export3DSnapshot()" title="保存当前3D效果图发微信给家人">存效果图</button>
-                  </div>
-                  <div class="zoom-group">
-                    <button class="zoom-btn" onclick="adjustZoom(-0.12)">−</button>
-                    <span style="font-size:11px;color:#6B665F;min-width:34px;text-align:center;" id="zoomLabel">100%</span>
-                    <button class="zoom-btn" onclick="adjustZoom(0.12)">+</button>
                   </div>
                 </div>
               </div>
@@ -3859,10 +3864,13 @@ function drawCad() {
       if (it.kind === 'tv') { ctx.fillStyle = '#181715'; ctx.fillRect(x+w*0.18, y+h*0.62, w*0.64, Math.max(3, h*0.14)); }
     }
 
-    ctx.fillStyle = '#181715'; ctx.font = `600 ${10 * devicePixelRatio}px -apple-system, sans-serif`; ctx.textAlign = 'center';
-    ctx.fillText(it.label, x + w/2, y + h/2 - 2 * devicePixelRatio);
-    ctx.fillStyle = '#7C7770'; ctx.font = `${8.8 * devicePixelRatio}px monospace`;
-    ctx.fillText(it.sub, x + w/2, y + h/2 + 11 * devicePixelRatio);
+    const lblFs = Math.max(7.5, Math.min(10, (w / devicePixelRatio) / Math.max(3, it.label.length) * 0.92));
+    const subFs = Math.max(6.8, Math.min(8.6, (w / devicePixelRatio) / Math.max(5, it.sub.length) * 1.15));
+    const maxTxtW = Math.max(24 * devicePixelRatio, w - 6 * devicePixelRatio);
+    ctx.fillStyle = '#181715'; ctx.font = `600 ${lblFs * devicePixelRatio}px -apple-system, sans-serif`; ctx.textAlign = 'center';
+    ctx.fillText(it.label, x + w/2, y + h/2 - (it.kind === 'tv' ? 3 : 1.5) * devicePixelRatio, maxTxtW);
+    ctx.fillStyle = '#7C7770'; ctx.font = `${subFs * devicePixelRatio}px monospace`;
+    ctx.fillText(it.sub, x + w/2, y + h/2 + (it.kind === 'tv' ? 8 : 10) * devicePixelRatio, maxTxtW);
   }
 
   const drawLaserV = (xMm, y1Mm, y2Mm, distMm, idealMin) => {
@@ -3974,7 +3982,7 @@ function cardHtml(p) {
   return `
   <div class="prod-card">
     <div class="prod-img-wrap" onclick="openDetail('${p.id}')">
-      <img src="${p.img}" alt="${p.name}" loading="lazy" />
+      <img src="${p.img}" alt="${p.name}" />
       <span class="stock-badge ${isOrder ? 'order' : ''}">${p.stock}</span>
       <button class="cmp-check ${isCmp ? 'checked' : ''}" onclick="event.stopPropagation();toggleCompare('${p.id}')">${isCmp ? '✓ 已选对比' : '+ 对比'}</button>
     </div>
@@ -4170,6 +4178,7 @@ function addToCart(id) {
 function changeQty(id, delta) {
   cart[id] = (cart[id] || 0) + delta;
   if (cart[id] <= 0) delete cart[id];
+  saveLocalState();
   renderPlan();
 }
 function clearCart() { cart = {}; saveLocalState(); renderPlan(); showToast('已清空清单'); }
@@ -4178,6 +4187,7 @@ function loadPackage(pkgId) {
   if (!pkg) return;
   cart = {};
   pkg.items.forEach(id => { cart[id] = (cart[id] || 0) + 1; });
+  saveLocalState();
   renderPlan();
   showToast(`已载入「${pkg.tag}」`);
 }
@@ -4217,13 +4227,13 @@ function renderPlan() {
     <div class="hairline-card" style="padding:14px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
         <span class="wx-brand-tag">${pkg.tag}</span>
-        <span style="font-size:17px;font-weight:700;color:#B88A52;">¥${sum.toLocaleString()}</span>
+        <span style="font-size:17px;font-weight:700;color:#B88A52;white-space:nowrap;">¥${sum.toLocaleString()}</span>
       </div>
       <div style="font-size:14px;font-weight:600;margin-top:6px;">${pkg.title}</div>
       <div style="font-size:12px;color:#6B665F;margin-top:4px;line-height:1.55;">${pkg.desc}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">
-        <span style="font-size:11px;color:#8A6130;">${pkg.saveText}</span>
-        <button class="btn-dark" style="padding:7px 13px;font-size:12px;" onclick="loadPackage('${pkg.id}')">一键载入清单</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;">
+        <span style="font-size:11px;color:#8A6130;min-width:0;">${pkg.saveText}</span>
+        <button class="btn-dark" style="padding:7px 13px;font-size:12px;white-space:nowrap;flex-shrink:0;" onclick="loadPackage('${pkg.id}')">一键载入清单</button>
       </div>
     </div>`;
   }).join('');
@@ -4274,9 +4284,9 @@ function exportQuotePoster() {
   ctx.fillStyle = '#B88A52'; ctx.font = '600 18px sans-serif';
   ctx.fillText('LINFENG GALLERY · LESHAN SHOWROOM QUOTE', 64, 92);
   ctx.fillStyle = '#181715'; ctx.font = '600 40px sans-serif';
-  ctx.fillText(STORE.name + ' · 透明置家报价单', 64, 146);
+  ctx.fillText(STORE.name + ' · 透明置家报价单', 64, 146, W - 128);
   ctx.fillStyle = '#7C7770'; ctx.font = '20px sans-serif';
-  ctx.fillText(`出具日期：${new Date().toLocaleDateString('zh-CN')}   |   展厅微信：${STORE.wechat}`, 64, 186);
+  ctx.fillText(`出具日期：${new Date().toLocaleDateString('zh-CN')}   |   展厅微信：${STORE.wechat}`, 64, 186, W - 128);
 
   ctx.strokeStyle = '#B88A52'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(64, 214); ctx.lineTo(W - 64, 214); ctx.stroke();
@@ -4295,12 +4305,12 @@ function exportQuotePoster() {
       ctx.fillRect(54, y - 30, W - 108, 64);
     }
     ctx.fillStyle = '#181715'; ctx.font = '600 22px sans-serif';
-    ctx.fillText(ln.p.name, 68, y);
+    ctx.fillText(ln.p.name, 68, y, 560);
     ctx.fillStyle = '#7C7770'; ctx.font = '16px sans-serif';
-    ctx.fillText(`${ln.p.size} · ${ln.p.stock}`, 68, y + 24);
+    ctx.fillText(`${ln.p.size} · ${ln.p.stock}`, 68, y + 24, 560);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#181715'; ctx.font = '600 22px sans-serif';
-    ctx.fillText(`×${ln.qty}   ¥${ln.sub.toLocaleString()}`, W - 68, y + 8);
+    ctx.fillText(`×${ln.qty}   ¥${ln.sub.toLocaleString()}`, W - 68, y + 8, 220);
     ctx.textAlign = 'left';
     y += 74;
   });
@@ -4327,17 +4337,19 @@ function exportQuotePoster() {
 
   // Footer
   ctx.fillStyle = '#7C7770'; ctx.font = '18px sans-serif';
-  ctx.fillText(`展厅地址：${STORE.addr}`, 64, H - 102);
-  ctx.fillText('服务承诺：满 ¥3,000 乐山市中区包送装 · 免费上门量尺 · 结构质保三年', 64, H - 68);
+  ctx.fillText(`展厅地址：${STORE.addr}`, 64, H - 102, W - 128);
+  ctx.fillText('服务承诺：满 ¥3,000 乐山市中区包送装 · 免费上门量尺 · 结构质保三年', 64, H - 68, W - 128);
 
   const dataUrl = c.toDataURL('image/png');
   document.getElementById('posterPreviewImg').src = dataUrl;
-  document.getElementById('posterDownloadLink').href = dataUrl;
+  const dl = document.getElementById('posterDownloadLink');
+  dl.href = dataUrl; dl.download = `林峰家私_全屋报价单_${new Date().toISOString().slice(0,10)}.png`;
   openModal('posterModal');
 }
 
 function copyQuoteToVisit() {
   const q = calcQuote();
+  if (!q.lines.length) { showToast('清单为空，请先加购家具或一键载入套餐'); return; }
   const txt = q.lines.map(l => `${l.p.name}×${l.qty}`).join('、') + `（预估 ¥${q.final.toLocaleString()}）`;
   document.getElementById('vWant').value = txt;
   switchTab('visit');
@@ -4370,6 +4382,7 @@ function renderCasesFaq() {
 }
 
 // ==================== VISIT & VIP PASS ====================
+let lastVipPass = null;
 function initVisitDates() {
   const wrap = document.getElementById('dateChips');
   const days = [];
@@ -4397,36 +4410,80 @@ function setVisitSlot(s, btn) {
   btn.parentElement.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
   btn.classList.add('active');
 }
-function generateVipPass() {
-  const name = document.getElementById('vName').value.trim() || '尊贵访客';
-  const tel  = document.getElementById('vTel').value.trim();
-  const addr = document.getElementById('vAddr').value.trim();
-  const want = document.getElementById('vWant').value.trim() || '到店自由体验全品类现货';
-  if (visitService === '免费上门量尺寸' && !addr) {
-    showToast('量尺寸请填写您的小区名称'); return;
-  }
-  const code = 'LF-' + Math.floor(100000 + Math.random() * 900000);
-  const copyTxt = `林峰家私 · VIP预约凭证(${code})\n服务：${visitService}\n时间：${visitDate} ${visitSlot}\n称呼：${name}\n电话：${tel || '未填'}\n小区：${addr || '到店'}\n意向：${want}`;
+function renderVipPassCard(pass) {
+  if (!pass) return;
+  lastVipPass = pass;
+  const copyTxt = `林峰家私 · VIP预约凭证(${pass.code})\n服务：${pass.service}\n时间：${pass.date} ${pass.slot}\n称呼：${pass.name}\n电话：${pass.tel || '未填'}\n小区：${pass.addr || '到店'}\n意向：${pass.want}`;
   const wrap = document.getElementById('vipPassWrap');
   wrap.style.display = 'block';
   wrap.innerHTML = `
     <div class="vip-pass">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <span class="sec-eyebrow" style="margin:0;">VIP SHOWROOM PASS</span>
-        <span style="font-family:monospace;font-size:12px;font-weight:700;color:#B88A52;">${code}</span>
+        <span style="font-family:monospace;font-size:12px;font-weight:700;color:#B88A52;">${pass.code}</span>
       </div>
-      <div style="font-size:18px;font-weight:600;margin-top:6px;">${visitService} · ${name}</div>
+      <div style="font-size:18px;font-weight:600;margin-top:6px;">${pass.service} · ${pass.name}</div>
       <div style="font-size:12.5px;color:#54504A;margin-top:8px;line-height:1.8;">
-        <div>预约时段：<strong>${visitDate} · ${visitSlot}</strong></div>
+        <div>预约时段：<strong>${pass.date} · ${pass.slot}</strong></div>
         <div>展厅地点：${STORE.addr}</div>
-        <div>备注意向：${want}</div>
+        <div>备注意向：${pass.want}</div>
       </div>
-      <div style="display:flex;gap:8px;margin-top:12px;">
-        <button class="btn-dark" style="flex:1;padding:9px;font-size:12px;" onclick="copyText(${JSON.stringify(copyTxt).replace(/"/g,'&quot;')},'预约凭证已复制，粘贴发老板微信即可')">复制凭证发微信</button>
-        <button class="btn-outline" style="padding:9px 14px;font-size:12px;" onclick="storeAction('nav')">导航去展厅</button>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+        <button class="btn-dark" style="flex:1;padding:9px 10px;font-size:12px;white-space:nowrap;" onclick="copyText(${JSON.stringify(copyTxt).replace(/"/g,'&quot;')},'预约凭证已复制，粘贴发老板微信即可')">复制发微信</button>
+        <button class="btn-gold-outline" style="padding:9px 12px;font-size:12px;white-space:nowrap;" onclick="exportVipPassPng()">存凭证图 PNG</button>
+        <button class="btn-outline" style="padding:9px 12px;font-size:12px;white-space:nowrap;" onclick="storeAction('nav')">导航展厅</button>
       </div>
     </div>`;
-  showToast('已生成专属 VIP 预约凭证');
+}
+function generateVipPass() {
+  const name = document.getElementById('vName').value.trim();
+  const tel  = document.getElementById('vTel').value.trim();
+  const addr = document.getElementById('vAddr').value.trim();
+  const want = document.getElementById('vWant').value.trim() || '到店自由体验全品类现货';
+  if (!name) { showToast('请先填写您的称呼（如：陈先生）'); return; }
+  if (tel && !/^1\d{10}$/.test(tel) && !/^\d{3,4}-?\d{7,8}$/.test(tel)) {
+    showToast('手机号格式有误，请输入 11 位手机号或留空'); return;
+  }
+  if (visitService === '免费上门量尺寸' && !addr) {
+    showToast('量尺寸请填写您的小区名称'); return;
+  }
+  const pass = {
+    code: 'LF-' + Math.floor(100000 + Math.random() * 900000),
+    service: visitService, date: visitDate, slot: visitSlot, name, tel, addr, want
+  };
+  try { localStorage.setItem('lf_vip_v1', JSON.stringify(pass)); } catch (e) {}
+  renderVipPassCard(pass);
+  showToast('已生成专属 VIP 预约凭证（已本地留档）');
+}
+function exportVipPassPng() {
+  if (!lastVipPass) return;
+  const p = lastVipPass;
+  const c = document.createElement('canvas');
+  c.width = 820; c.height = 480;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 820, 480);
+  ctx.strokeStyle = '#DFCBB0'; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 780, 440);
+  ctx.fillStyle = '#FAF6EF'; ctx.fillRect(22, 22, 776, 118);
+  ctx.fillStyle = '#B88A52'; ctx.font = '600 15px sans-serif';
+  ctx.fillText('LINFENG GALLERY · VIP SHOWROOM PASS', 52, 62);
+  ctx.fillStyle = '#181715'; ctx.font = '700 32px sans-serif';
+  ctx.fillText(`${p.service} · ${p.name}`, 52, 112, 520);
+  ctx.textAlign = 'right'; ctx.fillStyle = '#B88A52'; ctx.font = '700 22px monospace';
+  ctx.fillText(p.code, 768, 108); ctx.textAlign = 'left';
+  ctx.fillStyle = '#3D3A35'; ctx.font = '20px sans-serif';
+  ctx.fillText(`预约时段：${p.date} · ${p.slot}`, 52, 198, 716);
+  ctx.fillText(`联系电话：${p.tel || '到店沟通'}   |   小区：${p.addr || '到店看样'}`, 52, 244, 716);
+  ctx.fillText(`备注意向：${p.want}`, 52, 290, 716);
+  ctx.strokeStyle = '#EAE6DF'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(52, 336); ctx.lineTo(768, 336); ctx.stroke();
+  ctx.fillStyle = '#7C7770'; ctx.font = '17px sans-serif';
+  ctx.fillText(`${STORE.name} · ${STORE.addr}`, 52, 382, 716);
+  ctx.fillText(`店主微信：${STORE.wechat} · 免费停车 · 到店出示凭证自动核销礼券`, 52, 418, 716);
+  const url = c.toDataURL('image/png');
+  document.getElementById('posterPreviewImg').src = url;
+  const dl = document.getElementById('posterDownloadLink');
+  dl.href = url; dl.download = `林峰家私_VIP凭证_${p.code}.png`;
+  openModal('posterModal');
 }
 
 function copyText(txt, tip) {
@@ -4456,6 +4513,7 @@ function openCouponModal() {
 }
 function claimCoupon(id) {
   claimedCoupons.add(id);
+  saveLocalState();
   renderPlan();
   openCouponModal();
   showToast('礼券已放入方案页，自动为您核算抵扣');
@@ -4465,7 +4523,7 @@ let chatStarted = false;
 function openAdvisorModal() {
   if (!chatStarted) {
     chatStarted = true;
-    appendChat('bot', '您好，我是林峰家私展厅顾问。店在乐山市中区，沙发/餐桌/床/衣柜全部明码现货。\n您可以直接问我材质实话、电梯尺寸、乐山配送或代订周期。');
+    appendChat('bot', '您好，我是林峰家私展厅顾问。店在乐山市中区，沙发/大床/床头柜/衣柜/餐桌/餐边柜/儿童床全部明码现货。\n您可以直接问我材质实话、电梯尺寸、衣柜平开/推拉门或乐山配送。');
   }
   openModal('advisorModal');
 }
@@ -4481,10 +4539,14 @@ function askAdvisor(q) {
   appendChat('user', q);
   let a = '这款建议您抽空来展厅坐五分钟感受最准。您也可以点下方「复制老板微信」发户型图给我，免费帮您算尺寸配现货！';
   if (/猫|科技布|真皮/.test(q)) a = '科技布不是真皮，但耐猫抓测试超 45,000 转、湿布一擦即净，价格不到真皮一半；缺点是夏天贴皮略闷。展厅样机可直接上手测试！';
-  else if (/岩板|裂|烫/.test(q)) a = '我们用 12mm 实心高温岩板，热锅直放不炸、刀划不留印；搬动时注意保护四角别磕硬物即可。1.35→1.8m 伸缩款现货 ¥1,680。';
+  else if (/岩板|裂|烫|餐桌|餐边柜/.test(q)) a = '我们用 12mm 实心高温岩板，热锅直放不炸、刀划不留印；1.35→1.8m 伸缩餐桌 ¥1,680、1.4m 奶油岩板餐边柜 ¥1,880 均有现货，搬运护好边角即可。';
+  else if (/床头柜|床垫|软包床|大床/.test(q)) a = '1.8m 软包床含独立袋装弹簧床垫整套 ¥2,680，配套 50cm 奶油岩板圆角床头柜 ¥460/只（小卧室可做 40cm 窄款），可在首页 3D 舱切「主卧」直接看搭配。';
+  else if (/衣柜|到顶|平开门|推拉门|板材|颗粒板/.test(q)) a = '到顶奶油衣柜用 18mm E0 环保颗粒板 + 9mm 背板 + 阻尼铰链 + 门板拉直器，免费上门复尺出图确认。床尾到衣柜过道 ≥650mm 推荐平开门，500–650mm 推荐推拉门。';
+  else if (/儿童|上下床|松木|环保|甲醛/.test(q)) a = '儿童上下床为芬兰实木松木框架 + 水性清漆无刺鼻味，带防滑梯柜与可选拖床，现货含双床垫 ¥3,680；全屋家具板材均达 E0 级环保标准。';
+  else if (/质保|保修|售后|退换/.test(q)) a = '全屋主框架结构质保 3 年，五金铰链滑轨损坏免费补寄/上门更换；乐山本地实体老店 11 年，售后直接找老板微信，不用踢皮球。';
   else if (/送|运费|安装|乐山|收费/.test(q)) a = '满 ¥3,000 乐山市中区免费送货入户安装！现货今天定明天送；有电梯免费上楼，无电梯按层收 30–50 元，下单前写死。';
   else if (/尺寸|改|定制|代订/.test(q)) a = '常规沙发可改 2.2/2.8/3.2m 及左右贵妃，衣柜可免费上门复尺做到顶。店里没摆的款我帮您去成都/乐山家具城代订，拍细节视频确认后再付定金！';
-  else if (/电梯|进/.test(q)) a = '我们的 L 型沙发分段包装最长 192cm，餐桌/衣柜均为拆装包装，乐山常规住宅电梯 99% 可直接入户，点单品详情即可看电梯入户保障卡。';
+  else if (/电梯|进/.test(q)) a = 'L 型沙发分段包装最长 192cm，衣柜/餐桌/儿童床全拆装入户。您可以在「方案」页底部输入您家电梯门宽与轿厢净高，实时核验每一件能否顺利进电梯！';
   setTimeout(() => appendChat('bot', a), 260);
 }
 function sendAdvisorInput() {
@@ -4692,7 +4754,7 @@ function renderElevatorCheck() {
     let cls = 'background:#EFFAF3;border:1px solid #C8EAD3;color:#1D6F42;', tag = '✓ 顺利直进电梯';
     if (dw < d.minW) { cls = 'background:#FFF2F0;border:1px solid #F2C4BE;color:#B83B2B;'; tag = '✕ 门宽偏窄，需走步梯或改窄款'; }
     else if (d.maxLen > diag) { cls = 'background:#FFF2F0;border:1px solid #F2C4BE;color:#B83B2B;'; tag = '✕ 超出斜角净高，建议换分段款'; }
-    else if (d.maxLen > ht) { cls = 'background:#FFF8EB;border:1px solid #F0D9B0;color:#8D5F1D;'; tag = '⚠ 需斜角抬入（斜长 ' + diag + 'cm 够进）'; }
+    else if (d.maxLen > ht) { cls = 'background:#FFF8EB;border:1px solid #F0D9B0;color:#8D5F1D;'; tag = '[注意] 需斜角抬入（斜长 ' + diag + 'cm 够进）'; }
     return `<div style="${cls}border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;">
       <div><strong>${p.name}</strong><div style="font-size:10px;opacity:.82;">${d.note}</div></div>
       <span style="font-weight:700;white-space:nowrap;">${tag}</span>
@@ -4728,13 +4790,13 @@ function export3DSnapshot() {
     ctx.fillStyle = '#B88A52'; ctx.font = '600 13px sans-serif';
     ctx.fillText('LINFENG GALLERY · 360° 3D BESPOKE PREVIEW', 32, 722);
     ctx.fillStyle = '#181715'; ctx.font = '700 24px -apple-system, sans-serif';
-    ctx.fillText(`${sc.name} · ${fm.label}`, 32, 756);
+    ctx.fillText(`${sc.name} · ${fm.label}`, 32, 756, 600);
     ctx.fillStyle = '#6B665F'; ctx.font = '15px sans-serif';
-    ctx.fillText(`配色：${fb.name}   ｜   规格：${fm.dim}`, 32, 788);
+    ctx.fillText(`配色：${fb.name}   ｜   规格：${fm.dim}`, 32, 788, 600);
     ctx.fillStyle = '#B88A52'; ctx.font = '700 28px sans-serif'; ctx.textAlign = 'right';
-    ctx.fillText(fm.price, W - 32, 758);
+    ctx.fillText(fm.price, W - 32, 758, 280);
     ctx.fillStyle = '#868078'; ctx.font = '13px sans-serif';
-    ctx.fillText(`${STORE.name} · ${STORE.addr}`, W - 32, 788);
+    ctx.fillText(`${STORE.name} · ${STORE.addr}`, W - 32, 788, 300);
     const url = out.toDataURL('image/png');
     document.getElementById('posterPreviewImg').src = url;
     const dl = document.getElementById('posterDownloadLink');
@@ -4766,16 +4828,16 @@ function exportCadPng() {
   ctx.fillText('LINFENG CAD LASER BLUEPRINT', 28, 30);
   ctx.fillStyle = '#181715'; ctx.font = '700 20px sans-serif';
   const rName = { living:'客厅', bedroom:'主卧', dining:'餐厅' }[cadRoomType] || '客厅';
-  ctx.fillText(`${rName}平面排版图（面宽 ${roomDim.w} × 进深 ${roomDim.h} mm）`, 28, 50);
+  ctx.fillText(`${rName}平面排版图（面宽 ${roomDim.w} × 进深 ${roomDim.h} mm）`, 28, 50, W - 56);
   const m1 = document.getElementById('mLabel1').textContent + '：' + document.getElementById('mSofaTable').textContent;
   const m2 = document.getElementById('mLabel2').textContent + '：' + document.getElementById('mTableTv').textContent;
   const m3 = document.getElementById('mLabel3').textContent + '：' + document.getElementById('mViewDist').textContent;
   ctx.fillStyle = '#3D3A35'; ctx.font = '600 14px sans-serif';
-  ctx.fillText(m1, 28, 555);
-  ctx.fillText(m2, 28, 582);
-  ctx.fillText(m3, 28, 609);
+  ctx.fillText(m1, 28, 555, 580);
+  ctx.fillText(m2, 28, 582, 580);
+  ctx.fillText(m3, 28, 609, 580);
   ctx.fillStyle = '#868078'; ctx.font = '13px sans-serif'; ctx.textAlign = 'right';
-  ctx.fillText(`${STORE.name} · 免费上门复尺 ${STORE.tel}`, W - 28, 609);
+  ctx.fillText(`${STORE.name} · 免费上门复尺 ${STORE.tel}`, W - 28, 609, 320);
   const url = out.toDataURL('image/png');
   document.getElementById('posterPreviewImg').src = url;
   const dl = document.getElementById('posterDownloadLink');
@@ -4805,9 +4867,14 @@ function loadLocalState() {
     if (cms && cms.store) Object.assign(STORE, cms.store);
     if (cms && Array.isArray(cms.products) && cms.products.length) PRODUCTS = cms.products;
     const savedCart = JSON.parse(localStorage.getItem('lf_cart_v1') || 'null');
-    if (savedCart && typeof savedCart === 'object') Object.assign(cart, savedCart);
+    if (savedCart && typeof savedCart === 'object') {
+      Object.keys(cart).forEach(k => delete cart[k]);
+      Object.assign(cart, savedCart);
+    }
     const savedCp = JSON.parse(localStorage.getItem('lf_coupons_v1') || 'null');
     if (Array.isArray(savedCp)) { claimedCoupons.clear(); savedCp.forEach(x => claimedCoupons.add(x)); }
+    const savedVip = JSON.parse(localStorage.getItem('lf_vip_v1') || 'null');
+    if (savedVip && savedVip.code) renderVipPassCard(savedVip);
   } catch (e) {}
 }
 function addAdminNewProduct() {
@@ -4887,6 +4954,11 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 window.addEventListener('resize', () => {
   resizeParticles(); resize3D(); resizeXray(); resizeCad();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-mask.open').forEach(m => m.classList.remove('open'));
+  }
 });
 </script>
 </body>

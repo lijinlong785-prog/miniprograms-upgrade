@@ -20,6 +20,10 @@ Page({
     watchSummary: ''
   },
   onLoad(q) {
+    const saved = wx.getStorageSync('updog_vip_ticket')
+    if (saved && saved.ticketCode) {
+      this.setData({ ticketCode: saved.ticketCode, watchSummary: saved.watchSummary || '', slot: saved.slot || this.data.slot })
+    }
     api.getStore().then(s => { if (s) this.setData({ store: s }) })
     api.getDogs().then(list => {
       const avail = list.filter(d => d.status === '在售')
@@ -50,6 +54,7 @@ Page({
     const code = 'UP-' + Math.floor(10000 + Math.random() * 90000)
     const txt = 'UP唐犬舍 VIP视频预约(' + code + ')\n宝宝：' + this.data.selectedDog + '\n时段：' + this.data.slot + '\n想看：' + reqs + '\n称呼：' + name + '\n微信：' + wechat
     this.setData({ ticketCode: code, watchSummary: reqs })
+    wx.setStorageSync('updog_vip_ticket', { ticketCode: code, watchSummary: reqs, slot: this.data.slot, selectedDog: this.data.selectedDog })
     api.submitBooking({ type: '视频选狗', name: name, wechat: wechat, time: this.data.slot, note: this.data.selectedDog + ' | ' + reqs }).catch(() => {})
     wx.setClipboardData({
       data: txt,

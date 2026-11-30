@@ -1,17 +1,29 @@
 const api = require('../../utils/api.js')
 
 Page({
-  data: { d: {}, store: {} },
+  data: { d: {}, store: {}, immuneSteps: [], unlockTip: '' },
   onLoad(q) {
     api.getStore().then(s => { if (s) this.setData({ store: s }) })
     api.getDog(q.id).then(d => {
       if (d) {
-        this.setData({ d: d })
+        const doses = Number(d.doses) || ((d.doseText || '').indexOf('3') >= 0 ? 3 : 2)
+        const steps = [
+          { t: '第1针二联', done: doses >= 1 },
+          { t: '第2针四联', done: doses >= 2 },
+          { t: '第3针六联', done: doses >= 3 },
+          { t: '遛弯洗澡', done: doses >= 3 }
+        ]
+        const unlockTip = doses >= 3 ? '三针齐 · 满7天可遛弯' : ('差 ' + (3 - doses) + ' 针解锁户外')
+        this.setData({ d: d, immuneSteps: steps, unlockTip: unlockTip })
         wx.setNavigationBarTitle({ title: d.breed + ' · ' + d.code })
       }
     })
   },
   bookVideo() {
+    if (this.data.d.status === '已售') {
+      wx.navigateTo({ url: '/pages/dogs/dogs?breed=' + encodeURIComponent(this.data.d.breed || '') })
+      return
+    }
     wx.navigateTo({ url: '/pages/visit/visit?dogId=' + this.data.d.id })
   },
   exportCert() {

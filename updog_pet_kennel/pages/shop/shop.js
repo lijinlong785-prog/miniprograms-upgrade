@@ -3,15 +3,25 @@ const api = require('../../utils/api.js')
 Page({
   data: { store: {}, raw: [], bag: { g1: 1, g7: 1 }, isMember: true, items: [], sub: 0, saved: 0, total: 0, shipPct: 0, shipTip: '' },
   onShow() {
+    const savedBag = wx.getStorageSync('updog_bag')
+    const savedMem = wx.getStorageSync('updog_member')
+    const patch = {}
+    if (savedBag && typeof savedBag === 'object') patch.bag = savedBag
+    if (typeof savedMem === 'boolean') patch.isMember = savedMem
+    if (Object.keys(patch).length) this.setData(patch)
     api.getStore().then(s => { if (s) this.setData({ store: s }) })
     api.getGoods().then(raw => { this.setData({ raw: raw }, () => this.recalc()) })
   },
-  toggleMember(e) { this.setData({ isMember: e.detail.value }, () => this.recalc()) },
+  toggleMember(e) {
+    wx.setStorageSync('updog_member', e.detail.value)
+    this.setData({ isMember: e.detail.value }, () => this.recalc())
+  },
   chg(e) {
     const id = e.currentTarget.dataset.id, d = Number(e.currentTarget.dataset.d)
     const bag = Object.assign({}, this.data.bag)
     bag[id] = Math.max(0, (bag[id] || 0) + d)
     if (bag[id] === 0) delete bag[id]
+    wx.setStorageSync('updog_bag', bag)
     this.setData({ bag: bag }, () => this.recalc())
   },
   recalc() {

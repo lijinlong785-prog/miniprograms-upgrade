@@ -39,7 +39,7 @@ Page({
   mapTo3d(e) {
     const p = this.data.products[e.currentTarget.dataset.i]
     if (!p) return
-    const map = { p1: 'sofa', p2: 'sofa', p10: 'sofa', p3: 'tv', p4: 'dining', p5: 'dining', p12: 'dining', p6: 'wardrobe', p7: 'bed', p9: 'bed', p11: 'bed', p8: 'vanity' }
+    const map = { p1: 'sofa', p2: 'sofa', p10: 'sofa', p3: 'tv', p4: 'dining', p5: 'dining', p12: 'dining', p6: 'wardrobe', p7: 'bed', p9: 'bunk', p11: 'bed', p8: 'vanity' }
     const sc = map[p.id] || 'sofa'
     wx.navigateTo({ url: '/pages/studio/studio?mode=3d&scene=' + sc + '&photo=' + encodeURIComponent(p.img) })
   },
